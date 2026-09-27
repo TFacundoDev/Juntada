@@ -40,25 +40,3 @@
   position: relative;
   animation: tf-stagger-in 0.35s ease-out both;
 }
-
-/* ── Indicador "Ronda X/Y" (RoundBadge) ── */
-/* Título de sección con el degradé del tema, sin card/borde/fondo alrededor
-   — a propósito no es un badge encerrado, y va más grande que el texto
-   muted genérico que usaba antes. */
-.tf-round-badge {
-  text-align: center;
-  margin: 0 0 16px;
-  font-size: 17px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  background: linear-gradient(90deg, var(--jt-accent-strong, #c94bd6), var(--jt-accent, #5b5ce0));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.tf-round-badge__sep {
-  -webkit-text-fill-color: var(--jt-muted-text, #6b6490);
-  color: var(--jt-muted-text, #6b6490);
-  font-weight: 600;
-}

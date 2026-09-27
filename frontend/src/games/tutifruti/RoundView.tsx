@@ -6,7 +6,8 @@ import { SetupPhase } from "./components/SetupPhase";
 import { WritingPhase } from "./components/WritingPhase";
 import { ReviewPhase } from "./components/ReviewPhase";
 import { ResultPhase } from "./components/ResultPhase";
-import { PhaseReveal } from "./components/PhaseReveal";
+import { ScreenSwap } from "../../components/game-kit/ScreenSwap";
+import { TUTIFRUTI_SCREEN_SWAP } from "./utils/screenSwapTiming";
 import { RoundIntro } from "./components/RoundIntro";
 import { ReviewIntro } from "./components/ReviewIntro";
 import { LetterBackdrop } from "./components/LetterBackdrop";
@@ -21,7 +22,7 @@ export function RoundView(props: RoundViewProps) {
   return (
     <TutifrutiSfxContext.Provider value={sfx}>
       <LetterBackdrop />
-      <div className="relative z-[1]">
+      <div className="relative z-[1] font-figtree @container">
         <PhaseView {...props} />
       </div>
     </TutifrutiSfxContext.Provider>
@@ -43,43 +44,27 @@ function PhaseView({ room, me, myPlayer, myRole, isHost, send }: RoundViewProps)
   }, [room.phase]);
 
   if (!room.round) return null;
+  const round = room.round as TutifrutiRoundState;
 
-  if (room.phase === "writing" && showWritingIntro) {
-    return (
-      <PhaseReveal phaseKey="writing-intro" direction="zoom">
-        <RoundIntro round={room.round as TutifrutiRoundState} onDone={() => setShowWritingIntro(false)} />
-      </PhaseReveal>
-    );
-  }
-  if (room.phase === "review" && showReviewIntro) {
-    return (
-      <PhaseReveal phaseKey="review-intro" direction="zoom">
-        <ReviewIntro onDone={() => setShowReviewIntro(false)} />
-      </PhaseReveal>
-    );
-  }
+  // Qué pantalla toca y con qué clave: al cambiar la clave, ScreenSwap hace
+  // la transición show() de la referencia (sale la vieja, entra la nueva).
+  const phaseScreen = (): { key: string; node: ReactNode } => {
+    if (room.phase === "writing" && showWritingIntro)
+      return { key: "writing-intro", node: <RoundIntro round={round} onDone={() => setShowWritingIntro(false)} /> };
+    if (room.phase === "review" && showReviewIntro)
+      return { key: "review-intro", node: <ReviewIntro onDone={() => setShowReviewIntro(false)} /> };
+    if (room.phase === "setup") return { key: "setup", node: <SetupPhase room={room} isHost={isHost} send={send} /> };
+    if (room.phase === "writing")
+      return { key: "writing", node: <WritingPhase room={room} me={me} myPlayer={myPlayer} myRole={myRole} isHost={isHost} send={send} /> };
+    if (room.phase === "review") return { key: "review", node: <ReviewPhase room={room} me={me} send={send} /> };
+    if (room.phase === "result") return { key: "result", node: <ResultPhase room={room} isHost={isHost} send={send} /> };
+    return { key: "none", node: null };
+  };
+  const { key: screenKey, node: screen } = phaseScreen();
 
-  if (room.phase === "setup") {
-    return (
-      <PhaseReveal phaseKey="setup" direction="zoom">
-        <SetupPhase room={room} isHost={isHost} send={send} />
-      </PhaseReveal>
-    );
-  }
-  if (room.phase === "writing") {
-    return (
-      <PhaseReveal phaseKey="writing" direction="right">
-        <WritingPhase room={room} me={me} myPlayer={myPlayer} myRole={myRole} isHost={isHost} send={send} />
-      </PhaseReveal>
-    );
-  }
-  if (room.phase === "review") {
-    return (
-      <PhaseReveal phaseKey="review" direction="up">
-        <ReviewPhase room={room} me={me} send={send} />
-      </PhaseReveal>
-    );
-  }
-  if (room.phase === "result") return <ResultPhase room={room} isHost={isHost} send={send} />;
-  return null;
+  return (
+    <ScreenSwap timing={TUTIFRUTI_SCREEN_SWAP} screenKey={screenKey}>
+      {screen}
+    </ScreenSwap>
+  );
 }

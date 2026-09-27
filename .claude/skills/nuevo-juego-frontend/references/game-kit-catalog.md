@@ -129,8 +129,22 @@ Primitivas de Web Audio sin estado (tono con envolvente corta, ráfaga de ruido 
 
 Botón de silencio chico (ícono de parlante, `aria-pressed`, etiqueta "Silenciar sonido"/"Activar sonido") con la paleta oscura compartida `play-*`. No guarda estado: el silencio lo recuerda `useGameAudio`.
 
-- Props: `muted: boolean`, `onToggle: () => void`.
+- Props: `muted: boolean`, `onToggle: () => void`, `size?: "sm" | "md"` (sm 28px, cabecera del chat de Rayado; md 34×38, `.icon-btn` de la referencia de Tutifruti).
 - Cuándo usarlo: en cualquier juego con sonido propio (usado por rayado-libre y tutifruti), pasándole `muted`/`toggleMuted` de su hook de sonido.
+
+### PrimaryButton
+
+Botón principal de ancho completo con el degradé violeta de la paleta compartida `play-*` (`.primary` de las referencias v2), con estado deshabilitado (opacidad .45).
+
+- Props: `children: string`, `onClick: () => void`, `disabled?: boolean`, `weight?: "bold" | "extrabold"` (default 800; Tutifruti usa 700), `className?`.
+- Cuándo usarlo: acción principal de una pantalla de los juegos rediseñados sobre su referencia v2 (usado por rayado-libre y tutifruti).
+
+### ScreenSwap
+
+Cambio de pantalla con salida y entrada (`show()` de las referencias v2): la pantalla vieja queda montada mientras sale y después entra la nueva. Sin Web Animations, con movimiento reducido o al volver de otra pestaña, el cambio es inmediato.
+
+- Props: `screenKey: string`, `timing: ScreenSwapTiming` (`outMs`, `outShiftPx`, `outEasing?`, `inMs`, `inShiftPx`, `inEasing` — cada juego define los suyos), `children`.
+- Cuándo usarlo: para las fases de un `RoundView`/`LocalGame` cuando la referencia pide transición de salida además de la de entrada (si solo hace falta la entrada, `PhaseTransition`).
 
 ### usePrefersReducedMotion
 

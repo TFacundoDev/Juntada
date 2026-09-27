@@ -1,13 +1,23 @@
+import { MuteButton } from "../../../components/game-kit/MuteButton";
+import { useTutifrutiSfxContext } from "../hooks/tutifrutiSfxContext";
 import type { TutifrutiRoundState } from "../types/roundView";
 
-// Ronda X/Y indicator, shown at the top of every phase — texto grande con
-// el degradé del tema en vez de una card/pill (a propósito no lleva fondo
-// ni borde, es un título de sección, no un badge encerrado).
+/**
+ * Fila superior de cada fase online: "Ronda N / T" con el estilo de pastilla
+ * de la referencia (el título del juego no va: ya está en la navbar) y el
+ * botón de silencio a la derecha, como en su cabecera.
+ */
 export function RoundBadge({ round }: { round: TutifrutiRoundState }) {
-  if (!round.totalRounds) return null;
+  const sfx = useTutifrutiSfxContext();
   return (
-    <p className="tf-round-badge">
-      Ronda {round.roundNumber} <span className="tf-round-badge__sep">/</span> {round.totalRounds}
-    </p>
+    <div className="mb-2 flex items-center gap-2.5">
+      {round.totalRounds > 0 && (
+        <span className="rounded-full border border-play-card-border px-2 py-0.5 text-[11px] whitespace-nowrap text-play-muted">
+          Ronda {round.roundNumber} / {round.totalRounds}
+        </span>
+      )}
+      <span className="flex-1" />
+      <MuteButton muted={sfx.muted} onToggle={sfx.toggleMuted} size="md" />
+    </div>
   );
 }

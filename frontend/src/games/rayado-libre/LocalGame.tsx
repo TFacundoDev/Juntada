@@ -13,7 +13,8 @@ import { WordRevealScreen } from "./components/WordRevealScreen";
 import { LocalDrawingScreen } from "./components/LocalDrawingScreen";
 import { LocalRevealScreen } from "./components/LocalRevealScreen";
 import { LocalResultScreen } from "./components/LocalResultScreen";
-import { ScreenSwap } from "./components/ScreenSwap";
+import { ScreenSwap } from "../../components/game-kit/ScreenSwap";
+import { RAYADO_SCREEN_SWAP } from "./utils/screenSwapTiming";
 import { pickLocalWords as pickThreeWords } from "./utils/localWords";
 import { localRoundPoints } from "./utils/localTurn";
 import { useRayadoSfx } from "./hooks/useRayadoSfx";
@@ -199,7 +200,9 @@ export function LocalGame() {
   // Cada fase entra y sale como en la referencia (ver ScreenSwap).
   return (
     <RayadoSfxContext.Provider value={sfx}>
-      <ScreenSwap screenKey={phase}>{phaseScreen()}</ScreenSwap>
+      <ScreenSwap timing={RAYADO_SCREEN_SWAP} screenKey={phase}>
+        {phaseScreen()}
+      </ScreenSwap>
     </RayadoSfxContext.Provider>
   );
 

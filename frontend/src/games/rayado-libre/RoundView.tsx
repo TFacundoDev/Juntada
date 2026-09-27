@@ -6,7 +6,8 @@ import { ChoosingPhaseScreen } from "./components/ChoosingPhaseScreen";
 import { DrawingPhaseScreen } from "./components/DrawingPhaseScreen";
 import { RevealPhaseScreen } from "./components/RevealPhaseScreen";
 import { ResultPhaseScreen } from "./components/ResultPhaseScreen";
-import { ScreenSwap } from "./components/ScreenSwap";
+import { ScreenSwap } from "../../components/game-kit/ScreenSwap";
+import { RAYADO_SCREEN_SWAP } from "./utils/screenSwapTiming";
 import { useRayadoSfx } from "./hooks/useRayadoSfx";
 import { RayadoSfxContext } from "./hooks/rayadoSfxContext";
 import { useTurnEndSound } from "./hooks/useTurnEndSound";
@@ -78,7 +79,9 @@ export function RoundView({ room, me, myPlayer, myRole, isHost, send, justEntere
   const { key: screenKey, node: screen } = phaseScreen();
   return (
     <RayadoSfxContext.Provider value={sfx}>
-      <ScreenSwap screenKey={screenKey}>{screen}</ScreenSwap>
+      <ScreenSwap timing={RAYADO_SCREEN_SWAP} screenKey={screenKey}>
+        {screen}
+      </ScreenSwap>
     </RayadoSfxContext.Provider>
   );
 

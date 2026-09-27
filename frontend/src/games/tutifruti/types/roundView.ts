@@ -8,15 +8,9 @@ export interface TutifrutiCategory {
   icon?: string;
 }
 
-export interface TutifrutiAnswerBreakdown {
-  word: string;
-  valid: boolean;
-  wrongLetter: boolean;
-  duplicate: boolean;
-  points: number;
-  ticks: number;
-  crosses: number;
-}
+// Same shape the backend stores per answer — defined once in the scoring package.
+export type { AnswerBreakdown as TutifrutiAnswerBreakdown } from "@juntada/tutifruti-scoring";
+import type { AnswerBreakdown as TutifrutiAnswerBreakdown } from "@juntada/tutifruti-scoring";
 
 // Mirrors backend/src/games/tutifruti/engine.ts's getPublicRoundView — fields
 // accumulate as the round moves through phases (setup adds the base fields,

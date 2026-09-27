@@ -71,7 +71,7 @@ export function ReviewPhase({ room, me, send }: Pick<RoundViewProps, "room" | "m
   return (
     <div className={STICKY_BAR_CLEARANCE_CLASS}>
       <RoundBadge round={round} />
-      <LetterReveal letter={round.letter} label="Letra" size="sm" />
+      <LetterReveal letter={round.letter} label="Letra" />
       {timeLeft != null && <TimerBadge label="Tiempo para revisar" timeLeft={timeLeft} />}
       <div className="grid grid-cols-1 gap-3.5 min-[900px]:grid-cols-2">
         {categories.map(({ cat, rows }, i) => (

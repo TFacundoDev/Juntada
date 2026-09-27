@@ -1,41 +1,35 @@
-import { useEffect, useState } from "react";
-import clsx from "clsx";
-import { T } from "../../../theme/styles/classes";
-import { Btn } from "../../../components/ui/Btn";
-import { StickyActionBar, STICKY_ACTION_BAR_CLEARANCE } from "../../../components/setup/StickyActionBar";
+import { useEffect, useMemo, useState } from "react";
+import { PrimaryButton } from "../../../components/game-kit/PrimaryButton";
 import type { RoundViewProps } from "../../gameTypes";
 import type { TutifrutiRoundState } from "../types/roundView";
 import { RoundBadge } from "./RoundBadge";
-import { LetterReveal } from "./LetterReveal";
+import { LetterDraw } from "./draw/LetterDraw";
+import { RerollButton } from "./draw/RerollButton";
+import { lettersFromHistory } from "../utils/usedLetters";
+import { markDrawn, wasDrawn } from "../utils/drawMemory";
 
-// Cuánto gira como mínimo la insignia antes de poder revelar la letra
-// nueva, aunque el servidor responda antes — sin esto, en una red rápida el
-// giro casi ni se nota y se pierde el factor sorpresa.
+// Cuánto gira como mínimo la ruleta antes de frenar en la letra nueva,
+// aunque el servidor responda antes — sin esto, en una red rápida el giro
+// casi ni se nota y se pierde el factor sorpresa.
 const MIN_SPIN_MS = 750;
 
-// ── SETUP: letter draw, host can reroll ──
+// ── SETUP: sorteo de la letra; el anfitrión puede cambiarla y la confirma ──
 export function SetupPhase({ room, isHost, send }: Pick<RoundViewProps, "room" | "isHost" | "send">) {
   const round = room.round as TutifrutiRoundState;
-  // El ícono del botón "Cambiar letra" tiene su propia animación de giro,
-  // disparada al toquecito — usar el contador como `key` hace que se repita
-  // en cada click, mismo truco que usa LetterReveal con `key={letter}`.
-  const [rerollTick, setRerollTick] = useState(0);
-  // Mientras `pending`, LetterReveal gira sin mostrar ninguna letra — recién
-  // se apaga cuando pasaron los MIN_SPIN_MS *y* la letra del servidor ya
-  // cambió respecto de la que había al tocar el botón, lo que tarde más.
-  // Así el "factor sorpresa" no depende de la latencia de red: en una
-  // respuesta lenta se espera a que llegue, en una rápida se espera el
-  // mínimo igual.
+  // La ruleta gira una vez por ronda; al recargar o reconectar se ve la insignia directo.
+  const [spinOnMount] = useState(() => !wasDrawn(room.code, round.roundNumber));
+  useEffect(() => markDrawn(room.code, round.roundNumber), [room.code, round.roundNumber]);
+
+  // Mientras `pending`, la ruleta gira en loop. Se apaga cuando pasaron los
+  // MIN_SPIN_MS *y* la letra del servidor ya cambió, lo que tarde más.
   const [pending, setPending] = useState(false);
   const [minSpinDone, setMinSpinDone] = useState(true);
   const [letterAtClick, setLetterAtClick] = useState(round.letter);
-
   useEffect(() => {
     if (pending && minSpinDone && round.letter !== letterAtClick) setPending(false);
   }, [pending, minSpinDone, round.letter, letterAtClick]);
 
   const handleReroll = () => {
-    setRerollTick(t => t + 1);
     setLetterAtClick(round.letter);
     setPending(true);
     setMinSpinDone(false);
@@ -43,49 +37,39 @@ export function SetupPhase({ room, isHost, send }: Pick<RoundViewProps, "room" |
     send({ type: "confirm_letter", reroll: true });
   };
 
+  const usedLetters = useMemo(() => lettersFromHistory(room.roundHistory), [room.roundHistory]);
+
   return (
-    <div style={{ paddingBottom: STICKY_ACTION_BAR_CLEARANCE }}>
-      <div className="tf-setup-stage">
-        <RoundBadge round={round} />
-        {/* Ocupa todo el espacio disponible debajo del indicador de ronda y
-            centra la letra ahí adentro — así queda en el medio de la
-            pantalla en vez de pegada arriba. */}
-        <div className="tf-setup-hero-wrap">
-          <LetterReveal
-            letter={round.letter}
-            size="hero"
-            pending={pending}
-            footer={
-              round.rerollsUsed > 0 && (
-                <p className={clsx(T.muted, "mt-2.5")}>
-                  Letra cambiada {round.rerollsUsed} {round.rerollsUsed === 1 ? "vez" : "veces"}
-                </p>
-              )
-            }
-          />
-          {isHost ? (
-            <button className="tf-reroll-btn" onClick={handleReroll} disabled={pending}>
-              <span key={rerollTick} className="tf-reroll-icon">
-                🔀
-              </span>
-              Cambiar letra
-            </button>
-          ) : (
-            <p className={clsx(T.muted, "text-center mt-[18px]")}>Esperando que el anfitrión confirme la letra...</p>
-          )}
-        </div>
+    <div className="flex min-h-[calc(100vh-140px)] flex-col supports-[height:100dvh]:min-h-[calc(100dvh-140px)]">
+      <RoundBadge round={round} />
+      <div className="flex flex-1 flex-col items-center justify-center">
+        <LetterDraw
+          letter={round.letter}
+          drawId={`${round.roundNumber}-${round.rerollsUsed}`}
+          looping={pending}
+          spinOnMount={spinOnMount}
+          usedLetters={usedLetters}
+          footer={
+            round.rerollsUsed > 0 && (
+              <p className="mt-2.5 text-[13px] text-play-muted">
+                Letra cambiada {round.rerollsUsed} {round.rerollsUsed === 1 ? "vez" : "veces"}
+              </p>
+            )
+          }
+          actions={
+            isHost ? (
+              <>
+                <PrimaryButton weight="bold" onClick={() => send({ type: "confirm_letter" })} disabled={pending}>
+                  Confirmar y empezar
+                </PrimaryButton>
+                <RerollButton onClick={handleReroll} disabled={pending} />
+              </>
+            ) : (
+              <p className="text-[15px] text-play-muted">Esperando que el anfitrión confirme la letra…</p>
+            )
+          }
+        />
       </div>
-      {isHost && (
-        <StickyActionBar>
-          <Btn
-            onClick={() => send({ type: "confirm_letter" })}
-            className="jt-btn-anim tf-confirm-btn"
-            style={{ borderRadius: 999, padding: "16px 28px", fontSize: 16 }}
-          >
-            Confirmar y empezar
-          </Btn>
-        </StickyActionBar>
-      )}
     </div>
   );
 }

@@ -6,9 +6,7 @@
    puntos de entrada visual). El orden de abajo no es significativo para la
    cascada (ningún selector de dos archivos distintos compite por el mismo
    elemento), se mantiene solo por orden de lectura. */
-@import "./letter.css";
 @import "./timer.css";
 @import "./results.css";
 @import "./transitions.css";
-@import "./setup.css";
 @import "./buttons.css";

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { act, render, screen } from "@testing-library/react";
-import { ScreenSwap } from "../components/ScreenSwap";
+import { ScreenSwap, type ScreenSwapTiming } from "../ScreenSwap";
+
+const T: ScreenSwapTiming = { outMs: 200, outShiftPx: 10, inMs: 300, inShiftPx: 14, inEasing: "ease" };
 
 afterEach(() => {
   // @ts-expect-error — jsdom no trae Web Animations; se agrega y se saca por test.
@@ -9,8 +11,16 @@ afterEach(() => {
 
 describe("ScreenSwap", () => {
   test("without Web Animations the new screen replaces the old one right away", () => {
-    const { rerender } = render(<ScreenSwap screenKey="a">vieja</ScreenSwap>);
-    rerender(<ScreenSwap screenKey="b">nueva</ScreenSwap>);
+    const { rerender } = render(
+      <ScreenSwap timing={T} screenKey="a">
+        vieja
+      </ScreenSwap>,
+    );
+    rerender(
+      <ScreenSwap timing={T} screenKey="b">
+        nueva
+      </ScreenSwap>,
+    );
     expect(screen.getByText("nueva")).toBeInTheDocument();
     expect(screen.queryByText("vieja")).not.toBeInTheDocument();
   });
@@ -25,8 +35,16 @@ describe("ScreenSwap", () => {
     });
     HTMLElement.prototype.animate = animate;
 
-    const { rerender } = render(<ScreenSwap screenKey="a">vieja</ScreenSwap>);
-    rerender(<ScreenSwap screenKey="b">nueva</ScreenSwap>);
+    const { rerender } = render(
+      <ScreenSwap timing={T} screenKey="a">
+        vieja
+      </ScreenSwap>,
+    );
+    rerender(
+      <ScreenSwap timing={T} screenKey="b">
+        nueva
+      </ScreenSwap>,
+    );
     expect(screen.getByText("vieja")).toBeInTheDocument();
     expect(outs).toHaveLength(1);
 

@@ -88,7 +88,7 @@ export function WritingPhase({
   return (
     <div className={STICKY_BAR_CLEARANCE_CLASS}>
       <RoundBadge round={round} />
-      <LetterReveal letter={round.letter} label="Letra" size="sm" />
+      <LetterReveal letter={round.letter} label="Letra" />
       {round.endMode === "timer" && timeLeft != null && <TimerBadge label="Tiempo restante" timeLeft={timeLeft} />}
       <div className={T.card}>
         <span className={T.label}>Completá con la letra "{round.letter}"</span>

@@ -1,105 +1,17 @@
-import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, test, expect, vi, afterEach } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
+import { makePlayers, makeRoom } from "./roundViewFixtures";
 import { RoundView } from "../RoundView";
 
 // The floating background letters are random and purely decorative — out of
 // the way so text queries like getByText("A") only see the real letter.
 vi.mock("../components/LetterBackdrop", () => ({ LetterBackdrop: () => null }));
-
-function makePlayers(n: number): PublicPlayer[] {
-  return Array.from({ length: n }, (_, i) => ({
-    id: `p${i + 1}`,
-    accountId: `p${i + 1}`,
-    name: `Jugador ${i + 1}`,
-    ready: false,
-    online: true,
-    hasVoted: false,
-  }));
-}
-
-const CATS = [
-  { id: "nombre", label: "Nombre", icon: "🧑" },
-  { id: "color", label: "Color", icon: "🎨" },
-];
-
-function makeRoom(
-  phase: string,
-  roundOverrides: Record<string, unknown> = {},
-  players = makePlayers(2),
-  configOverrides: Record<string, unknown> = {},
-): RoomPublicState {
-  return {
-    code: "TEST1",
-    name: "Sala de prueba",
-    hostId: "p1",
-    gameType: "tutifruti",
-    phase,
-    players,
-    maxPlayers: 16,
-    groupCode: null,
-    config: { score: {}, ...configOverrides },
-    round: {
-      letter: "A",
-      rerollsUsed: 0,
-      endMode: "timer",
-      timerEnd: null,
-      categories: CATS,
-      doneCount: 0,
-      answers: {},
-      marks: {},
-      reviewConfirmed: {},
-      pointsByPlayer: {},
-      breakdown: {},
-      isFinalRound: false,
-      ...roundOverrides,
-    },
-    usedWords: {},
-    roundHistory: [],
-    chat: [],
-  };
-}
+// Reduced motion: the draw wheel spins 600ms (like the reference) instead of
+// 3.8s, so the tests can wait for the real spin → reveal sequence.
+vi.mock("../../../components/game-kit/hooks/usePrefersReducedMotion", () => ({ usePrefersReducedMotion: () => true }));
 
 afterEach(() => vi.useRealTimers());
-
-describe("Tutifrutti RoundView — setup phase", () => {
-  test("the host can confirm the letter", async () => {
-    const user = userEvent.setup();
-    const send = vi.fn();
-    render(
-      <RoundView
-        room={makeRoom("setup")}
-        me={{ playerId: "p1", roomCode: "TEST1" }}
-        myPlayer={{ id: "p1", accountId: "p1", name: "Jugador 1", ready: false, online: true, hasVoted: false }}
-        myRole={null}
-        wordReveal={null}
-        isHost={true}
-        send={send}
-      />,
-    );
-
-    expect(screen.getByText("A")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Confirmar y empezar" }));
-    expect(send).toHaveBeenCalledWith({ type: "confirm_letter" });
-  });
-
-  test("non-host players see a waiting message", () => {
-    render(
-      <RoundView
-        room={makeRoom("setup")}
-        me={{ playerId: "p2", roomCode: "TEST1" }}
-        myPlayer={{ id: "p2", accountId: "p2", name: "Jugador 2", ready: false, online: true, hasVoted: false }}
-        myRole={null}
-        wordReveal={null}
-        isHost={false}
-        send={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByText("Esperando que el anfitrión confirme la letra...")).toBeInTheDocument();
-  });
-});
 
 describe("Tutifrutti RoundView — writing phase", () => {
   test("typing an answer eventually submits it", async () => {
