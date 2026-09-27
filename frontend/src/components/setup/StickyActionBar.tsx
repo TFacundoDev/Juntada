@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { DEFAULT_COLORS } from "../../theme/styles/colors";
+import clsx from "clsx";
 
 /**
  * Padding/margen inferior que necesita el contenido de una pantalla que usa
@@ -9,37 +9,49 @@ import { DEFAULT_COLORS } from "../../theme/styles/colors";
  */
 export const STICKY_ACTION_BAR_CLEARANCE = 88;
 
+// Degradé que funde la barra con el fondo real del juego (--jt-bg, que cada
+// juego con tema propio pisa) en vez de uno fijo.
+const FADE = "bg-[linear-gradient(transparent,var(--jt-bg,#0f0c1d)_24%)]";
+
 /**
- * Una única acción principal (arrancar la ronda/partida) fijada abajo de la
- * pantalla con un degradé para que nunca se pierda debajo de un lobby/
- * config largo con scroll — mismo tratamiento en el lobby online
- * (`MultiplayerGame.tsx`) y en el setup local pasa-y-juega (`LocalGame.tsx`).
- * El contenido de la página necesita su propio padding inferior
- * (STICKY_ACTION_BAR_CLEARANCE) para que esto no tape la última card.
+ * Una única acción principal fijada abajo de la pantalla con un degradé para
+ * que nunca se pierda debajo de un contenido largo con scroll.
  *
- * Portal a document.body: esto cuelga del <ScreenFade> de App.tsx, que
- * anima con `transform` durante 0.32s al montar la pantalla — un `transform`
- * en un ancestro atrapa cualquier `position: fixed` de acá adentro, pegando
- * esta barra al wrapper animado (mal ubicada) en vez de al viewport durante
- * ese instante. Mismo motivo que RoomEntryModal/GroupEntryModal.
+ * - `placement="viewport"` (por defecto): fija al viewport, como en el lobby
+ *   online (`MultiplayerGame.tsx`) y el setup local pasa-y-juega. El
+ *   contenido necesita su propio padding inferior
+ *   (STICKY_ACTION_BAR_CLEARANCE). Va por portal a document.body: esto
+ *   cuelga del <ScreenFade> de App.tsx, que anima con `transform` al montar
+ *   la pantalla, y un `transform` en un ancestro atrapa cualquier `position:
+ *   fixed` de adentro (mismo motivo que RoomEntryModal/GroupEntryModal).
+ * - `placement="flow"`: `sticky` como último elemento del flujo con scroll,
+ *   empujada abajo con `margin-top: auto`. Queda pegada abajo de lo visible
+ *   mientras se scrollea y, al llegar al final, se ubica debajo del último
+ *   contenido sin taparlo (nunca `absolute` dentro de un contenedor con
+ *   scroll: la barra quedaba en el medio de la lista). Fondo, padding y
+ *   cortes responsive los pone cada juego por `className`.
  */
-export function StickyActionBar({ children }: { children: ReactNode }) {
+export function StickyActionBar({
+  children,
+  placement = "viewport",
+  className,
+}: {
+  children: ReactNode;
+  placement?: "viewport" | "flow";
+  className?: string;
+}) {
+  if (placement === "flow") {
+    return <div className={clsx("sticky bottom-0 z-[5] mt-auto", className)}>{children}</div>;
+  }
   return createPortal(
     <div
-      style={{
-        position: "fixed",
-        left: 0,
-        right: 0,
-        bottom: 0,
-        padding: "12px 16px calc(12px + env(safe-area-inset-bottom))",
-        // Lee --jt-bg (theme/sharedChrome.css) en vez de hardcodear
-        // #0f0c1d, así esto se funde con el fondo real de un juego con
-        // tema propio en vez de fundirse siempre con el que no tiene tema.
-        background: `linear-gradient(transparent, var(--jt-bg, ${DEFAULT_COLORS.bg}) 24%)`,
-        zIndex: "var(--jt-z-sticky-bar, 10)",
-      }}
+      className={clsx(
+        "fixed inset-x-0 bottom-0 z-[var(--jt-z-sticky-bar,10)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]",
+        FADE,
+        className,
+      )}
     >
-      <div style={{ maxWidth: 480, margin: "0 auto" }}>{children}</div>
+      <div className="mx-auto max-w-[480px]">{children}</div>
     </div>,
     document.body,
   );

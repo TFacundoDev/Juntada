@@ -8,7 +8,7 @@ import type { TutifrutiCategory } from "../../types/roundView";
 export function CategoryCards({ categories }: { categories: readonly TutifrutiCategory[] }) {
   if (categories.length === 0) return null;
   return (
-    <ul className="mt-6 grid w-full grid-cols-1 gap-[9px] text-left @min-[700px]:grid-cols-2">
+    <ul className="mt-6 grid w-full grid-cols-1 gap-[9px] text-left @min-tf-tablet:grid-cols-2">
       {categories.map(cat => (
         <li
           key={cat.id}

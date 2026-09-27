@@ -2,8 +2,10 @@
 // de docs/referencias/tutifruti-referencia-v2.html). Sin DOM: el componente
 // solo aplica estos números.
 
+import { CONTAINER_COMPU_PX } from "./breakpoints";
+
 /** Ancho del contenedor desde el que la ruleta usa su tamaño de compu. */
-export const WIDE_CONTAINER_PX = 1000;
+export const WIDE_CONTAINER_PX = CONTAINER_COMPU_PX;
 export const SPIN_MS = 3800;
 export const REDUCED_SPIN_MS = 600;
 export const SPIN_TURNS = 4;

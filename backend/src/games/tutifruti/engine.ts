@@ -93,6 +93,12 @@ interface TutifrutiRound {
   participantIds: string[];
 }
 
+// How many of this round's categories the player already has text in.
+function filledCount(r: TutifrutiRound, playerId: string): number {
+  const answers = r.answers[playerId] || {};
+  return r.categories.filter(c => (answers[c.id] || "").trim()).length;
+}
+
 function cfg(room: Room): TutifrutiConfig {
   return room.config as TutifrutiConfig;
 }
@@ -369,6 +375,11 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
 
     case "call_basta": {
       if (room.phase !== "writing" || r.endMode !== "basta") return { handled: false };
+      // ¡Basta! only with every category filled — checked here too, not just
+      // in the client, or a modified client could end the round for everyone
+      // with blanks. The flushPending the client sends right before this
+      // arrives first on the same socket, so its last words already count.
+      if (filledCount(r, playerId) < r.categories.length) return { handled: false };
       r.bastaBy = playerId;
       enterReview(room);
       return { handled: true };
@@ -441,15 +452,25 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
   };
   if (room.phase === "setup") return base;
   if (room.phase === "writing") {
+    // Only counts, never words: nothing anyone typed may leave the server
+    // before review. Computed on the fly, so no snapshot backfill is needed.
+    const progressByPlayer: Record<string, number> = {};
+    r.participantIds.forEach(pid => {
+      progressByPlayer[pid] = filledCount(r, pid);
+    });
     return {
       ...base,
       doneCount: Object.keys(r.answers).length,
       bastaBy: r.bastaBy,
+      progressByPlayer,
     };
   }
   if (room.phase === "review" || room.phase === "result") {
     return {
       ...base,
+      // Who ended the writing (if anyone called ¡Basta!) — the clients' end-of-
+      // writing slam names them, and it only shows once review has started.
+      bastaBy: r.bastaBy,
       answers: r.answers,
       marks: r.marks,
       reviewConfirmed: r.reviewConfirmed,

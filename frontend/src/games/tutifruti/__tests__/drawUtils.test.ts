@@ -7,9 +7,9 @@ import { markDrawn, wasDrawn } from "../utils/drawMemory";
 const N = 27;
 
 describe("cylinder", () => {
-  it("uses the phone size below 1000px of container and the computer size from there", () => {
-    expect(cylinderGeometry(999, N)).toMatchObject({ cellWidth: 66, fontSize: 58, cellHeight: 90 });
-    expect(cylinderGeometry(1000, N)).toMatchObject({ cellWidth: 90, fontSize: 80, cellHeight: 124 });
+  it("uses the phone size below the computer breakpoint and the computer size from there", () => {
+    expect(cylinderGeometry(967, N)).toMatchObject({ cellWidth: 66, fontSize: 58, cellHeight: 90 });
+    expect(cylinderGeometry(968, N)).toMatchObject({ cellWidth: 90, fontSize: 80, cellHeight: 124 });
   });
 
   it("sizes the radius so the cells close the circle", () => {

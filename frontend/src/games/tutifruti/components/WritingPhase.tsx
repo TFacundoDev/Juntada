@@ -1,166 +1,158 @@
-import { useState, useEffect, useId, useRef } from "react";
-import clsx from "clsx";
-import { T } from "../../../theme/styles/classes";
-import { Btn } from "../../../components/ui/Btn";
-import { StickyActionBar } from "../../../components/setup/StickyActionBar";
-import { useCountdownSeconds } from "../../../components/game-kit/hooks/useCountdownSeconds";
+import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useResizesContentViewport } from "../../../components/game-kit/hooks/useResizesContentViewport";
+import { usePrefersReducedMotion } from "../../../components/game-kit/hooks/usePrefersReducedMotion";
 import type { RoundViewProps } from "../../gameTypes";
 import type { TutifrutiRoundState, TutifrutiPrivateRole } from "../types/roundView";
+import { useAnswerSubmission } from "../hooks/useAnswerSubmission";
+import { useTutifrutiSfxContext } from "../hooks/tutifrutiSfxContext";
+import { filledCount, isRivalDone } from "../utils/writing";
+import { CONTAINER_COMPU_PX } from "../utils/breakpoints";
 import { RoundBadge } from "./RoundBadge";
-import { LetterReveal } from "./LetterReveal";
-import { TimerBadge } from "./TimerBadge";
-import { staggerClass } from "../utils/staggerClass";
-import { STICKY_BAR_CLEARANCE_CLASS } from "../utils/stickyBarClearance";
+import { WritingHeader } from "./writing/WritingHeader";
+import { RivalsList } from "./writing/RivalsList";
+import { CategoryField } from "./writing/CategoryField";
+import { BastaBar } from "./writing/BastaBar";
+
+// Sonido de tecla como mucho una vez cada 60ms, aunque se tipee más rápido.
+const KEY_SOUND_GAP_MS = 60;
 
 // ── WRITING: fill in categories against the clock or until "basta" ──
 export function WritingPhase({
   room,
+  me,
   myPlayer,
   myRole,
   send,
 }: Pick<RoundViewProps, "room" | "me" | "myPlayer" | "myRole" | "isHost" | "send">) {
+  useResizesContentViewport();
   const round = room.round as TutifrutiRoundState;
   const role = myRole as TutifrutiPrivateRole | null;
-  const timerEnd = round.endMode === "timer" ? round.timerEnd : null;
-  const { secs } = useCountdownSeconds(timerEnd);
-  const timeLeft = timerEnd ? secs : null;
-  const inputIdPrefix = useId();
-  // Only "Ya terminé" (timer mode) locks answers — basta mode has no
-  // individual confirm step, everyone keeps typing until someone calls
-  // "¡BASTA!" for the whole table.
-  const locked = !!myPlayer?.ready;
-  const [values, setValues] = useState<Record<string, string>>(() => role?.myAnswers || {});
-  // Keyed per category — a single shared timer/pending-value would let
-  // typing in category B cancel category A's still-pending debounce (via
-  // the old clearTimeout) without ever resending it, silently dropping A's
-  // answer the moment you moved on to fill in something else, well before
-  // ever touching "Ya terminé".
-  const debounceRefs = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
-  // Tracks whatever hasn't been sent yet per category, so "Ya terminé" can
-  // flush it immediately instead of leaving the last word(s) typed
-  // unsubmitted — the backend rejects any submit_answers once ready is set
-  // (see engine.ts), so without this the last category typed right before
-  // confirming would silently score 0 with no feedback that it never saved.
-  const pendingRef = useRef<Record<string, string>>({});
-  const letterRef = useRef(round.letter);
+  const sfx = useTutifrutiSfxContext();
+  const reduced = usePrefersReducedMotion();
+  const writing = room.phase === "writing";
+  const { values, onChange, flushPending } = useAnswerSubmission({ letter: round.letter, initial: role?.myAnswers, writing, send });
+
+  const categoryIds = useMemo(() => round.categories.map(c => c.id), [round.categories]);
+  const total = categoryIds.length;
+  const filled = filledCount(values, categoryIds);
+  // Only "Ya terminé" (timer mode) locks answers while writing; once the
+  // round leaves writing everything locks.
+  const locked = !writing || !!myPlayer?.ready;
   const onlinePlayers = room.players.filter(p => p.online);
   const readyCount = onlinePlayers.filter(p => p.ready).length;
 
-  useEffect(() => {
-    if (letterRef.current !== round.letter) {
-      letterRef.current = round.letter;
-      setValues(role?.myAnswers || {});
-      // A new round means whatever was still pending from the previous
-      // letter is moot — its categories don't even exist anymore.
-      Object.values(debounceRefs.current).forEach(clearTimeout);
-      debounceRefs.current = {};
-      pendingRef.current = {};
-    }
+  // Recalculado en cada broadcast (progreso de cada rival).
+  const rivals = useMemo(
+    () =>
+      room.players
+        .filter(p => p.id !== me?.playerId)
+        .map(p => {
+          const progress = round.progressByPlayer?.[p.id] ?? 0;
+          return { id: p.id, name: p.name, progress, done: isRivalDone(progress, total, p.ready, round.endMode) };
+        }),
+    [room.players, me?.playerId, round.progressByPlayer, total, round.endMode],
+  );
+
+  const callBasta = useCallback(() => {
+    flushPending();
+    send({ type: "call_basta" });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [round.letter]);
-
-  const onChange = (catId: string, word: string) => {
-    const next = { ...values, [catId]: word };
-    setValues(next);
-    pendingRef.current[catId] = word;
-    if (debounceRefs.current[catId]) clearTimeout(debounceRefs.current[catId]);
-    debounceRefs.current[catId] = setTimeout(() => {
-      send({ type: "submit_answers", answers: { [catId]: word } });
-      delete pendingRef.current[catId];
-      delete debounceRefs.current[catId];
-    }, 400);
+  }, [send]);
+  const markDone = () => {
+    flushPending();
+    send({ type: "player_ready" });
   };
 
-  // Skips the debounce and sends whatever's still pending right now (every
-  // category with an in-flight edit, not just the last one touched),
-  // instead of letting "Ya terminé" race it (see player_ready's onClick).
-  const flushPending = () => {
-    Object.values(debounceRefs.current).forEach(clearTimeout);
-    debounceRefs.current = {};
-    if (Object.keys(pendingRef.current).length > 0) {
-      send({ type: "submit_answers", answers: { ...pendingRef.current } });
-      pendingRef.current = {};
+  // Ctrl/Cmd + Enter canta ¡Basta! si ya se puede.
+  const canBasta = writing && round.endMode === "basta" && filled >= total;
+  useEffect(() => {
+    if (!canBasta) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault();
+        callBasta();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [canBasta, callBasta]);
+
+  const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const rootRef = useRef<HTMLDivElement>(null);
+  // Con mouse (compu), foco directo en la primera categoría.
+  useEffect(() => {
+    const id = setTimeout(() => {
+      if (window.matchMedia?.("(pointer: fine)").matches) inputs.current[0]?.focus({ preventScroll: true });
+    }, 400);
+    return () => clearTimeout(id);
+  }, []);
+  // Al terminar la escritura, nadie queda tipeando en un campo bloqueado.
+  useEffect(() => {
+    if (!writing) inputs.current.forEach(i => i?.blur());
+  }, [writing]);
+
+  const lastKey = useRef(0);
+  const onType = () => {
+    const now = performance.now();
+    if (now - lastKey.current > KEY_SOUND_GAP_MS) {
+      sfx.play("key");
+      lastKey.current = now;
     }
   };
-
-  useEffect(() => () => flushPending(), []);
+  // En celular la tarjeta enfocada queda visible por encima del teclado y de la barra.
+  const onFocusCard = (card: HTMLElement) => {
+    // Con barra lateral (compu) no hay teclado en pantalla que esquivar.
+    if ((rootRef.current?.getBoundingClientRect().width ?? 0) >= CONTAINER_COMPU_PX) return;
+    setTimeout(() => card.scrollIntoView?.({ block: "center", behavior: reduced ? "auto" : "smooth" }), 250);
+  };
 
   return (
-    <div className={STICKY_BAR_CLEARANCE_CLASS}>
+    <div ref={rootRef} className="flex min-h-[calc(100dvh-140px)] flex-col">
       <RoundBadge round={round} />
-      <LetterReveal letter={round.letter} label="Letra" />
-      {round.endMode === "timer" && timeLeft != null && <TimerBadge label="Tiempo restante" timeLeft={timeLeft} />}
-      <div className={T.card}>
-        <span className={T.label}>Completá con la letra "{round.letter}"</span>
-        {/* Siempre apiladas, una debajo de otra (no en columnas): se prefiere
-            completar de arriba hacia abajo en un único orden. */}
-        <div className="[&>*+*]:mt-3.5 [&>*+*]:border-t [&>*+*]:border-jt-row-border [&>*+*]:pt-3.5">
+      <div className="flex flex-[1_0_auto] flex-col gap-3 @min-tf-compu:grid @min-tf-compu:grid-cols-[300px_minmax(0,1fr)] @min-tf-compu:items-start @min-tf-compu:gap-[22px]">
+        <aside className="contents @min-tf-compu:sticky @min-tf-compu:top-[var(--jt-content-pad-top)] @min-tf-compu:flex @min-tf-compu:flex-col @min-tf-compu:gap-3.5 @min-tf-compu:rounded-[20px] @min-tf-compu:border @min-tf-compu:border-play-card-border @min-tf-compu:bg-play-surface @min-tf-compu:p-[18px]">
+          <WritingHeader
+            letter={round.letter}
+            categoryCount={total}
+            endMode={round.endMode}
+            timerEnd={round.endMode === "timer" ? round.timerEnd : null}
+            totalSeconds={Number((room.config as { roundTime?: number }).roundTime) || 90}
+          />
+          <RivalsList rivals={rivals} total={total} />
+          <BastaBar
+            endMode={round.endMode}
+            filled={filled}
+            total={total}
+            iAmDone={!!myPlayer?.ready}
+            readyCount={readyCount}
+            onlineCount={onlinePlayers.length}
+            onBasta={callBasta}
+            onDone={markDone}
+          />
+        </aside>
+        <div className="grid grid-cols-1 gap-[9px] @min-tf-tablet:grid-cols-2 @min-tf-compu:gap-3">
           {round.categories.map((cat, i) => (
-            <div key={cat.id} className={staggerClass(i)}>
-              <label htmlFor={`${inputIdPrefix}-${cat.id}`} className="mb-1 block text-xs text-jt-muted-text">
-                {cat.icon ? `${cat.icon} ` : ""}
-                {cat.label}
-              </label>
-              <input
-                id={`${inputIdPrefix}-${cat.id}`}
-                className={clsx(T.input, locked ? "opacity-50" : "opacity-100")}
-                value={values[cat.id] || ""}
-                onChange={e => onChange(cat.id, e.target.value)}
-                placeholder={`${round.letter}...`}
-                disabled={locked}
-              />
-            </div>
+            <CategoryField
+              key={cat.id}
+              category={cat}
+              letter={round.letter}
+              value={values[cat.id] || ""}
+              locked={locked}
+              inputRef={el => {
+                inputs.current[i] = el;
+              }}
+              onChange={word => onChange(cat.id, word)}
+              onEnter={() => {
+                const next = inputs.current[i + 1];
+                if (next) next.focus();
+                else inputs.current[i]?.blur();
+              }}
+              onType={onType}
+              onFocus={onFocusCard}
+            />
           ))}
         </div>
       </div>
-      {round.endMode === "basta" && (
-        <StickyActionBar>
-          <Btn
-            variant="danger"
-            // Late y se sacude; se pausa al pasar el cursor para que se vea el
-            // lift de .jt-btn-anim (las dos animaciones pelean por transform).
-            className="jt-btn-anim animate-tf-basta hover:[animation-play-state:paused] active:[animation-play-state:paused] motion-reduce:animate-none"
-            onClick={() => {
-              flushPending();
-              send({ type: "call_basta" });
-            }}
-          >
-            ¡BASTA!
-          </Btn>
-        </StickyActionBar>
-      )}
-      {round.endMode === "timer" && (
-        <StickyActionBar>
-          {myPlayer?.ready ? (
-            <div className={clsx(T.card, "text-center")}>
-              <p className="m-0 text-play-mint">Marcaste que ya terminaste — esperando a los demás</p>
-            </div>
-          ) : (
-            <Btn
-              variant="success"
-              onClick={() => {
-                flushPending();
-                send({ type: "player_ready" });
-              }}
-            >
-              Ya terminé
-            </Btn>
-          )}
-        </StickyActionBar>
-      )}
-      {/* Timer mode already reports progress via readyCount right below "Ya
-          terminé" — showing doneCount too said almost the same thing twice
-          ("enviaron alguna respuesta" vs "ya terminaron"). Basta mode has no
-          ready concept, so doneCount is its only progress indicator. */}
-      {round.endMode === "timer" ? (
-        <p className={clsx(T.muted, "mt-2 text-center")}>
-          {readyCount} de {onlinePlayers.length} jugadores ya terminaron
-        </p>
-      ) : (
-        <p className={clsx(T.muted, "mt-2 text-center")}>
-          {round.doneCount} de {room.players.length} jugadores enviaron alguna respuesta
-        </p>
-      )}
     </div>
   );
 }

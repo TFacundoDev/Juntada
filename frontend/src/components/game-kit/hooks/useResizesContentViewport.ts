@@ -9,10 +9,11 @@ export function withResizesContent(content: string): string {
 }
 
 /**
- * Mientras Rayado está en pantalla, el viewport incluye
+ * Mientras el juego está en pantalla, el viewport incluye
  * `interactive-widget=resizes-content`: en Android el teclado achica el
- * layout (y con él el tablero, que se mide en `dvh`) en vez de taparlo. Se
- * restaura el valor original al salir para no cambiar el resto de la app.
+ * layout en vez de taparlo (el tablero de Rayado se mide en `dvh`; en
+ * Tutifruti la barra de ¡Basta! queda arriba del teclado). Se restaura el
+ * valor original al salir para no cambiar el resto de la app.
  */
 export function useResizesContentViewport(): void {
   useEffect(() => {

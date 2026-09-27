@@ -44,6 +44,12 @@ function startAndConfirmLetter(room: TestRoom) {
   engine.handleAction(room, room.hostId, "confirm_letter", {});
 }
 
+// ¡Basta! needs every category filled: fills them all for `playerId`.
+function fillAll(room: TestRoom, playerId: string) {
+  const answers = Object.fromEntries(room.round.categories.map((c: { id: string }) => [c.id, `${room.round.letter}x`]));
+  engine.handleAction(room, playerId, "submit_answers", { answers });
+}
+
 test("startRound refuses below the minimum player count", () => {
   const room = makeRoom({ players: [{ id: "p1", name: "Ana", ready: false, online: true }] });
   const res = engine.startRound(room);
@@ -168,6 +174,7 @@ test("call_basta only works in basta mode and jumps straight to review", () => {
 
   const room2 = makeRoom();
   startAndConfirmLetter(room2);
+  fillAll(room2, "p1");
   const res = engine.handleAction(room2, "p1", "call_basta", {});
   assert.equal(res.handled, true, "endMode defaults to basta");
   assert.equal(room2.phase, "review");
@@ -179,6 +186,7 @@ test("submit_answers still saves a word that arrives just after someone else cal
   startAndConfirmLetter(room);
   const catId = room.round.categories[0].id;
 
+  fillAll(room, "p1");
   const res = engine.handleAction(room, "p1", "call_basta", {});
   assert.equal(res.handled, true);
   assert.equal(room.phase, "review");
@@ -196,6 +204,7 @@ test("submit_answers rejects a word that arrives once the writing grace window h
   startAndConfirmLetter(room);
   const catId = room.round.categories[0].id;
 
+  fillAll(room, "p1");
   engine.handleAction(room, "p1", "call_basta", {});
   room.round.writingGraceEnd = Date.now() - 1;
 
@@ -310,4 +319,48 @@ test("getPrivateView only reveals a player's own answers, and only while writing
   engine.handleAction(room, "p1", "player_ready", {});
   engine.handleAction(room, "p2", "player_ready", {});
   assert.equal(engine.getPrivateView(room, "p1"), null);
+});
+
+test("call_basta is rejected until the caller filled every category", () => {
+  const room = makeRoom();
+  startAndConfirmLetter(room);
+  const [first, ...rest] = room.round.categories;
+  engine.handleAction(room, "p1", "submit_answers", { answers: { [first.id]: "Ana" } });
+  assert.equal(engine.handleAction(room, "p1", "call_basta", {}).handled, false);
+  assert.equal(room.phase, "writing");
+
+  // Whitespace doesn't count as filled.
+  const blanks = Object.fromEntries(rest.map((c: { id: string }) => [c.id, "   "]));
+  engine.handleAction(room, "p1", "submit_answers", { answers: blanks });
+  assert.equal(engine.handleAction(room, "p1", "call_basta", {}).handled, false);
+});
+
+test("the flush sent right before call_basta counts: both in a row are accepted", () => {
+  const room = makeRoom();
+  startAndConfirmLetter(room);
+  const answers = Object.fromEntries(room.round.categories.map((c: { id: string }) => [c.id, "Algo"]));
+  assert.equal(engine.handleAction(room, "p1", "submit_answers", { answers }).handled, true);
+  assert.equal(engine.handleAction(room, "p1", "call_basta", {}).handled, true);
+  assert.equal(room.phase, "review");
+  assert.equal(room.round.bastaBy, "p1");
+});
+
+test("getPublicRoundView in writing reports how many categories each player filled, never the words", () => {
+  const room = makeRoom();
+  startAndConfirmLetter(room);
+  const [a, b] = room.round.categories;
+  engine.handleAction(room, "p1", "submit_answers", { answers: { [a.id]: "Mono", [b.id]: "  " } });
+  const view = engine.getPublicRoundView(room);
+  assert.deepEqual(view.progressByPlayer, { p1: 1, p2: 0 });
+  assert.equal(view.answers, undefined);
+  assert.ok(!JSON.stringify(view).includes("Mono"), "no typed word may leave the server during writing");
+});
+
+test("getPublicRoundView in review tells who called ¡Basta!", () => {
+  const room = makeRoom();
+  startAndConfirmLetter(room);
+  fillAll(room, "p2");
+  engine.handleAction(room, "p2", "call_basta", {});
+  assert.equal(room.phase, "review");
+  assert.equal(engine.getPublicRoundView(room).bastaBy, "p2");
 });

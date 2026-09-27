@@ -27,6 +27,8 @@ export interface TutifrutiRoundState {
   totalRounds: number;
   doneCount?: number;
   bastaBy?: string | null;
+  /** Writing only: how many categories each participant has text in (never the words). */
+  progressByPlayer?: Record<string, number>;
   answers?: Record<string, Record<string, string>>;
   marks?: Record<string, Record<string, Record<string, boolean>>>;
   reviewConfirmed?: Record<string, boolean>;

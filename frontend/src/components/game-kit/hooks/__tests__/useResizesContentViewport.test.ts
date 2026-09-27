@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { useResizesContentViewport, withResizesContent } from "../hooks/useResizesContentViewport";
+import { useResizesContentViewport, withResizesContent } from "../useResizesContentViewport";
 
 const ORIGINAL = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no";
 

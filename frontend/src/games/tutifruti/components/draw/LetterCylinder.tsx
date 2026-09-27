@@ -22,7 +22,7 @@ export function LetterCylinder({
     <div
       ref={stageRef}
       aria-hidden="true"
-      className={`relative h-[190px] w-full max-w-[900px] overflow-hidden [perspective:620px] @min-[1000px]:h-[260px] @min-[1000px]:[perspective:900px] ${FADE_MASK}`}
+      className={`relative h-[190px] w-full max-w-[900px] overflow-hidden [perspective:620px] @min-tf-compu:h-[260px] @min-tf-compu:[perspective:900px] ${FADE_MASK}`}
     >
       <div ref={spin.cylinderRef} className="absolute top-1/2 left-1/2 [transform-style:preserve-3d]">
         {letters.map((letter, i) => (

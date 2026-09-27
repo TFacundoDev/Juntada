@@ -19,7 +19,7 @@ export const LetterBadge = forwardRef<HTMLDivElement, { children: ReactNode; wor
         className={clsx(
           "font-unbounded leading-none font-extrabold text-white [text-shadow:0_4px_0_rgba(0,0,0,0.25),0_0_30px_rgba(255,255,255,0.5)]",
           // Una palabra ("¡Ya!" de la cuenta 3-2-1) no entra al tamaño de una letra.
-          word ? "text-[40px]" : "text-[100px] @min-[1000px]:text-[128px]",
+          word ? "text-[40px]" : "text-[100px] @min-tf-compu:text-[128px]",
         )}
       >
         {children}
@@ -30,5 +30,5 @@ export const LetterBadge = forwardRef<HTMLDivElement, { children: ReactNode; wor
 
 /** Caja del tamaño de la insignia, para apilar anillos y letras que salen disparadas encima. */
 export function BadgeBox({ children }: { children: ReactNode }) {
-  return <div className="relative mx-auto size-[190px] @min-[1000px]:size-60">{children}</div>;
+  return <div className="relative mx-auto size-[190px] @min-tf-compu:size-60">{children}</div>;
 }

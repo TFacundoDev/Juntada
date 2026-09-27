@@ -216,15 +216,20 @@
 
   --font-unbounded: "Unbounded", "Arial Black", sans-serif;
 
+  /* Cortes de la referencia (celular chico ≤359, tablet ≥700, compu ≥1000)
+     medidos sobre el ancho de toda la app; acá el contenedor del juego es
+     ese ancho menos el padding lateral de la app (16px por lado), así que
+     cada corte va 32px antes. Mismos valores en utils/breakpoints.ts. */
+  --container-tf-chico: 328px;
+  --container-tf-tablet: 668px;
+  --container-tf-compu: 968px;
+
   /* La duración real de cada letra del fondo se pisa por letra (ver LetterBackdrop). */
   --animate-tf-drift: tf-drift 60s linear infinite;
   --animate-tf-glowpulse: tf-glowpulse 1.4s ease-in-out infinite;
   --animate-tf-shimmer: tf-shimmer 1.6s linear infinite;
   /* Entrada escalonada de listas (ver utils/staggerClass.ts). */
   --animate-tf-stagger-in: tf-stagger-in 0.3s ease-out both;
-  /* Botón ¡BASTA! actual: late y se sacude cada tanto. Lo reemplaza el
-     brillo tf-glowpulse en la fase 3 del rediseño. */
-  --animate-tf-basta: tf-basta-pulse 1.8s ease-out infinite, tf-basta-shake 3.6s ease-in-out infinite;
   /* Letra chica de Escritura/Revisión al cambiar. Se reemplaza en las fases 3 y 4. */
   --animate-tf-letter-pop: tf-letter-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -273,36 +278,6 @@
     }
     100% {
       transform: scale(1) rotate(0deg);
-    }
-  }
-
-  @keyframes tf-basta-pulse {
-    0%,
-    100% {
-      box-shadow: 0 0 0 0 rgba(226, 75, 74, 0.4);
-    }
-    50% {
-      box-shadow: 0 0 0 10px rgba(226, 75, 74, 0);
-    }
-  }
-
-  @keyframes tf-basta-shake {
-    0%,
-    85%,
-    100% {
-      transform: translateX(0);
-    }
-    88% {
-      transform: translateX(-3px);
-    }
-    91% {
-      transform: translateX(3px);
-    }
-    94% {
-      transform: translateX(-2px);
-    }
-    97% {
-      transform: translateX(2px);
     }
   }
 
