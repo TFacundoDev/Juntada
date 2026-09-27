@@ -364,3 +364,45 @@ test("getPublicRoundView in review tells who called ¡Basta!", () => {
   assert.equal(room.phase, "review");
   assert.equal(engine.getPublicRoundView(room).bastaBy, "p2");
 });
+
+// Review with p2's word in the first category, ready for voting.
+function reviewWithWord(): { room: TestRoom; catId: string } {
+  const room = makeRoom();
+  startAndConfirmLetter(room);
+  const catId = room.round.categories[0].id;
+  engine.handleAction(room, "p2", "submit_answers", { answers: { [catId]: "Zapallo" } });
+  engine.handleAction(room, "p1", "player_ready", {});
+  engine.handleAction(room, "p2", "player_ready", {});
+  return { room, catId };
+}
+
+test("mark_word with valid: null withdraws the voter's own vote", () => {
+  const { room, catId } = reviewWithWord();
+  engine.handleAction(room, "p1", "mark_word", { targetPlayerId: "p2", categoryId: catId, valid: false });
+  engine.handleAction(room, "p2", "mark_word", { targetPlayerId: "p2", categoryId: catId, valid: true });
+  const res = engine.handleAction(room, "p1", "mark_word", { targetPlayerId: "p2", categoryId: catId, valid: null });
+  assert.equal(res.handled, true);
+  assert.deepEqual(room.round.marks.p2[catId], { p2: true }, "only p1's vote goes away");
+});
+
+test("withdrawing a vote that was never cast is a harmless no-op", () => {
+  const { room, catId } = reviewWithWord();
+  const res = engine.handleAction(room, "p1", "mark_word", { targetPlayerId: "p2", categoryId: catId, valid: null });
+  assert.equal(res.handled, true);
+  assert.deepEqual(room.round.marks.p2[catId], {});
+});
+
+test("a vote can't be withdrawn after confirming the review", () => {
+  const { room, catId } = reviewWithWord();
+  engine.handleAction(room, "p1", "mark_word", { targetPlayerId: "p2", categoryId: catId, valid: false });
+  engine.handleAction(room, "p1", "confirm_review", {});
+  const res = engine.handleAction(room, "p1", "mark_word", { targetPlayerId: "p2", categoryId: catId, valid: null });
+  assert.equal(res.handled, false);
+  assert.deepEqual(room.round.marks.p2[catId], { p1: false });
+});
+
+test("mark_word rejects a vote that isn't true, false or null", () => {
+  const { room, catId } = reviewWithWord();
+  const res = engine.handleAction(room, "p1", "mark_word", { targetPlayerId: "p2", categoryId: catId, valid: "yes" });
+  assert.equal(res.handled, false);
+});

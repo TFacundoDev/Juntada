@@ -67,3 +67,17 @@ describe("SCHEMAS.use_item", () => {
     expect(result.success).toBe(true);
   });
 });
+
+describe("SCHEMAS.mark_word", () => {
+  const base = { type: "mark_word", targetPlayerId: "3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b", categoryId: "pais" };
+
+  it("accepts a vote and a withdrawn vote (null)", () => {
+    expect(SCHEMAS.mark_word.safeParse({ ...base, valid: true }).success).toBe(true);
+    expect(SCHEMAS.mark_word.safeParse({ ...base, valid: null }).success).toBe(true);
+  });
+
+  it("rejects anything else as the vote", () => {
+    expect(SCHEMAS.mark_word.safeParse({ ...base, valid: "yes" }).success).toBe(false);
+    expect(SCHEMAS.mark_word.safeParse(base).success).toBe(false);
+  });
+});

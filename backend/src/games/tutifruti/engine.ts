@@ -404,8 +404,9 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       if (r.reviewConfirmed?.[playerId]) return { handled: false };
       const targetPlayerId = payload?.targetPlayerId as string;
       const categoryId = payload?.categoryId as string;
+      // null withdraws this voter's own vote (tapping the chosen ✓/✗ again).
       const valid = payload?.valid;
-      if (typeof valid !== "boolean") return { handled: false };
+      if (typeof valid !== "boolean" && valid !== null) return { handled: false };
       if (!r.categories.some(c => c.id === categoryId)) return { handled: false };
       // Checked against this round's participant snapshot, not the live
       // roster — a player who's since left the room can still have their
@@ -414,7 +415,8 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       if (!(r.answers[targetPlayerId] || {})[categoryId]) return { handled: false };
       if (!r.marks[targetPlayerId]) r.marks[targetPlayerId] = {};
       if (!r.marks[targetPlayerId][categoryId]) r.marks[targetPlayerId][categoryId] = {};
-      r.marks[targetPlayerId][categoryId][playerId] = valid;
+      if (valid === null) delete r.marks[targetPlayerId][categoryId][playerId];
+      else r.marks[targetPlayerId][categoryId][playerId] = valid;
       return { handled: true };
     }
 

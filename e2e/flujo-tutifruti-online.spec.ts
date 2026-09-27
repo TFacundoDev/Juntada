@@ -1,8 +1,8 @@
 // ─── Tutifruti online: ronda completa con dos jugadores reales ─────────────
 // Cubre el rediseño por fases (ver docs/tutifruti-plan.md). Fase 3: escribir,
 // ¡Basta! deshabilitado hasta completar todas las categorías y el golpe de
-// fin de escritura en las dos pantallas. Las fases 4 y 5 lo extienden
-// (votar, retirar un voto, confirmar y resultados).
+// fin de escritura en las dos pantallas. Fase 4: votar, retirar un voto y
+// confirmar. La fase 5 lo extiende con los resultados.
 //
 // Necesita dos cuentas reales (el login es obligatorio y el e2e por defecto
 // no tiene base de datos), así que corre contra servidores ya levantados y
@@ -46,7 +46,7 @@ async function loggedInPage(browser: Browser, user: string, pass: string): Promi
 test.describe("Tutifruti — ronda online con dos jugadores", () => {
   test.skip(!hasAccounts, "Necesita E2E_USER_A/E2E_PASS_A/E2E_USER_B/E2E_PASS_B (cuentas reales) y E2E_EXTERNAL=1");
 
-  test("escribir, ¡Basta! solo con todo completo y el golpe en las dos pantallas", async ({ browser }) => {
+  test("escribir, ¡Basta! solo con todo completo, el golpe, votar, retirar un voto y confirmar", async ({ browser }) => {
     test.setTimeout(120_000);
     const a = await loggedInPage(browser, accountA.user!, accountA.pass!);
     const b = await loggedInPage(browser, accountB.user!, accountB.pass!);
@@ -109,6 +109,21 @@ test.describe("Tutifruti — ronda online con dos jugadores", () => {
         expect(a.getByRole("alert")).toContainText(/¡BASTA![\s\S]*Lo cantaste vos/, { timeout: 5_000 }),
         expect(b.getByRole("alert")).toContainText(/¡BASTA![\s\S]*Lo cantó /, { timeout: 5_000 }),
       ]);
+
+      // Revisión (fase 4): votar, retirar el voto tocando el mismo y confirmar.
+      await expect(b.getByText("Revisión", { exact: true })).toBeVisible({ timeout: 10_000 });
+      const vale = b.getByRole("button", { name: "Vale: Alvarez", exact: true });
+      await vale.click();
+      await expect(vale).toHaveAttribute("aria-pressed", "true");
+      await expect(a.getByRole("img", { name: /: vale$/ }).first()).toBeVisible();
+      await vale.click();
+      await expect(vale).toHaveAttribute("aria-pressed", "false");
+      await expect(a.getByRole("img", { name: /: vale$/ })).toHaveCount(0);
+
+      await a.getByRole("button", { name: "Confirmar revisión" }).click();
+      await expect(a.getByRole("button", { name: "Confirmaste · esperando al resto" })).toBeDisabled();
+      await b.getByRole("button", { name: "Confirmar revisión" }).click();
+      await expect(a.getByText("Puntos de la ronda")).toBeVisible({ timeout: 10_000 });
     } finally {
       await a.context().close();
       await b.context().close();

@@ -231,7 +231,8 @@ export const SCHEMAS = {
     type: z.literal("mark_word"),
     targetPlayerId: uuid,
     categoryId: z.string().max(60),
-    valid: z.boolean(),
+    // null withdraws this player's vote (tapping the chosen ✓/✗ again).
+    valid: z.boolean().nullable(),
   }),
   confirm_review: z.object({
     type: z.literal("confirm_review"),
