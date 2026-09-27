@@ -4,6 +4,10 @@ import userEvent from "@testing-library/user-event";
 import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
 import { RoundView } from "../RoundView";
 
+// The floating background letters are random and purely decorative — out of
+// the way so text queries like getByText("A") only see the real letter.
+vi.mock("../components/LetterBackdrop", () => ({ LetterBackdrop: () => null }));
+
 function makePlayers(n: number): PublicPlayer[] {
   return Array.from({ length: n }, (_, i) => ({
     id: `p${i + 1}`,
@@ -222,7 +226,7 @@ describe("Tutifrutti RoundView — review phase", () => {
     );
 
     expect(screen.getByText("Ana")).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "✓" }));
+    await user.click(screen.getByRole("button", { name: "Vale: Ana" }));
     expect(send).toHaveBeenCalledWith({ type: "mark_word", targetPlayerId: "p1", categoryId: "nombre", valid: true });
   });
 

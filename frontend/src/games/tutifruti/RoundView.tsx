@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import "./css/index.css";
 import type { RoundViewProps } from "../gameTypes";
 import type { TutifrutiRoundState } from "./types/roundView";
@@ -9,8 +9,26 @@ import { ResultPhase } from "./components/ResultPhase";
 import { PhaseReveal } from "./components/PhaseReveal";
 import { RoundIntro } from "./components/RoundIntro";
 import { ReviewIntro } from "./components/ReviewIntro";
+import { LetterBackdrop } from "./components/LetterBackdrop";
+import { useTutifrutiSfx } from "./hooks/useTutifrutiSfx";
+import { TutifrutiSfxContext } from "./hooks/tutifrutiSfxContext";
 
-export function RoundView({ room, me, myPlayer, myRole, isHost, send }: RoundViewProps) {
+export function RoundView(props: RoundViewProps) {
+  const sfx = useTutifrutiSfx();
+  // Fondo y sonido montados una vez para toda la partida, fuera de las
+  // transiciones de fase (PhaseReveal anima `transform`, que atraparía el
+  // `fixed` del fondo).
+  return (
+    <TutifrutiSfxContext.Provider value={sfx}>
+      <LetterBackdrop />
+      <div className="relative z-[1]">
+        <PhaseView {...props} />
+      </div>
+    </TutifrutiSfxContext.Provider>
+  );
+}
+
+function PhaseView({ room, me, myPlayer, myRole, isHost, send }: RoundViewProps): ReactNode {
   // Ambas cuentas regresivas son puramente visuales (el servidor ya movió
   // room.phase en cuanto corresponde) — este estado retiene el swap a la
   // fase de verdad mientras se muestran. Solo se disparan en la transición

@@ -8,7 +8,6 @@
    elemento), se mantiene solo por orden de lectura. */
 @import "./letter.css";
 @import "./timer.css";
-@import "./grids.css";
 @import "./results.css";
 @import "./transitions.css";
 @import "./setup.css";

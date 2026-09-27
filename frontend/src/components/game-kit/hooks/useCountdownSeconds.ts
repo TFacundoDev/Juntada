@@ -5,24 +5,27 @@ import { useEffect, useRef, useState } from "react";
  * shared by any timer (bar or ring) that only has `timerEnd`, not a locally
  * ticked seconds count. Originally lived inside impostor's RingTimer, moved
  * here once rayado-libre needed the same tick logic for its own circular
- * timer instead of duplicating it.
+ * timer instead of duplicating it. `null` means "no clock right now" (e.g.
+ * Tutifruti's "¡Basta!" mode): no interval runs and `secs` stays 0.
  */
-export function useCountdownSeconds(timerEnd: number, total?: number): { secs: number; total: number } {
+export function useCountdownSeconds(timerEnd: number | null, total?: number): { secs: number; total: number } {
   const [secs, setSecs] = useState(0);
   const totalRef = useRef(total || 1);
 
   useEffect(() => {
+    if (timerEnd === null) return;
     totalRef.current = total || Math.max(1, Math.ceil((timerEnd - Date.now()) / 1000));
   }, [timerEnd, total]);
 
   useEffect(() => {
+    if (timerEnd === null) return;
     const tick = () => setSecs(Math.max(0, Math.ceil((timerEnd - Date.now()) / 1000)));
     tick();
     const id = setInterval(tick, 500);
     return () => clearInterval(id);
   }, [timerEnd]);
 
-  return { secs, total: totalRef.current };
+  return { secs: timerEnd === null ? 0 : secs, total: totalRef.current };
 }
 
 /**

@@ -62,3 +62,12 @@ export interface GameEngine {
   // Return undefined to fall back to the default.
   offlineKickTimeoutMs?(room: Room, playerId: string): number | undefined;
 }
+
+// Human-readable startRound errors shared by several engines — one wording
+// per idea instead of a literal copied into each engine (see the
+// backend-arquitectura skill, gap 2.1). Engines adopt it as they're touched.
+export const ENGINE_ERRORS = {
+  notEnoughPlayers: (min: number) => `Se necesitan al menos ${min} jugadores`,
+  allRoundsPlayed: "Ya se jugaron todas las rondas configuradas",
+  noActiveCategories: "No hay categorías activas",
+} as const;

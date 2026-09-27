@@ -9,7 +9,8 @@
 // result (points for the round + running standings).
 
 import type { Room } from "@juntada/shared-types";
-import type { GameEngine } from "../engineTypes";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
+import type { AnswerBreakdown } from "@juntada/tutifruti-scoring";
 
 interface Category {
   id: string;
@@ -22,7 +23,7 @@ const { DEFAULT_CATEGORIES, LETTERS, COMMON_LETTERS } = require("@juntada/tutifr
   LETTERS: string[];
   COMMON_LETTERS: string[];
 };
-const { normalizeWord, startsWithLetter } = require("@juntada/tutifruti-words") as typeof import("@juntada/tutifruti-words");
+const { scoreCategory } = require("@juntada/tutifruti-scoring") as typeof import("@juntada/tutifruti-scoring");
 const { shuffle } = require("@juntada/core-utils") as { shuffle: <T>(arr: readonly T[]) => T[] };
 
 const MIN_PLAYERS = 2;
@@ -66,16 +67,6 @@ interface TutifrutiConfig {
   // frontend) es el comportamiento original; esto es un opt-in del host.
   showAuthor: boolean;
   [key: string]: unknown;
-}
-
-interface AnswerBreakdown {
-  word: string;
-  valid: boolean;
-  wrongLetter: boolean;
-  duplicate: boolean;
-  points: number;
-  ticks: number;
-  crosses: number;
 }
 
 interface TutifrutiRound {
@@ -181,12 +172,12 @@ function pickLetter(room: Room, exclude?: string): string {
 }
 
 function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Se necesitan al menos ${MIN_PLAYERS} jugadores` };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
   if (room.roundHistory.length >= cfg(room).rounds) {
-    return { error: "Ya se jugaron todas las rondas configuradas" };
+    return { error: ENGINE_ERRORS.allRoundsPlayed };
   }
   const cats = pickRoundCategories(room);
-  if (cats.length === 0) return { error: "No hay categorías activas" };
+  if (cats.length === 0) return { error: ENGINE_ERRORS.noActiveCategories };
   if (activeLetters(room).length === 0) return { error: "No hay letras activas" };
 
   room.round = {
@@ -239,50 +230,16 @@ function finishRound(room: Room): void {
   });
 
   r.categories.forEach(cat => {
-    // Normalized word -> list of playerIds that wrote it, to detect duplicates.
-    const wordsByPlayer: Record<string, string> = {};
+    const words: Record<string, string | undefined> = {};
+    const marks: Record<string, Record<string, boolean> | undefined> = {};
     participantIds.forEach(pid => {
-      const raw = (r.answers[pid] || {})[cat.id] || "";
-      wordsByPlayer[pid] = raw.trim();
+      words[pid] = (r.answers[pid] || {})[cat.id];
+      marks[pid] = (r.marks[pid] || {})[cat.id];
     });
-    const normalizedCounts: Record<string, number> = {};
+    const scored = scoreCategory({ participantIds, words, marks, letter: r.letter });
     participantIds.forEach(pid => {
-      const norm = normalizeWord(wordsByPlayer[pid]);
-      if (!norm) return;
-      normalizedCounts[norm] = (normalizedCounts[norm] || 0) + 1;
-    });
-
-    const catBreakdown: Record<string, Omit<AnswerBreakdown, "points">> = {};
-    participantIds.forEach(pid => {
-      const word = wordsByPlayer[pid];
-      if (!word) {
-        catBreakdown[pid] = { word: "", valid: false, wrongLetter: false, duplicate: false, ticks: 0, crosses: 0 };
-        return;
-      }
-      const marksForWord = (r.marks[pid] || {})[cat.id] || {};
-      const values = Object.values(marksForWord);
-      const ticks = values.filter(v => v === true).length;
-      const crosses = values.filter(v => v === false).length;
-      // A word that doesn't even start with the round's letter is invalid
-      // no matter how anyone voted — no amount of ticks saves it.
-      const wrongLetter = !startsWithLetter(word, r.letter);
-      // No votes at all defaults to valid; otherwise invalid votes tying or
-      // outnumbering valid ones (half or majority invalid) rejects the word.
-      const noVotes = ticks + crosses === 0;
-      const valid = !wrongLetter && (noVotes || ticks > crosses);
-      const duplicate = valid && normalizedCounts[normalizeWord(word)] > 1;
-      catBreakdown[pid] = { word, valid, wrongLetter, duplicate, ticks, crosses };
-    });
-
-    // A category where exactly one player landed a valid word is worth a
-    // bonus — being the only one to nail it beats splitting points with dupes.
-    const validCount = participantIds.filter(pid => catBreakdown[pid].valid).length;
-
-    participantIds.forEach(pid => {
-      const b = catBreakdown[pid];
-      const points = !b.valid ? 0 : validCount === 1 ? 20 : b.duplicate ? 5 : 10;
-      breakdown[pid][cat.id] = { ...b, points };
-      pointsByPlayer[pid] += points;
+      breakdown[pid][cat.id] = scored[pid];
+      pointsByPlayer[pid] += scored[pid].points;
     });
   });
 

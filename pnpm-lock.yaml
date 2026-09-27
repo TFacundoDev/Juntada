@@ -105,6 +105,9 @@ importers:
       '@juntada/tutifruti-data':
         specifier: workspace:*
         version: link:../packages/tutifruti-data
+      '@juntada/tutifruti-scoring':
+        specifier: workspace:*
+        version: link:../packages/tutifruti-scoring
       '@juntada/tutifruti-words':
         specifier: workspace:*
         version: link:../packages/tutifruti-words
@@ -226,6 +229,9 @@ importers:
       '@juntada/tutifruti-data':
         specifier: workspace:*
         version: link:../packages/tutifruti-data
+      '@juntada/tutifruti-scoring':
+        specifier: workspace:*
+        version: link:../packages/tutifruti-scoring
       '@juntada/tutifruti-words':
         specifier: workspace:*
         version: link:../packages/tutifruti-words
@@ -346,6 +352,12 @@ importers:
   packages/torneo-futbol-bracket: {}
 
   packages/tutifruti-data: {}
+
+  packages/tutifruti-scoring:
+    dependencies:
+      '@juntada/tutifruti-words':
+        specifier: workspace:*
+        version: link:../tutifruti-words
 
   packages/tutifruti-words: {}
 

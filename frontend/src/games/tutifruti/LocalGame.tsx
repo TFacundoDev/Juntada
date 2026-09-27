@@ -3,19 +3,15 @@ import "./css/index.css";
 import clsx from "clsx";
 import { T } from "../../theme/styles/classes";
 import { Btn } from "../../components/ui/Btn";
-import { StickyActionBar, STICKY_ACTION_BAR_CLEARANCE } from "../../components/setup/StickyActionBar";
-import { DEFAULT_CATEGORIES, LETTERS, COMMON_LETTERS } from "@juntada/tutifruti-data";
+import { StickyActionBar } from "../../components/setup/StickyActionBar";
+import { DEFAULT_CATEGORIES as CATEGORIES, LETTERS, COMMON_LETTERS } from "@juntada/tutifruti-data";
 import { PageNumbers } from "./components/PageNumbers";
 import { LetterReveal } from "./components/LetterReveal";
 import { CategoryChip } from "./components/CategoryChip";
-
-interface Category {
-  id: string;
-  label: string;
-  icon?: string;
-}
-
-const CATEGORIES = DEFAULT_CATEGORIES as Category[];
+import { LetterBackdrop } from "./components/LetterBackdrop";
+import { useTutifrutiSfx } from "./hooks/useTutifrutiSfx";
+import { TutifrutiSfxContext } from "./hooks/tutifrutiSfxContext";
+import { STICKY_BAR_CLEARANCE_CLASS } from "./utils/stickyBarClearance";
 
 // Same reasoning as the online ConfigPanel: DEFAULT_CATEGORIES alone is well
 // over 100 entries, too long a list to scroll through just to toggle one.
@@ -28,6 +24,20 @@ const CATEGORIES_PER_PAGE = 20;
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export function LocalGame() {
+  const sfx = useTutifrutiSfx();
+  // Fondo y sonido montados una vez, fuera de lo que cambia entre la vista
+  // normal y el modo visualización.
+  return (
+    <TutifrutiSfxContext.Provider value={sfx}>
+      <LetterBackdrop />
+      <div className="relative z-[1]">
+        <LocalGameScreen />
+      </div>
+    </TutifrutiSfxContext.Provider>
+  );
+}
+
+function LocalGameScreen() {
   const [enabled, setEnabled] = useState<Record<string, boolean>>(() =>
     CATEGORIES.reduce((a, c, i) => ({ ...a, [c.id]: i < 3 }), {} as Record<string, boolean>),
   );
@@ -35,7 +45,7 @@ export function LocalGame() {
   // have live words in most categories, leave the rest (Ñ, K, Q, W, X, Y, Z,
   // plus a few borderline ones) off by default but still toggleable.
   const [enabledLetters, setEnabledLetters] = useState<Record<string, boolean>>(() =>
-    (LETTERS as string[]).reduce((a, l) => ({ ...a, [l]: (COMMON_LETTERS as string[]).includes(l) }), {} as Record<string, boolean>),
+    LETTERS.reduce((a, l) => ({ ...a, [l]: COMMON_LETTERS.includes(l) }), {} as Record<string, boolean>),
   );
   const [letter, setLetter] = useState<string | null>(null);
   const [usedLetters, setUsedLetters] = useState<string[]>([]);
@@ -46,7 +56,7 @@ export function LocalGame() {
   const [focusMode, setFocusMode] = useState(false);
 
   const activeCats = CATEGORIES.filter(c => enabled[c.id]);
-  const activeLetters = (LETTERS as string[]).filter(l => enabledLetters[l]);
+  const activeLetters = LETTERS.filter(l => enabledLetters[l]);
   const pageCount = Math.ceil(CATEGORIES.length / CATEGORIES_PER_PAGE);
   const currentPage = Math.min(page, pageCount - 1);
   const pagedCategories = CATEGORIES.slice(currentPage * CATEGORIES_PER_PAGE, (currentPage + 1) * CATEGORIES_PER_PAGE);
@@ -88,16 +98,19 @@ export function LocalGame() {
         {letter ? "🔀 Nueva letra" : "🎲 Sortear letra"}
       </Btn>
       {activeLetters.length === 0 && (
-        <p className="mt-2 text-center text-xs text-[var(--jt-warn-text,#E2C44A)]">Activá al menos una letra abajo para poder sortear.</p>
+        <p className="mt-2 text-center text-xs text-jt-warn-text">Activá al menos una letra abajo para poder sortear.</p>
       )}
     </>
   );
 
   if (focusMode) {
     return (
-      <div style={{ paddingBottom: STICKY_ACTION_BAR_CLEARANCE }}>
-        <div className="tf-setup-stage">
-          <div className="tf-setup-hero-wrap">{letterBlock}</div>
+      <div className={STICKY_BAR_CLEARANCE_CLASS}>
+        {/* La letra queda en el medio del alto disponible (descontando la navbar
+            fija), no pegada arriba; dvh evita que la barra del navegador
+            mobile corra el cálculo. */}
+        <div className="flex min-h-[calc(100vh-140px)] flex-col supports-[height:100dvh]:min-h-[calc(100dvh-140px)]">
+          <div className="flex flex-[1_1_auto] flex-col items-center justify-center">{letterBlock}</div>
         </div>
         <StickyActionBar>
           <Btn variant="ghost" onClick={() => setFocusMode(false)}>
@@ -118,25 +131,27 @@ export function LocalGame() {
       <div className={clsx(T.card, "mt-4")}>
         <div className="flex items-center justify-between">
           <span className={T.label}>Letras</span>
-          <span className="text-xs font-bold text-[var(--jt-muted-text,#9089c0)]">
+          <span className="text-xs font-bold text-jt-muted-text">
             {activeLetters.length} activa{activeLetters.length === 1 ? "" : "s"}
           </span>
         </div>
         <p className={clsx(T.muted, "mb-3.5 mt-1 leading-[1.4]")}>
           Tocá una letra para activarla o desactivarla — ya vienen preseleccionadas las más comunes.
         </p>
-        <div className="tf-letter-grid">
-          {(LETTERS as string[]).map(l => {
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(40px,1fr))] gap-2 sm:grid-cols-[repeat(auto-fill,minmax(48px,1fr))]">
+          {LETTERS.map(l => {
             const active = !!enabledLetters[l];
             return (
               <button
                 key={l}
+                type="button"
+                aria-pressed={active}
                 onClick={() => setEnabledLetters(prev => ({ ...prev, [l]: !prev[l] }))}
                 className={clsx(
                   "jt-btn-anim h-10 cursor-pointer rounded-[10px] font-[inherit] text-[15px] font-bold transition-all duration-150",
                   active
-                    ? "border border-[var(--jt-accent-border-soft,rgba(127,119,221,0.6))] bg-[linear-gradient(135deg,var(--jt-accent,#7F77DD),var(--jt-accent-strong,#534AB7))] text-white shadow-[0_3px_14px_var(--jt-accent-border-soft,rgba(127,119,221,0.35))]"
-                    : "border border-white/[0.12] bg-white/[0.04] text-[var(--jt-muted-text,#9089c0)] shadow-none",
+                    ? "border border-jt-accent-border-soft bg-linear-135/srgb from-jt-accent to-jt-accent-strong text-white shadow-[0_3px_14px_var(--color-jt-accent-border-soft)]"
+                    : "border border-white/[0.12] bg-white/[0.04] text-jt-muted-text shadow-none",
                 )}
               >
                 {l}
@@ -149,13 +164,13 @@ export function LocalGame() {
       <div className={clsx(T.card, "mt-4")}>
         <div className="flex items-center justify-between">
           <span className={T.label}>Categorías sugeridas</span>
-          <span className="text-xs font-bold text-[var(--jt-muted-text,#9089c0)]">
+          <span className="text-xs font-bold text-jt-muted-text">
             {activeCats.length} activa{activeCats.length === 1 ? "" : "s"}
           </span>
         </div>
         <p className={clsx(T.muted, "mb-3.5 mt-1 leading-[1.4]")}>Tocá una categoría para activarla o desactivarla.</p>
         {activeCats.length === 0 && (
-          <p className="mb-3.5 text-xs text-[var(--jt-warn-text,#E2C44A)]">
+          <p className="mb-3.5 text-xs text-jt-warn-text">
             No hay ninguna categoría activa — no van a tener nada sugerido para completar con la letra.
           </p>
         )}

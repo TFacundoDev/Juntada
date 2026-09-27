@@ -2,8 +2,11 @@
 // portados de `sfx` en docs/referencias/rayado-libre-referencia-v2.html.
 // Cada uno solo agenda nodos en el contexto que recibe, a partir de `t` —
 // sin estado propio: useRayadoSfx es dueño del contexto, del silencio y del
-// manejo de errores. El garabato continuo de dibujo (scribble) tiene estado
-// y vive aparte, en scribble.ts.
+// manejo de errores. Las primitivas (tono, ruido, barrido) vienen de
+// game-kit/audio/synth, compartidas con Tutifruti. El garabato continuo de
+// dibujo (scribble) tiene estado y vive aparte, en scribble.ts.
+
+import { noiseBurst, sweep, tone } from "../../../components/game-kit/audio/synth";
 
 export type RayadoSfxName =
   | "msg"
@@ -23,66 +26,6 @@ export type RayadoSfxName =
   | "fanfare";
 
 type Synth = (ac: AudioContext, t: number) => void;
-
-// Ataque corto, caída exponencial — la forma que usan casi todos.
-function envelope(gain: GainNode, t: number, peak: number, seconds: number): void {
-  gain.gain.setValueAtTime(0.0001, t);
-  gain.gain.exponentialRampToValueAtTime(peak, t + 0.006);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
-}
-
-function noiseBuffer(ac: AudioContext, seconds: number): AudioBuffer {
-  const buffer = ac.createBuffer(1, Math.floor(ac.sampleRate * seconds), ac.sampleRate);
-  const data = buffer.getChannelData(0);
-  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-  return buffer;
-}
-
-function tone(ac: AudioContext, t: number, freq: number, seconds: number, type: OscillatorType, peak: number): void {
-  const osc = ac.createOscillator();
-  const gain = ac.createGain();
-  osc.type = type;
-  osc.frequency.value = freq;
-  envelope(gain, t, peak, seconds);
-  osc.connect(gain).connect(ac.destination);
-  osc.start(t);
-  osc.stop(t + seconds + 0.02);
-}
-
-function noiseBurst(ac: AudioContext, t: number, freq: number, seconds: number, peak: number, type: BiquadFilterType = "bandpass"): void {
-  const source = ac.createBufferSource();
-  source.buffer = noiseBuffer(ac, seconds);
-  const filter = ac.createBiquadFilter();
-  filter.type = type;
-  filter.frequency.value = freq;
-  const gain = ac.createGain();
-  envelope(gain, t, peak, seconds);
-  source.connect(filter).connect(gain).connect(ac.destination);
-  source.start(t);
-}
-
-// Barrido de frecuencia (from → to en `glide` segundos), usado por "salto" y "balde".
-function sweep(
-  ac: AudioContext,
-  t: number,
-  type: OscillatorType,
-  from: number,
-  to: number,
-  glide: number,
-  peak: number,
-  seconds: number,
-  stopAfter: number,
-): void {
-  const osc = ac.createOscillator();
-  const gain = ac.createGain();
-  osc.type = type;
-  osc.frequency.setValueAtTime(from, t);
-  osc.frequency.exponentialRampToValueAtTime(to, t + glide);
-  envelope(gain, t, peak, seconds);
-  osc.connect(gain).connect(ac.destination);
-  osc.start(t);
-  osc.stop(t + stopAfter);
-}
 
 const arpeggio = (ac: AudioContext, t: number, notes: number[], step: number, seconds: number) =>
   notes.forEach((f, i) => tone(ac, t + i * step, f, seconds, "triangle", 0.1));

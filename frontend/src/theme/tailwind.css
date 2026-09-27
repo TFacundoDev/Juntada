@@ -29,6 +29,7 @@
   --color-jt-cta-to: var(--jt-cta-to);
   --color-jt-accent-soft: var(--jt-accent-soft);
   --color-jt-accent-border-soft: var(--jt-accent-border-soft);
+  --color-jt-warn-text: var(--jt-warn-text);
 }
 
 /* Recámara's palette. Its --rec-* variables live on the game's .recamara
@@ -47,53 +48,29 @@
   --color-rec-brass: #c89a45;
 }
 
-/* Rayado Libre — paleta de docs/referencias/rayado-libre-referencia-v2.html
-   (la app es oscura; el tablero es papel siempre). Valores fijos, no
-   variables de tema: el rediseño toma los colores de la referencia, no del
-   acento runtime del juego. */
+/* Paleta oscura compartida por los juegos rediseñados sobre las referencias v2
+   (Rayado Libre y Tutifruti): los valores que las dos referencias tienen en
+   común viven acá una sola vez; cada juego los consume directo (play-*) o con
+   su propio alias (rl-*), y define aparte solo lo que es suyo (tf-*). */
 @theme {
-  --color-rl-surface: #171329;
-  --color-rl-surface-2: #1e1936;
-  --color-rl-card: rgba(255, 255, 255, 0.045);
-  --color-rl-card-border: rgba(127, 119, 221, 0.2);
-  --color-rl-accent: #7f77dd;
-  --color-rl-accent-strong: #afa9ec;
-  /* Final del degradé de los botones principales (Enviar, Siguiente turno). */
-  --color-rl-accent-deep: #5b52c7;
-  --color-rl-muted: #8a82b4;
-  --color-rl-ink: #eeeaff;
-  --color-rl-ok: #33c07a;
-  --color-rl-ok-text: #9ff0c6;
-  /* Fondo y borde verde de "adivinó" (fichitas, línea de acierto, input resuelto). */
-  --color-rl-ok-soft: rgba(51, 192, 122, 0.14);
-  --color-rl-ok-line: rgba(51, 192, 122, 0.45);
-  /* Burbuja "¡Estás cerca!". */
-  --color-rl-warn-soft: rgba(226, 196, 74, 0.16);
-  --color-rl-warn-line: rgba(226, 196, 74, 0.55);
-  --color-rl-warn-text: #ffe9a3;
-  --color-rl-warn: #e2c44a;
-  --color-rl-danger: #e24b4a;
-  --color-rl-paper: #fbf7ee;
-  --color-rl-r1: #ff4d4d;
-  --color-rl-r2: #ffa53d;
-  --color-rl-r3: #33c07a;
-  --color-rl-r4: #2e8bff;
-  --color-rl-r5: #a855f7;
-  /* Verde menta del degradé "pasale el dispositivo" (ver PassDeviceCard). */
-  --color-rl-mint: #5dcaa5;
+  --color-play-surface: #171329;
+  --color-play-card: rgba(255, 255, 255, 0.045);
+  --color-play-card-border: rgba(127, 119, 221, 0.2);
+  --color-play-accent: #7f77dd;
+  --color-play-accent-strong: #afa9ec;
+  --color-play-accent-deep: #5b52c7;
+  --color-play-muted: #8a82b4;
+  --color-play-ink: #eeeaff;
+  --color-play-mint: #5dcaa5;
+  --color-play-warn: #e2c44a;
+  --color-play-danger: #e24b4a;
 
-  --font-marker: "Permanent Marker", "Comic Sans MS", cursive;
   --font-figtree: "Figtree", system-ui, sans-serif;
 
-  --animate-rl-beat: rl-beat 1s ease-in-out infinite;
-  --animate-rl-dot: rl-dot 1s infinite;
-  --animate-rl-msg-in: rl-msg-in 220ms ease-out;
-  --animate-rl-chip-pop: rl-chip-pop 350ms ease-out;
-  --animate-rl-spin-slow: rl-spin 6s linear infinite;
-  --animate-rl-pulse: rl-pulse 2.2s ease-in-out infinite;
+  --animate-play-beat: play-beat 1s ease-in-out infinite;
 
   /* Latido del reloj en los últimos 10 segundos. */
-  @keyframes rl-beat {
+  @keyframes play-beat {
     0%,
     100% {
       transform: scale(1);
@@ -105,6 +82,51 @@
       transform: scale(1);
     }
   }
+}
+
+/* Rayado Libre — paleta de docs/referencias/rayado-libre-referencia-v2.html
+   (la app es oscura; el tablero es papel siempre). Valores fijos, no
+   variables de tema: el rediseño toma los colores de la referencia, no del
+   acento runtime del juego. */
+@theme {
+  --color-rl-surface: var(--color-play-surface);
+  --color-rl-surface-2: #1e1936;
+  --color-rl-card: var(--color-play-card);
+  --color-rl-card-border: var(--color-play-card-border);
+  --color-rl-accent: var(--color-play-accent);
+  --color-rl-accent-strong: var(--color-play-accent-strong);
+  /* Final del degradé de los botones principales (Enviar, Siguiente turno). */
+  --color-rl-accent-deep: var(--color-play-accent-deep);
+  --color-rl-muted: var(--color-play-muted);
+  --color-rl-ink: var(--color-play-ink);
+  --color-rl-ok: #33c07a;
+  --color-rl-ok-text: #9ff0c6;
+  /* Fondo y borde verde de "adivinó" (fichitas, línea de acierto, input resuelto). */
+  --color-rl-ok-soft: rgba(51, 192, 122, 0.14);
+  --color-rl-ok-line: rgba(51, 192, 122, 0.45);
+  /* Burbuja "¡Estás cerca!". */
+  --color-rl-warn-soft: rgba(226, 196, 74, 0.16);
+  --color-rl-warn-line: rgba(226, 196, 74, 0.55);
+  --color-rl-warn-text: #ffe9a3;
+  --color-rl-warn: var(--color-play-warn);
+  --color-rl-danger: var(--color-play-danger);
+  --color-rl-paper: #fbf7ee;
+  --color-rl-r1: #ff4d4d;
+  --color-rl-r2: #ffa53d;
+  --color-rl-r3: #33c07a;
+  --color-rl-r4: #2e8bff;
+  --color-rl-r5: #a855f7;
+  /* Verde menta del degradé "pasale el dispositivo" (ver PassDeviceCard). */
+  --color-rl-mint: var(--color-play-mint);
+
+  --font-marker: "Permanent Marker", "Comic Sans MS", cursive;
+
+  --animate-rl-beat: play-beat 1s ease-in-out infinite;
+  --animate-rl-dot: rl-dot 1s infinite;
+  --animate-rl-msg-in: rl-msg-in 220ms ease-out;
+  --animate-rl-chip-pop: rl-chip-pop 350ms ease-out;
+  --animate-rl-spin-slow: rl-spin 6s linear infinite;
+  --animate-rl-pulse: rl-pulse 2.2s ease-in-out infinite;
 
   /* Mensaje nuevo del chat de respuestas. */
   @keyframes rl-msg-in {
@@ -160,6 +182,118 @@
     30% {
       transform: translateY(-3px);
       opacity: 1;
+    }
+  }
+}
+
+/* Tutifruti — lo propio de docs/referencias/tutifruti-referencia-v2.html
+   (lo compartido con Rayado está en play-*). Valores fijos de la referencia,
+   no del acento runtime del juego. */
+@theme {
+  --color-tf-bg: #0f0c1d;
+  /* Degradé del botón ¡Basta! (--cta-from / --cta-to de la referencia). */
+  --color-tf-cta-from: #1d9e75;
+  --color-tf-cta-to: #0f6e56;
+  --color-tf-orange: #ef9f27;
+  /* Letra del frente de la ruleta. */
+  --color-tf-gold-light: #fff8d6;
+  /* Degradé radial de la insignia de la letra. */
+  --color-tf-badge-light: #9c95ef;
+  --color-tf-badge-dark: #2c2474;
+  /* Texto oscuro sobre avatares y puntitos de color. */
+  --color-tf-avatar-ink: #150f2a;
+  /* Texto sobre fondo verde (✓ de la categoría, botón "vale" elegido). */
+  --color-tf-on-ok: #0b2a20;
+  /* Sombra 3D y borde del texto del golpe (¡BASTA!). */
+  --color-tf-slam-shadow: #6b4d0a;
+  --color-tf-slam-stroke: #3b2a05;
+  /* Etiqueta "no empieza con M". */
+  --color-tf-bad-light: #f09595;
+  /* Primera columna fija de la tabla de respuestas. */
+  --color-tf-sticky-cell: #1a1530;
+  /* Centro del brillo de la etiqueta "¡única!". */
+  --color-tf-shine: #fff3c2;
+
+  --font-unbounded: "Unbounded", "Arial Black", sans-serif;
+
+  /* La duración real de cada letra del fondo se pisa por letra (ver LetterBackdrop). */
+  --animate-tf-drift: tf-drift 60s linear infinite;
+  --animate-tf-glowpulse: tf-glowpulse 1.4s ease-in-out infinite;
+  --animate-tf-shimmer: tf-shimmer 1.6s linear infinite;
+  /* Entrada escalonada de listas (ver utils/staggerClass.ts). */
+  --animate-tf-stagger-in: tf-stagger-in 0.3s ease-out both;
+  /* Botón ¡BASTA! actual: late y se sacude cada tanto. Lo reemplaza el
+     brillo tf-glowpulse en la fase 3 del rediseño. */
+  --animate-tf-basta: tf-basta-pulse 1.8s ease-out infinite, tf-basta-shake 3.6s ease-in-out infinite;
+
+  /* Letras del fondo subiendo mientras giran de --r0 a --r1. */
+  @keyframes tf-drift {
+    from {
+      transform: translateY(0) rotate(var(--r0));
+    }
+    to {
+      transform: translateY(-110vh) rotate(var(--r1));
+    }
+  }
+
+  /* Brillo pulsante del botón ¡Basta!: anima la opacidad de un pseudo-elemento
+     que ya tiene la sombra (en la referencia anima box-shadow; mismo aspecto
+     sin repintar la sombra en cada cuadro). */
+  @keyframes tf-glowpulse {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes tf-stagger-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes tf-basta-pulse {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgba(226, 75, 74, 0.4);
+    }
+    50% {
+      box-shadow: 0 0 0 10px rgba(226, 75, 74, 0);
+    }
+  }
+
+  @keyframes tf-basta-shake {
+    0%,
+    85%,
+    100% {
+      transform: translateX(0);
+    }
+    88% {
+      transform: translateX(-3px);
+    }
+    91% {
+      transform: translateX(3px);
+    }
+    94% {
+      transform: translateX(-2px);
+    }
+    97% {
+      transform: translateX(2px);
+    }
+  }
+
+  /* Brillo que recorre la etiqueta "¡única! · 20". */
+  @keyframes tf-shimmer {
+    to {
+      background-position: -200% 0;
     }
   }
 }

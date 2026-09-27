@@ -1,14 +1,16 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import clsx from "clsx";
 import { T } from "../../../theme/styles/classes";
 import { Btn } from "../../../components/ui/Btn";
-import { StickyActionBar, STICKY_ACTION_BAR_CLEARANCE } from "../../../components/setup/StickyActionBar";
+import { StickyActionBar } from "../../../components/setup/StickyActionBar";
+import { useCountdownSeconds } from "../../../components/game-kit/hooks/useCountdownSeconds";
 import type { RoundViewProps } from "../../gameTypes";
 import type { TutifrutiRoundState, TutifrutiPrivateRole } from "../types/roundView";
 import { RoundBadge } from "./RoundBadge";
-import { useCountdown } from "../hooks/useCountdown";
 import { LetterReveal } from "./LetterReveal";
 import { TimerBadge } from "./TimerBadge";
+import { staggerClass } from "../utils/staggerClass";
+import { STICKY_BAR_CLEARANCE_CLASS } from "../utils/stickyBarClearance";
 
 // ── WRITING: fill in categories against the clock or until "basta" ──
 export function WritingPhase({
@@ -19,7 +21,10 @@ export function WritingPhase({
 }: Pick<RoundViewProps, "room" | "me" | "myPlayer" | "myRole" | "isHost" | "send">) {
   const round = room.round as TutifrutiRoundState;
   const role = myRole as TutifrutiPrivateRole | null;
-  const timeLeft = useCountdown(round.endMode === "timer" ? round.timerEnd : null);
+  const timerEnd = round.endMode === "timer" ? round.timerEnd : null;
+  const { secs } = useCountdownSeconds(timerEnd);
+  const timeLeft = timerEnd ? secs : null;
+  const inputIdPrefix = useId();
   // Only "Ya terminé" (timer mode) locks answers — basta mode has no
   // individual confirm step, everyone keeps typing until someone calls
   // "¡BASTA!" for the whole table.
@@ -81,20 +86,23 @@ export function WritingPhase({
   useEffect(() => () => flushPending(), []);
 
   return (
-    <div style={{ paddingBottom: STICKY_ACTION_BAR_CLEARANCE }}>
+    <div className={STICKY_BAR_CLEARANCE_CLASS}>
       <RoundBadge round={round} />
       <LetterReveal letter={round.letter} label="Letra" size="sm" />
       {round.endMode === "timer" && timeLeft != null && <TimerBadge label="Tiempo restante" timeLeft={timeLeft} />}
       <div className={T.card}>
         <span className={T.label}>Completá con la letra "{round.letter}"</span>
-        <div className="tf-category-stack tf-stagger">
-          {round.categories.map(cat => (
-            <div key={cat.id}>
-              <span className="mb-1 block text-xs text-[var(--jt-muted-text,#9089c0)]">
+        {/* Siempre apiladas, una debajo de otra (no en columnas): se prefiere
+            completar de arriba hacia abajo en un único orden. */}
+        <div className="[&>*+*]:mt-3.5 [&>*+*]:border-t [&>*+*]:border-jt-row-border [&>*+*]:pt-3.5">
+          {round.categories.map((cat, i) => (
+            <div key={cat.id} className={staggerClass(i)}>
+              <label htmlFor={`${inputIdPrefix}-${cat.id}`} className="mb-1 block text-xs text-jt-muted-text">
                 {cat.icon ? `${cat.icon} ` : ""}
                 {cat.label}
-              </span>
+              </label>
               <input
+                id={`${inputIdPrefix}-${cat.id}`}
                 className={clsx(T.input, locked ? "opacity-50" : "opacity-100")}
                 value={values[cat.id] || ""}
                 onChange={e => onChange(cat.id, e.target.value)}
@@ -109,7 +117,9 @@ export function WritingPhase({
         <StickyActionBar>
           <Btn
             variant="danger"
-            className="jt-btn-anim tf-basta-btn"
+            // Late y se sacude; se pausa al pasar el cursor para que se vea el
+            // lift de .jt-btn-anim (las dos animaciones pelean por transform).
+            className="jt-btn-anim animate-tf-basta hover:[animation-play-state:paused] active:[animation-play-state:paused] motion-reduce:animate-none"
             onClick={() => {
               flushPending();
               send({ type: "call_basta" });
@@ -123,7 +133,7 @@ export function WritingPhase({
         <StickyActionBar>
           {myPlayer?.ready ? (
             <div className={clsx(T.card, "text-center")}>
-              <p className="m-0 text-[#5DCAA5]">Marcaste que ya terminaste — esperando a los demás</p>
+              <p className="m-0 text-play-mint">Marcaste que ya terminaste — esperando a los demás</p>
             </div>
           ) : (
             <Btn

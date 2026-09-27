@@ -4,7 +4,7 @@ import type { RoundViewProps } from "../../../gameTypes";
 import type { ChatEntry, PrivateChatView } from "../../types/roundView";
 import { useChatFeedback } from "../../hooks/useChatFeedback";
 import { DRAWER_TIP, EMPTY_CHAT_DRAWER, EMPTY_CHAT_GUESSER, buildChatFeed, drawingNowLine, eligibleGuessers } from "../../utils/chatFeed";
-import { MuteButton } from "../MuteButton";
+import { MuteButton } from "../../../../components/game-kit/MuteButton";
 import { ChatHeader } from "./ChatHeader";
 import { ChatFeed } from "./ChatFeed";
 import { TypingIndicator } from "./TypingIndicator";
