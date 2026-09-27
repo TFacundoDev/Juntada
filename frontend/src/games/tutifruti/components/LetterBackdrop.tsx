@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { LETTERS } from "@juntada/tutifruti-data";
 import { buildBackdropLetters } from "../utils/backdropLetters";
 
@@ -10,6 +10,21 @@ import { buildBackdropLetters } from "../utils/backdropLetters";
  */
 export function LetterBackdrop() {
   const [letters] = useState(() => buildBackdropLetters(LETTERS));
+  const refs = useRef<(HTMLSpanElement | null)[]>([]);
+  // Valores sorteados por letra: no pueden ser clases estáticas, se escriben directo.
+  useLayoutEffect(() => {
+    letters.forEach((l, i) => {
+      const el = refs.current[i];
+      if (!el) return;
+      el.style.left = `${l.left}%`;
+      el.style.top = `${l.top}%`;
+      el.style.fontSize = `${l.fontSize}px`;
+      el.style.setProperty("--r0", `${l.rotateFrom}deg`);
+      el.style.setProperty("--r1", `${l.rotateTo}deg`);
+      el.style.animationDuration = `${l.durationSeconds}s`;
+      el.style.animationDelay = `${l.delaySeconds}s`;
+    });
+  }, [letters]);
   return (
     <div
       aria-hidden="true"
@@ -19,18 +34,9 @@ export function LetterBackdrop() {
         <span
           key={i}
           className="absolute font-unbounded font-extrabold text-play-accent opacity-[0.07] [text-shadow:0_0_18px_rgba(175,169,236,0.8)] animate-tf-drift motion-reduce:animate-none"
-          // Valores sorteados por letra: no pueden ser clases estáticas.
-          style={
-            {
-              left: `${l.left}%`,
-              top: `${l.top}%`,
-              fontSize: `${l.fontSize}px`,
-              "--r0": `${l.rotateFrom}deg`,
-              "--r1": `${l.rotateTo}deg`,
-              animationDuration: `${l.durationSeconds}s`,
-              animationDelay: `${l.delaySeconds}s`,
-            } as CSSProperties
-          }
+          ref={el => {
+            refs.current[i] = el;
+          }}
         >
           {l.letter}
         </span>

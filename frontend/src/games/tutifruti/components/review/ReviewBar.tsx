@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import clsx from "clsx";
 import { StickyActionBar } from "../../../../components/setup/StickyActionBar";
 import { PrimaryButton } from "../../../../components/game-kit/PrimaryButton";
-import { avatarColor } from "../../../../components/ui/Avatar";
+import { avatarBgClass } from "../../utils/avatarColorClass";
 import { useTutifrutiSfxContext } from "../../hooks/tutifrutiSfxContext";
 import { unvotedNote } from "../../utils/review";
 
@@ -77,9 +77,8 @@ function ConfirmedDot({ name, confirmed, animate }: { name: string; confirmed: b
       className={clsx(
         "grid size-[22px] place-items-center rounded-full text-[10px] font-extrabold text-tf-avatar-ink transition-opacity duration-300",
         confirmed ? "opacity-100 shadow-[0_0_0_2px_var(--color-play-mint)]" : "opacity-30",
+        avatarBgClass(name),
       )}
-      // Color del avatar del jugador (runtime).
-      style={{ background: avatarColor(name) }}
     >
       {name.charAt(0).toUpperCase()}
     </span>

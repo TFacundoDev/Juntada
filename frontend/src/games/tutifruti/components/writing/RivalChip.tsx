@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from "react";
 import clsx from "clsx";
-import { Avatar, avatarColor } from "../../../../components/ui/Avatar";
+import { Avatar } from "../../../../components/ui/Avatar";
+import { avatarBgClass } from "../../utils/avatarColorClass";
 import { useAnimationGate } from "../../../../components/game-kit/hooks/useAnimationGate";
 import { usePrefersReducedMotion } from "../../../../components/game-kit/hooks/usePrefersReducedMotion";
 import { useTutifrutiSfxContext } from "../../hooks/tutifrutiSfxContext";
@@ -63,9 +64,8 @@ export const RivalChip = memo(function RivalChip({
               ref={el => {
                 pipRefs.current[i] = el;
               }}
-              className="block size-[7px] rounded-[2px] bg-[rgba(127,119,221,0.2)]"
               // Cada puntito lleno va en el color del avatar del jugador.
-              style={i < progress ? { background: avatarColor(name) } : undefined}
+              className={clsx("block size-[7px] rounded-[2px]", i < progress ? avatarBgClass(name) : "bg-[rgba(127,119,221,0.2)]")}
             />
           ))}
         </div>

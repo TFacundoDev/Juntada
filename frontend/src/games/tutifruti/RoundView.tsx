@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import "./css/index.css";
 import type { RoundViewProps } from "../gameTypes";
 import type { TutifrutiRoundState } from "./types/roundView";
 import { SetupPhase } from "./components/SetupPhase";
@@ -90,7 +89,7 @@ function PhaseView({
         ),
       };
     if (room.phase === "review") return { key: "review", node: <ReviewPhase room={room} me={me} send={send} /> };
-    if (room.phase === "result") return { key: "result", node: <ResultPhase room={room} isHost={isHost} send={send} /> };
+    if (room.phase === "result") return { key: "result", node: <ResultPhase room={room} me={me} isHost={isHost} send={send} /> };
     return { key: "none", node: null };
   };
   const { key: screenKey, node: screen } = phaseScreen();

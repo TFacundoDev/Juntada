@@ -1,3 +1,5 @@
+import clsx from "clsx";
+
 // Numbered page picker (1, 2, 3, ...) instead of just prev/next arrows, so
 // jumping straight to a page you already know is one tap instead of several.
 // Shared verbatim by LocalGame and ConfigPanel — both page the same long
@@ -12,24 +14,19 @@ export function PageNumbers({
   onChange: (page: number) => void;
 }) {
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 14 }}>
+    <div className="mb-3.5 flex flex-wrap gap-2">
       {Array.from({ length: pageCount }, (_, i) => i).map(i => (
         <button
           key={i}
+          type="button"
           onClick={() => onChange(i)}
-          style={{
-            minWidth: 34,
-            height: 34,
-            padding: "0 4px",
-            borderRadius: 8,
-            border: i === currentPage ? "1px solid rgba(127,119,221,0.6)" : "1px solid rgba(255,255,255,0.12)",
-            background: i === currentPage ? "linear-gradient(135deg,#7F77DD,#534AB7)" : "rgba(255,255,255,0.04)",
-            color: i === currentPage ? "#fff" : "#9089c0",
-            fontWeight: 700,
-            fontSize: 13,
-            cursor: "pointer",
-            fontFamily: "inherit",
-          }}
+          aria-current={i === currentPage ? "page" : undefined}
+          className={clsx(
+            "h-[34px] min-w-[34px] cursor-pointer rounded-lg border px-1 font-[inherit] text-[13px] font-bold",
+            i === currentPage
+              ? "border-[rgba(127,119,221,0.6)] bg-linear-135/srgb from-[#7F77DD] to-[#534AB7] text-white"
+              : "border-white/[0.12] bg-white/[0.04] text-[#9089c0]",
+          )}
         >
           {i + 1}
         </button>

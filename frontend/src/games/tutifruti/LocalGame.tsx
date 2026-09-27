@@ -1,5 +1,4 @@
 import { useState } from "react";
-import "./css/index.css";
 import { Btn } from "../../components/ui/Btn";
 import { StickyActionBar } from "../../components/setup/StickyActionBar";
 import { MuteButton } from "../../components/game-kit/MuteButton";

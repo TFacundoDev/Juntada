@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
-import { avatarColor } from "../../../../components/ui/Avatar";
+import clsx from "clsx";
+import { avatarBgClass } from "../../utils/avatarColorClass";
 import { useTutifrutiSfxContext } from "../../hooks/tutifrutiSfxContext";
 import type { ReviewVote } from "../../utils/review";
 
@@ -44,9 +45,10 @@ export function VoterDots({ votes, nameOf, animate }: { votes: readonly ReviewVo
             title={label}
             aria-label={label}
             role="img"
-            className="grid size-4 place-items-center rounded-full text-[9px] font-extrabold text-tf-avatar-ink"
-            // El color de cada votante sale de su avatar (runtime).
-            style={{ background: avatarColor(name) }}
+            className={clsx(
+              "grid size-4 place-items-center rounded-full text-[9px] font-extrabold text-tf-avatar-ink",
+              avatarBgClass(name),
+            )}
           >
             {v.valid ? "✓" : "✗"}
           </span>

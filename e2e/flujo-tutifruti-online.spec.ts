@@ -2,7 +2,7 @@
 // Cubre el rediseño por fases (ver docs/tutifruti-plan.md). Fase 3: escribir,
 // ¡Basta! deshabilitado hasta completar todas las categorías y el golpe de
 // fin de escritura en las dos pantallas. Fase 4: votar, retirar un voto y
-// confirmar. La fase 5 lo extiende con los resultados.
+// confirmar. Fase 5: la tabla de posiciones y "Otra ronda".
 //
 // Necesita dos cuentas reales (el login es obligatorio y el e2e por defecto
 // no tiene base de datos), así que corre contra servidores ya levantados y
@@ -46,7 +46,7 @@ async function loggedInPage(browser: Browser, user: string, pass: string): Promi
 test.describe("Tutifruti — ronda online con dos jugadores", () => {
   test.skip(!hasAccounts, "Necesita E2E_USER_A/E2E_PASS_A/E2E_USER_B/E2E_PASS_B (cuentas reales) y E2E_EXTERNAL=1");
 
-  test("escribir, ¡Basta! solo con todo completo, el golpe, votar, retirar un voto y confirmar", async ({ browser }) => {
+  test("escribir, ¡Basta! solo con todo completo, el golpe, votar, retirar un voto, confirmar y los resultados", async ({ browser }) => {
     test.setTimeout(120_000);
     const a = await loggedInPage(browser, accountA.user!, accountA.pass!);
     const b = await loggedInPage(browser, accountB.user!, accountB.pass!);
@@ -99,7 +99,7 @@ test.describe("Tutifruti — ronda online con dos jugadores", () => {
       await fieldA("Nombre").fill("Ana");
       await expect(a.getByRole("button", { name: "Completá las 2 para cantar ¡Basta!" })).toBeDisabled();
       await fieldA("Apellido").fill("Alvarez");
-      const basta = a.getByRole("button", { name: "¡BASTA!" });
+      const basta = a.getByRole("button", { name: "¡BASTA!", exact: true });
       await expect(basta).toBeEnabled();
       await basta.click();
 
@@ -123,7 +123,16 @@ test.describe("Tutifruti — ronda online con dos jugadores", () => {
       await a.getByRole("button", { name: "Confirmar revisión" }).click();
       await expect(a.getByRole("button", { name: "Confirmaste · esperando al resto" })).toBeDisabled();
       await b.getByRole("button", { name: "Confirmar revisión" }).click();
-      await expect(a.getByText("Puntos de la ronda")).toBeVisible({ timeout: 10_000 });
+
+      // Resultados (fase 5): la tabla de posiciones y "Otra ronda" cuando termina la cuenta.
+      await expect(a.getByRole("heading", { name: "Puntos de la ronda 1" })).toBeVisible({ timeout: 10_000 });
+      await expect(b.getByRole("heading", { name: "Puntos de la ronda 1" })).toBeVisible({ timeout: 10_000 });
+      await expect(a.getByRole("list", { name: "Tabla de posiciones" }).getByRole("listitem")).toHaveCount(2);
+      const otra = a.getByRole("button", { name: "Otra ronda" });
+      await expect(otra).toBeVisible({ timeout: 15_000 });
+      await expect(b.getByRole("button", { name: "Otra ronda" })).toHaveCount(0);
+      await otra.click();
+      await expect(b.getByText("Sorteando letra…")).toBeVisible({ timeout: 10_000 });
     } finally {
       await a.context().close();
       await b.context().close();

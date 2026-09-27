@@ -213,6 +213,8 @@
   --color-tf-sticky-cell: #1a1530;
   /* Centro del brillo de la etiqueta "¡única!". */
   --color-tf-shine: #fff3c2;
+  /* Uno de los colores del confeti de la tabla de posiciones. */
+  --color-tf-coral: #f0997b;
 
   --font-unbounded: "Unbounded", "Arial Black", sans-serif;
 
@@ -257,20 +259,6 @@
     to {
       background-position: -200% 0;
     }
-  }
-}
-
-/* Entrada escalonada de la tabla de ronda de Tutifruti (css/results.css,
-   .tf-podium-row). Fuera de @theme para que se emita siempre; se va con la
-   fase 5 del rediseño. */
-@keyframes tf-stagger-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 

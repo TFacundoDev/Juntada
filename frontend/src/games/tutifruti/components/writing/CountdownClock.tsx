@@ -1,12 +1,20 @@
-import { useEffect, useRef, type CSSProperties } from "react";
+import { useEffect, useRef } from "react";
 import clsx from "clsx";
-import { timerUrgencyColor, useCountdownSeconds } from "../../../../components/game-kit/hooks/useCountdownSeconds";
+import { useCountdownSeconds } from "../../../../components/game-kit/hooks/useCountdownSeconds";
 import { useAnimationGate } from "../../../../components/game-kit/hooks/useAnimationGate";
 import { useTutifrutiSfxContext } from "../../hooks/tutifrutiSfxContext";
 
 // Circunferencia del anillo (r=28 en un viewBox de 64), como la referencia.
 const CIRCUMFERENCE = 175.9;
 const URGENT_SECONDS = 10;
+
+// Color por urgencia como clase estática: los mismos umbrales y valores que
+// timerUrgencyColor de game-kit (rojo bajo 15 s, naranja bajo 30, verde).
+function urgencyClass(secs: number): string {
+  if (secs < 15) return "[--tcol:var(--color-play-danger)]";
+  if (secs < 30) return "[--tcol:var(--color-tf-orange)]";
+  return "[--tcol:var(--color-play-mint)]";
+}
 
 /**
  * Reloj circular de la escritura con el `timerEnd` del servidor: verde, naranja
@@ -36,10 +44,9 @@ export function CountdownClock({ timerEnd, totalSeconds }: { timerEnd: number; t
       aria-label={`Quedan ${secs} segundos`}
       className={clsx(
         "relative size-[62px] flex-none @min-tf-compu:order-3 @min-tf-compu:size-[84px] landscape-short:size-12",
+        urgencyClass(secs),
         urgent && "animate-play-beat motion-reduce:animate-none",
       )}
-      // El color de urgencia cambia con el tiempo: no puede ser una clase estática.
-      style={{ "--tcol": timerUrgencyColor(secs) } as CSSProperties}
     >
       <svg viewBox="0 0 64 64" aria-hidden="true" className="size-full -rotate-90">
         <circle cx="32" cy="32" r="28" fill="none" strokeWidth="5" className="stroke-[rgba(127,119,221,0.15)]" />
