@@ -39,7 +39,7 @@ export function CategorySection({ title, count, open, onToggle, children }: Cate
               transform: open ? "rotate(180deg)" : "none",
             }}
           >
-            <ChevronDownIcon open={open} />
+            <ChevronDownIcon />
           </span>
         </span>
       </button>

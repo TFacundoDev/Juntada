@@ -215,7 +215,7 @@ export function QrIcon({ size = 16, color = "currentColor", strokeWidth = 2 }: I
 }
 
 /** Chevron colapsable — encabezado de sección de categoría de GamePicker. */
-export function ChevronDownIcon({ size = 14, color = "currentColor", strokeWidth = 2, open }: IconProps & { open?: boolean }) {
+export function ChevronDownIcon({ size = 14, color = "currentColor", strokeWidth = 2 }: IconProps) {
   return (
     <svg
       width={size}

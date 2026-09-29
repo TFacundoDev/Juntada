@@ -95,7 +95,7 @@ describe("Impostor ConfigPanel", () => {
     render(<ConfigPanel room={room} updateConfig={updateConfig} />);
 
     const firstKey = Object.keys(CATEGORIES)[0];
-    const firstCategory = CATEGORIES[firstKey as keyof typeof CATEGORIES] as any;
+    const firstCategory = CATEGORIES[firstKey as keyof typeof CATEGORIES] as { label: string };
     await user.click(screen.getByText(firstCategory.label));
 
     expect(updateConfig).toHaveBeenCalledWith({

@@ -22,7 +22,6 @@ interface AppMainContentProps {
   accentColor: string;
   mutedColor: string;
   playerName: string;
-  savePlayerName: (name: string) => void;
   goBack: () => void;
   setShowExitConfirm: (show: boolean) => void;
   showProfileMenu: boolean;
@@ -56,7 +55,6 @@ export function AppMainContent({
   accentColor,
   mutedColor,
   playerName,
-  savePlayerName,
   goBack,
   setShowExitConfirm,
   showProfileMenu,
@@ -83,7 +81,6 @@ export function AppMainContent({
       accentColor={accentColor}
       mutedColor={mutedColor}
       playerName={playerName}
-      onSavePlayerName={savePlayerName}
       onBack={goBack}
       onExit={() => setShowExitConfirm(true)}
       showProfileMenu={showProfileMenu}

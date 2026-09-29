@@ -28,8 +28,6 @@ export function useForwardProp<T>(value: T, cb: ((v: T) => void) | undefined, op
     // `opts` se lee acá adentro pero se excluye deliberadamente de las deps:
     // un objeto literal inline en cada render no debe volver a disparar el
     // efecto.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     return opts?.clearOnUnmount ? () => cb?.(null as T) : undefined;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, cb]);
 }

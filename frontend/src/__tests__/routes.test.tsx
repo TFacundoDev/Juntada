@@ -16,7 +16,6 @@ import { routes } from "../routes";
 // left to fail the run as an unhandled error.
 function ignoreRouterFetchInteropBug(reason: unknown) {
   if (reason instanceof TypeError && /AbortSignal/.test(reason.message)) return;
-  // eslint-disable-next-line no-console
   console.error("Unexpected unhandled rejection in routes.test.tsx:", reason);
 }
 process.on("unhandledRejection", ignoreRouterFetchInteropBug);

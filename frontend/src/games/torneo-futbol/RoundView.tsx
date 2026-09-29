@@ -42,7 +42,7 @@ export function RoundView({ room, myPlayer, isHost, send }: RoundViewProps) {
 
   return (
     <PhaseTransition phaseKey={`bracket-${activeRoundIdx}`}>
-      <BracketPhase room={room} myPlayer={myPlayer} isHost={isHost} send={send} rounds={rounds} trackGoals={trackGoals} />
+      <BracketPhase myPlayer={myPlayer} isHost={isHost} send={send} rounds={rounds} trackGoals={trackGoals} />
     </PhaseTransition>
   );
 }

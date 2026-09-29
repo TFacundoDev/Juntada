@@ -15,7 +15,6 @@ import type { RoomRoster } from "../../pages/context/GameSessionContext";
  */
 export function useAppSession(validJoinLink: JoinLink | null, restored: { gameId: string; mode: "local" | "multi" } | null) {
   const matches = useMatches();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   const [routeInit] = useState(() => routeInitFromMatches(matches));
   const linkGameId = validJoinLink?.kind === "room" ? validJoinLink.gameId : null;
   const [gameId, setGameId] = useState<string | null>(routeInit.gameId ?? linkGameId ?? restored?.gameId ?? null);

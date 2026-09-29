@@ -18,7 +18,6 @@ function renderWithAuth(ui: ReactElement) {
 const baseProps = {
   mutedColor: "#999",
   playerName: "Ana",
-  onSavePlayerName: () => {},
   showProfileMenu: false,
   onToggleProfileMenu: () => {},
   profileMenuRef: createRef<HTMLDivElement>(),

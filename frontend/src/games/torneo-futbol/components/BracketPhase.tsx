@@ -9,13 +9,12 @@ import { ROUND_NAMES } from "../types/roundView";
 
 // ── BRACKET EN VIVO: cruces + carga de resultado (solo el anfitrión) ──
 export function BracketPhase({
-  room,
   myPlayer,
   isHost,
   send,
   rounds,
   trackGoals,
-}: Pick<RoundViewProps, "room" | "myPlayer" | "isHost" | "send"> & { rounds: Match[][]; trackGoals: boolean }) {
+}: Pick<RoundViewProps, "myPlayer" | "isHost" | "send"> & { rounds: Match[][]; trackGoals: boolean }) {
   const roundNames = ROUND_NAMES(rounds.length);
   const [editingMatch, setEditingMatch] = useState<{ roundIdx: number; matchIdx: number } | null>(null);
   const [scoreInput, setScoreInput] = useState({ goalsA: "", goalsB: "" });
