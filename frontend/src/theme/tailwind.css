@@ -307,6 +307,20 @@
   }
 }
 
+/* Usado por PodiumBoard.tsx (motion-safe:animate-[gk-podium-rise_...]) — subida
+   de las barras del podio. */
+@keyframes gk-podium-rise {
+  from {
+    transform: scaleY(0);
+    transform-origin: bottom;
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
 /* Barra de scroll angosta con el acento de Tutifruti, para tablas y paneles horizontales. */
 @utility tf-scrollbar {
   scrollbar-width: thin;
