@@ -1,7 +1,7 @@
 // ─── Color Correcto online: ronda completa con dos jugadores reales ─────────
 // Cubre el rediseño por fases (ver docs/color-correcto-plan.md). Fase 2: la
 // intro de ronda, mostrar el color, adivinar con el ✓ del rival en vivo y
-// llegar al resultado.
+// llegar al resultado. Fase 3: la revelación y cambiar el visor al otro jugador.
 //
 // Cada jugador se registra con su propia cuenta (ver e2e/fixtures.ts), así que
 // corre en la corrida normal y en CI sin credenciales ni servidores aparte.
@@ -10,7 +10,7 @@ import { test, expect } from "@playwright/test";
 import { newLoggedInPage } from "./fixtures";
 
 test.describe("Color Correcto — ronda online con dos jugadores", () => {
-  test("intro, mostrar, adivinar con el ✓ del rival y el resultado", async ({ browser }) => {
+  test("intro, mostrar, adivinar con el ✓ del rival, el resultado y el visor", async ({ browser }) => {
     test.setTimeout(120_000);
     const a = await newLoggedInPage(browser, "Ana");
     const b = await newLoggedInPage(browser, "Beto");
@@ -61,9 +61,20 @@ test.describe("Color Correcto — ronda online con dos jugadores", () => {
 
       await confirmB.click();
 
-      // Los dos llegan al resultado.
-      await expect(a.getByText("Así quedó cada uno")).toBeVisible({ timeout: 15_000 });
-      await expect(b.getByText("Así quedó cada uno")).toBeVisible({ timeout: 15_000 });
+      // Los dos llegan al resultado; al terminar la revelación aparece el visor,
+      // que arranca en el color propio.
+      const viewerA = a.getByRole("radiogroup", { name: "Ver la comparación de cada jugador" });
+      await expect(viewerA).toBeVisible({ timeout: 20_000 });
+      await expect(b.getByRole("radiogroup", { name: "Ver la comparación de cada jugador" })).toBeVisible({ timeout: 20_000 });
+      await expect(viewerA.getByRole("radio", { name: /^Vos: / })).toHaveAttribute("aria-checked", "true");
+      await expect(a.getByRole("button", { name: "Siguiente ronda" })).toBeVisible();
+      await expect(b.getByText("Esperando que el anfitrión inicie otra ronda")).toBeVisible();
+
+      // Ana cambia el visor al color de Beto.
+      await viewerA.getByRole("radio", { name: /^Beto/ }).click();
+      await expect(a.getByText(/^Estás viendo el color de Beto/)).toBeVisible();
+      await expect(viewerA.getByRole("radio", { name: /^Beto/ })).toHaveAttribute("aria-checked", "true");
+      await expect(a.getByRole("button", { name: /^Ver la comparación de Beto/ })).toHaveAttribute("aria-pressed", "true");
     } finally {
       await a.context().close();
       await b.context().close();
