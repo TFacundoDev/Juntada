@@ -93,6 +93,8 @@ export interface ColorCorrectoRoundView {
   playMode?: "endless" | "rounds";
   roundLimit?: number;
   roundsPlayed?: number;
+  /** El anfitrión terminó la partida (modo libre): toca ver el final. */
+  ended?: boolean;
 }
 
 export interface ColorCorrectoPrivateRole {

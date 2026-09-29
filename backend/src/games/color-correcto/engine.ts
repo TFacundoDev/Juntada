@@ -30,6 +30,9 @@ export interface ColorCorrectoConfig {
   roundLimit: number;
   // 0 = sin límite — the guess phase then only advances once everyone's submitted.
   guessSeconds: number;
+  // El anfitrión cortó la partida (modo libre): no se juegan más rondas hasta
+  // "Nueva partida", que la vuelve a abrir.
+  ended?: boolean;
   [key: string]: unknown;
 }
 
@@ -61,7 +64,7 @@ function createConfig(): ColorCorrectoConfig {
 function startRound(room: Room): { success?: true; error?: string } {
   if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
   const c = cfg(room);
-  if (c.playMode === "rounds" && room.roundHistory.length >= c.roundLimit) {
+  if (c.ended || (c.playMode === "rounds" && room.roundHistory.length >= c.roundLimit)) {
     return { error: ENGINE_ERRORS.allRoundsPlayed };
   }
   const introEndsAt = Date.now() + INTRO_MS;
@@ -132,6 +135,7 @@ function getPhaseTimerEnd(room: Room): number | null {
 
 function resetProgress(room: Room): void {
   cfg(room).score = {};
+  cfg(room).ended = false;
   room.roundHistory.length = 0;
 }
 
@@ -178,6 +182,15 @@ function handleAction(
       return { handled: true };
     }
 
+    // Sin límite de rondas la partida no termina sola: el anfitrión la cierra
+    // desde un resultado y todos pasan al final, desde donde sale "Nueva partida".
+    case "end_match": {
+      if (playerId !== room.hostId) return { handled: false };
+      if (room.phase !== "result" || cfg(room).ended) return { handled: false };
+      cfg(room).ended = true;
+      return { handled: true };
+    }
+
     default:
       return { handled: false };
   }
@@ -185,7 +198,7 @@ function handleAction(
 
 function getPublicRoundView(room: Room): ColorCorrectoRoundView | null {
   const c = cfg(room);
-  const gameProgress = { playMode: c.playMode, roundLimit: c.roundLimit, roundsPlayed: room.roundHistory.length };
+  const gameProgress = { playMode: c.playMode, roundLimit: c.roundLimit, roundsPlayed: room.roundHistory.length, ended: c.ended === true };
   if (!room.round) return { ...gameProgress };
   const r = round(room);
   const onlineIds = room.players.filter(p => p.online).map(p => p.id);

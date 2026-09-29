@@ -162,6 +162,9 @@ export const SCHEMAS = {
   force_finish_round: z.object({
     type: z.literal("force_finish_round"),
   }),
+  end_match: z.object({
+    type: z.literal("end_match"),
+  }),
   report_result: z.object({
     type: z.literal("report_result"),
     roundIdx: z.number().int().min(0),

@@ -1,4 +1,5 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { ConfirmDialog } from "../../../../components/dialogs/ConfirmDialog";
 import type { ColorCorrectoReveal, ColorCorrectoRoundView } from "@juntada/color-correcto-scoring";
 import type { RoundViewProps } from "../../../gameTypes";
 import type { ResultPlayer } from "../../types/result";
@@ -11,7 +12,11 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 export function OnlineResult({ room, me, wordReveal, isHost, send, onShowFinal }: RoundViewProps & { onShowFinal: () => void }) {
   const round = room.round as ColorCorrectoRoundView;
   const target = (wordReveal as ColorCorrectoReveal | null)?.target ?? round.target ?? "#808080";
-  const gameOver = round.playMode === "rounds" && (round.roundsPlayed ?? 0) >= (round.roundLimit ?? Infinity);
+  // Por rondas termina sola al llegar al límite; en modo libre, cuando el
+  // anfitrión la cierra (end_match).
+  const gameOver = round.ended === true || (round.playMode === "rounds" && (round.roundsPlayed ?? 0) >= (round.roundLimit ?? Infinity));
+  const canEnd = isHost && !gameOver && round.playMode !== "rounds";
+  const [confirmingEnd, setConfirmingEnd] = useState(false);
   const totals = room.config.score as Record<string, number> | undefined;
 
   const players = useMemo<ResultPlayer[]>(
@@ -25,25 +30,40 @@ export function OnlineResult({ room, me, wordReveal, isHost, send, onShowFinal }
   );
 
   return (
-    <ResultScreen
-      target={target}
-      players={players}
-      meId={me?.playerId ?? null}
-      actions={(shown, animate) => (
-        <ResultActions
-          shown={shown}
-          animate={animate}
-          next={
-            // En la última ronda todos pueden pasar a ver el final.
-            gameOver
-              ? { label: "Ver cómo terminó", onClick: onShowFinal }
-              : isHost
-                ? { label: "Siguiente ronda", onClick: () => send({ type: "start_round" }) }
-                : null
-          }
-          waiting="Esperando que el anfitrión inicie otra ronda"
+    <>
+      <ResultScreen
+        target={target}
+        players={players}
+        meId={me?.playerId ?? null}
+        actions={(shown, animate) => (
+          <ResultActions
+            shown={shown}
+            animate={animate}
+            next={
+              // En la última ronda todos pueden pasar a ver el final.
+              gameOver
+                ? { label: "Ver cómo terminó", onClick: onShowFinal }
+                : isHost
+                  ? { label: "Siguiente ronda", onClick: () => send({ type: "start_round" }) }
+                  : null
+            }
+            secondary={canEnd ? { label: "Terminar", onClick: () => setConfirmingEnd(true) } : null}
+            waiting="Esperando que el anfitrión inicie otra ronda"
+          />
+        )}
+      />
+      {confirmingEnd && (
+        <ConfirmDialog
+          title="¿Terminar la partida?"
+          message="No se juegan más rondas: todos pasan a ver cómo terminó, y desde ahí se puede empezar una nueva."
+          confirmLabel="Terminar partida"
+          onConfirm={() => {
+            setConfirmingEnd(false);
+            send({ type: "end_match" });
+          }}
+          onCancel={() => setConfirmingEnd(false)}
         />
       )}
-    />
+    </>
   );
 }

@@ -147,6 +147,7 @@ const HANDLERS: Record<ClientMessageType, Handler> = {
   submit_spectrum: roomHandlers.gameAction("submit_spectrum"),
   new_game: roomHandlers.gameAction("new_game"),
   force_finish_round: roomHandlers.gameAction("force_finish_round"),
+  end_match: roomHandlers.gameAction("end_match"),
   report_result: roomHandlers.gameAction("report_result"),
   mark: roomHandlers.gameAction("mark"),
   reset_score_vote: roomHandlers.gameAction("reset_score_vote"),

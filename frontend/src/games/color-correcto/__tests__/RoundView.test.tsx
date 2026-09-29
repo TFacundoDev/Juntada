@@ -223,4 +223,52 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
     expect(screen.getByText("Esperando que el anfitrión inicie otra ronda")).toBeInTheDocument();
     vi.useRealTimers();
   });
+
+  test("in endless mode the host can end the match, and then everyone goes to the final", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const send = vi.fn();
+    const view = (round: Record<string, unknown>, host: boolean) => (
+      <RoundView
+        room={makeRoom("result", { playMode: "endless", ...round }, {}, 1)}
+        me={{ playerId: host ? "p1" : "p2", roomCode: "TEST1" }}
+        myPlayer={makePlayers()[host ? 0 : 1]}
+        myRole={null}
+        wordReveal={{ target: "#336699" }}
+        isHost={host}
+        send={send}
+      />
+    );
+    const { rerender } = render(view({}, true));
+    await act(() => vi.advanceTimersByTimeAsync(6000));
+
+    await userEvent.click(screen.getByRole("button", { name: "Terminar" }));
+    expect(send).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Terminar partida" }));
+    expect(send).toHaveBeenCalledWith({ type: "end_match" });
+
+    rerender(view({ ended: true }, false));
+    expect(screen.queryByRole("button", { name: "Terminar" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ver cómo terminó" }));
+    expect(screen.getByText("Esperando que el anfitrión empiece otra partida")).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  test("with a round limit there's no early 'Terminar'", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(
+      <RoundView
+        room={makeRoom("result", { playMode: "rounds", roundLimit: 3, roundsPlayed: 1 }, {}, 1)}
+        me={{ playerId: "p1", roomCode: "TEST1" }}
+        myPlayer={makePlayers()[0]}
+        myRole={null}
+        wordReveal={{ target: "#336699" }}
+        isHost={true}
+        send={vi.fn()}
+      />,
+    );
+    await act(() => vi.advanceTimersByTimeAsync(6000));
+    expect(screen.getByRole("button", { name: "Siguiente ronda" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Terminar" })).not.toBeInTheDocument();
+    vi.useRealTimers();
+  });
 });

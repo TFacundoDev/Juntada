@@ -307,3 +307,38 @@ test("a round restored without introEndsAt (older snapshot) reads as having no i
   delete roundOf(room).introEndsAt;
   assert.equal(engine.getPublicRoundView(room).introEndsAt, null);
 });
+
+function playedRound(): TestRoom {
+  const room = makeRoom();
+  engine.startRound(room);
+  engine.forceReadyAndAdvance(room); // -> guess
+  engine.handleAction(room, "p1", "submit_guess", { value: "#112233" });
+  engine.handleAction(room, "p2", "submit_guess", { value: "#445566" });
+  return room;
+}
+
+test("end_match lets the host close an endless match from a result, and blocks further rounds", () => {
+  const room = playedRound();
+  assert.equal(room.phase, "result");
+  assert.equal(engine.getPublicRoundView(room).ended, false);
+
+  assert.equal(engine.handleAction(room, "p2", "end_match", {}).handled, false, "host only");
+  assert.equal(engine.handleAction(room, "p1", "end_match", {}).handled, true);
+  assert.equal(engine.getPublicRoundView(room).ended, true);
+  assert.equal(engine.handleAction(room, "p1", "end_match", {}).handled, false, "already ended");
+  assert.ok(engine.startRound(room).error);
+});
+
+test("end_match is only accepted on a result screen", () => {
+  const room = makeRoom();
+  engine.startRound(room);
+  assert.equal(engine.handleAction(room, "p1", "end_match", {}).handled, false);
+});
+
+test("new_game reopens a match the host had ended", () => {
+  const room = playedRound();
+  engine.handleAction(room, "p1", "end_match", {});
+  engine.handleAction(room, "p1", "new_game", {});
+  assert.equal(engine.getPublicRoundView(room).ended, false);
+  assert.equal(engine.startRound(room).success, true);
+});

@@ -3,9 +3,16 @@ import { createPortal } from "react-dom";
 import { PrimaryButton } from "../../../../components/game-kit/PrimaryButton";
 import { useScreenLeaving } from "../../../../components/game-kit/ScreenSwap";
 
+interface Action {
+  label: string;
+  onClick: () => void;
+}
+
 interface ResultActionsProps {
   /** null = no puedo avanzar (invitado online): se muestra `waiting`. */
-  next: { label: string; onClick: () => void } | null;
+  next: Action | null;
+  /** Acción menor al lado de la principal (ej. "Terminar" del anfitrión). */
+  secondary?: Action | null;
   waiting?: string;
   shown: boolean;
   animate: boolean;
@@ -19,7 +26,7 @@ interface ResultActionsProps {
  * Por eso tampoco hereda el desvanecido de la pantalla: se apaga sola
  * mientras ScreenSwap la saca. El contenido deja lugar con ACTIONS_CLEARANCE.
  */
-export function ResultActions({ next, waiting, shown, animate }: ResultActionsProps) {
+export function ResultActions({ next, secondary, waiting, shown, animate }: ResultActionsProps) {
   const leaving = useScreenLeaving();
   return createPortal(
     <div
@@ -33,7 +40,18 @@ export function ResultActions({ next, waiting, shown, animate }: ResultActionsPr
       {/* Mismo ancho que el contenido del juego (jt-round-wrap-wide menos su padding). */}
       <div className="mx-auto max-w-[448px] min-[1024px]:max-w-[1008px]">
         {next ? (
-          <PrimaryButton onClick={next.onClick}>{next.label}</PrimaryButton>
+          <div className="flex gap-2">
+            {secondary && (
+              <button
+                type="button"
+                onClick={secondary.onClick}
+                className="shrink-0 cursor-pointer rounded-[14px] border border-cc-card-border bg-cc-card px-4 font-figtree text-sm font-bold text-cc-muted"
+              >
+                {secondary.label}
+              </button>
+            )}
+            <PrimaryButton onClick={next.onClick}>{next.label}</PrimaryButton>
+          </div>
         ) : (
           waiting && <p className="m-0 py-2 text-center text-sm text-cc-muted">{waiting}</p>
         )}
