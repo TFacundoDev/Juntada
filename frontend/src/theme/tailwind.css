@@ -437,3 +437,293 @@
     -webkit-backdrop-filter: blur(14px);
   }
 }
+
+/* color-correcto — lo propio de docs/referencias/color-correcto-referencia-v2.html
+   (lo compartido con las otras referencias v2 está en play-*). Valores fijos
+   de la referencia, no del acento runtime del juego. */
+@theme {
+  --color-cc-bg: #0f0c1d;
+  --color-cc-surface: var(--color-play-surface);
+  --color-cc-card: rgba(255, 255, 255, 0.06);
+  --color-cc-card-border: rgba(127, 119, 221, 0.22);
+  --color-cc-accent: var(--color-play-accent);
+  --color-cc-accent-strong: var(--color-play-accent-strong);
+  --color-cc-accent-deep: var(--color-play-accent-deep);
+  --color-cc-muted: var(--color-play-muted);
+  --color-cc-ink: var(--color-play-ink);
+  --color-cc-ok: var(--color-play-mint);
+  /* Borde de mi fila en la tabla de resultado. */
+  --color-cc-ok-line: rgba(93, 202, 165, 0.55);
+  --color-cc-urgent: var(--color-play-danger);
+  /* Texto oscuro sobre colores claros (inkOn) y sobre el botón blanco "Es este". */
+  --color-cc-ink-dark: #15112a;
+  /* Panel de vidrio de los deslizadores y pastillas oscuras sobre el color. */
+  --color-cc-panel: rgba(15, 12, 29, 0.55);
+  --color-cc-chip: rgba(0, 0, 0, 0.2);
+  /* Tinta sobre el fondo teñido: la pone ColorWash en --cc-fg / --cc-fg-soft
+     según la luminancia del color (se usan como text-cc-fg / text-cc-fg-soft). */
+  --color-cc-fg: var(--cc-fg, #fff);
+  --color-cc-fg-soft: var(--cc-fg-soft, rgba(255, 255, 255, 0.72));
+
+  --font-instrument: "Instrument Serif", Georgia, serif;
+
+  /* Cortes de la referencia (celular ≤520, compu ≥900) medidos sobre el ancho
+     de toda la página; acá el contenedor del juego es ese ancho menos el
+     padding lateral de la app (16px por lado), así que cada corte va 32px
+     antes — mismo criterio que Tutifruti. */
+  --container-cc-celu: 488px;
+  --container-cc-compu: 868px;
+
+  --animate-cc-intro: cc-intro 600ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  --animate-cc-orb-in: cc-orb-in 700ms cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  --animate-cc-orb-out: cc-orb-out 900ms cubic-bezier(0.6, 0, 0.4, 1) forwards;
+  --animate-cc-count: cc-count 300ms linear;
+  /* La duración la fija quien la usa con --cc-drain-ms (lo que queda de showEndsAt). */
+  --animate-cc-drain: cc-drain var(--cc-drain-ms, 5000ms) linear forwards;
+  --animate-cc-panel-in: cc-panel-in 450ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  --animate-cc-panel-bump: cc-panel-bump 250ms linear;
+  --animate-cc-chip-pop: cc-chip-pop 280ms linear;
+  --animate-cc-seam: cc-seam 300ms ease-out forwards;
+  --animate-cc-sweep: cc-sweep 650ms cubic-bezier(0.6, 0, 0.2, 1) forwards;
+  --animate-cc-sweep-fast: cc-sweep 420ms cubic-bezier(0.6, 0, 0.2, 1);
+  --animate-cc-score-bump: cc-score-bump 350ms linear;
+  --animate-cc-verdict: cc-rise-10 400ms linear forwards;
+  --animate-cc-verdict-swap: cc-rise-6 250ms linear;
+  --animate-cc-gain: cc-rise-6 250ms linear forwards;
+  --animate-cc-viewer: cc-rise-8 300ms linear;
+  --animate-cc-fade: cc-fade 300ms linear;
+  --animate-cc-fade-fast: cc-fade 250ms linear forwards;
+  --animate-cc-target-pop: cc-target-pop 400ms ease-out;
+  /* Cada punto cae desde el color real: --dx / --dy es la distancia hasta él. */
+  --animate-cc-dot-drop: cc-dot-drop 520ms cubic-bezier(0.2, 0.8, 0.3, 1);
+  /* La línea mide --len (su largo en px). */
+  --animate-cc-line-draw: cc-line-draw 500ms ease-out;
+  /* Paleta del final: el retraso de cada ficha va por animation-delay. */
+  --animate-cc-tile-in: cc-tile-in 450ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  --animate-cc-chip-in: cc-rise-10 300ms linear backwards;
+  /* Cada papelito trae su --cx, --cr, duración y retraso propios. */
+  --animate-cc-confetti: cc-confetti 2400ms cubic-bezier(0.3, 0.6, 0.5, 1) forwards;
+
+  /* "Ronda N": entra achicándose y juntando las letras. */
+  @keyframes cc-intro {
+    from {
+      opacity: 0;
+      transform: scale(1.3);
+      letter-spacing: 0.2em;
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      letter-spacing: 0;
+    }
+  }
+
+  @keyframes cc-orb-in {
+    from {
+      opacity: 0;
+      transform: scale(0.2);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* El color se disuelve: se achica, se desenfoca y desaparece. Una sola
+     animación corta (el blur no queda en loop). */
+  @keyframes cc-orb-out {
+    from {
+      opacity: 1;
+      transform: none;
+      filter: blur(0);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.05);
+      filter: blur(24px);
+    }
+  }
+
+  /* Pulso de cada número de la cuenta regresiva. */
+  @keyframes cc-count {
+    from {
+      opacity: 0.4;
+      transform: scale(1.25);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes cc-drain {
+    from {
+      transform: scaleX(1);
+    }
+    to {
+      transform: scaleX(0);
+    }
+  }
+
+  @keyframes cc-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(60px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Rebote del panel al confirmar. */
+  @keyframes cc-panel-bump {
+    0%,
+    100% {
+      transform: none;
+    }
+    50% {
+      transform: scale(0.97);
+    }
+  }
+
+  /* Saltito del chip del rival que confirma. */
+  @keyframes cc-chip-pop {
+    0%,
+    100% {
+      transform: none;
+    }
+    50% {
+      transform: scale(1.12);
+    }
+  }
+
+  /* Costura blanca entre el color real y el tuyo. */
+  @keyframes cc-seam {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  /* Barrido con el que entra la mitad derecha del visor. */
+  @keyframes cc-sweep {
+    from {
+      clip-path: inset(0 0 0 100%);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @keyframes cc-score-bump {
+    0%,
+    100% {
+      transform: none;
+    }
+    50% {
+      transform: scale(1.12);
+    }
+  }
+
+  @keyframes cc-rise-10 {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes cc-rise-8 {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes cc-rise-6 {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes cc-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  /* El color real aparece en la rueda. */
+  @keyframes cc-target-pop {
+    0% {
+      transform: scale(0);
+    }
+    50% {
+      transform: scale(1.2);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes cc-dot-drop {
+    0% {
+      transform: translate(var(--dx, 0), var(--dy, 0)) scale(0);
+    }
+    70% {
+      transform: scale(1.25);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
+  @keyframes cc-line-draw {
+    from {
+      stroke-dashoffset: var(--len, 0);
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes cc-tile-in {
+    from {
+      transform: scale(0) rotate(-20deg);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes cc-confetti {
+    from {
+      transform: translateY(0) rotate(0);
+    }
+    to {
+      transform: translate(var(--cx, 0), 110vh) rotate(var(--cr, 720deg));
+    }
+  }
+}
+
+/* Textura de grano sobre el color de fondo (ruido SVG, tal cual la referencia). */
+@utility cc-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
