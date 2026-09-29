@@ -15,6 +15,7 @@ import { ROOM_PHASE, type Room } from "@juntada/shared-types";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import {
   HEX_RE,
+  INTRO_MS,
   randomTargetColor,
   scoreGuess,
   SHOW_SECONDS,
@@ -34,6 +35,9 @@ interface ColorCorrectoConfig {
 
 interface ColorCorrectoRound {
   target: string;
+  // Missing in rounds restored from a snapshot taken before the intro
+  // existed — read as "no intro".
+  introEndsAt?: number;
   showEndsAt: number;
   guessEndsAt: number | null;
   guesses: Record<string, string>;
@@ -60,9 +64,11 @@ function startRound(room: Room): { success?: true; error?: string } {
   if (c.playMode === "rounds" && room.roundHistory.length >= c.roundLimit) {
     return { error: ENGINE_ERRORS.allRoundsPlayed };
   }
+  const introEndsAt = Date.now() + INTRO_MS;
   room.round = {
     target: randomTargetColor(),
-    showEndsAt: Date.now() + SHOW_SECONDS * 1000,
+    introEndsAt,
+    showEndsAt: introEndsAt + SHOW_SECONDS * 1000,
     guessEndsAt: null,
     guesses: {},
     scores: null,
@@ -188,6 +194,7 @@ function getPublicRoundView(room: Room): ColorCorrectoRoundView | null {
     // colors themselves stay private until the reveal.
     submittedIds: room.phase === "guess" ? Object.keys(r.guesses) : [],
     target: room.phase === "show" || room.phase === "result" ? r.target : null,
+    introEndsAt: room.phase === "show" ? (r.introEndsAt ?? null) : null,
     showEndsAt: room.phase === "show" ? r.showEndsAt : null,
     guessEndsAt: room.phase === "guess" ? r.guessEndsAt : null,
     submittedCount: onlineIds.filter(id => r.guesses[id] != null).length,

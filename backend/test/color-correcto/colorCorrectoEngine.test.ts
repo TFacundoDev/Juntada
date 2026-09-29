@@ -269,3 +269,26 @@ test("getPublicRoundView clears submittedIds once the round is revealed", () => 
   assert.equal(room.phase, "result");
   assert.deepEqual(engine.getPublicRoundView(room).submittedIds, []);
 });
+
+test("startRound leaves room for the round intro before the target's own show time", () => {
+  const { INTRO_MS, SHOW_SECONDS } = require("@juntada/color-correcto-scoring");
+  const before = Date.now();
+  const room = makeRoom();
+  engine.startRound(room);
+  const after = Date.now();
+  assert.ok(room.round.introEndsAt >= before + INTRO_MS && room.round.introEndsAt <= after + INTRO_MS);
+  assert.equal(room.round.showEndsAt, room.round.introEndsAt + SHOW_SECONDS * 1000);
+  assert.equal(engine.getPhaseTimerEnd(room), room.round.showEndsAt);
+
+  const view = engine.getPublicRoundView(room);
+  assert.equal(view.introEndsAt, room.round.introEndsAt);
+  engine.forceReadyAndAdvance(room); // guess
+  assert.equal(engine.getPublicRoundView(room).introEndsAt, null);
+});
+
+test("a round restored without introEndsAt (older snapshot) reads as having no intro", () => {
+  const room = makeRoom();
+  engine.startRound(room);
+  delete room.round.introEndsAt;
+  assert.equal(engine.getPublicRoundView(room).introEndsAt, null);
+});

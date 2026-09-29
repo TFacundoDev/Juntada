@@ -15,6 +15,11 @@ export { colorName } from "./names";
 // silently drift to different durations.
 export const SHOW_SECONDS = 5;
 
+// The "Ronda N" intro that plays before the target appears. The backend
+// pushes showEndsAt back by this much so the intro never eats into the time
+// the color is on screen, and everyone sees it in sync (introEndsAt).
+export const INTRO_MS = 1400;
+
 // Keeps targets away from near-black/near-white, which are trivial to guess.
 export function randomTargetColor(): string {
   const h = Math.floor(Math.random() * 360);
@@ -75,6 +80,8 @@ export function scoreGuess(target: string, guess: string): number {
 // that could silently drift apart on a field rename.
 export interface ColorCorrectoRoundView {
   target?: string | null;
+  /** While "show" is still in its round intro; the target appears after it. */
+  introEndsAt?: number | null;
   showEndsAt?: number | null;
   guessEndsAt?: number | null;
   submittedCount?: number;
