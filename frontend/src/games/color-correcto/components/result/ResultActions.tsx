@@ -6,6 +6,7 @@ import { useScreenLeaving } from "../../../../components/game-kit/ScreenSwap";
 interface Action {
   label: string;
   onClick: () => void;
+  disabled?: boolean;
 }
 
 interface ResultActionsProps {
@@ -50,7 +51,9 @@ export function ResultActions({ next, secondary, waiting, shown, animate }: Resu
                 {secondary.label}
               </button>
             )}
-            <PrimaryButton onClick={next.onClick}>{next.label}</PrimaryButton>
+            <PrimaryButton onClick={next.onClick} disabled={next.disabled}>
+              {next.label}
+            </PrimaryButton>
           </div>
         ) : (
           waiting && <p className="m-0 py-2 text-center text-sm text-cc-muted">{waiting}</p>

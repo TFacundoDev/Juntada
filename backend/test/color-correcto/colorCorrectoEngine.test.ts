@@ -342,3 +342,53 @@ test("new_game reopens a match the host had ended", () => {
   assert.equal(engine.getPublicRoundView(room).ended, false);
   assert.equal(engine.startRound(room).success, true);
 });
+
+function playedRoundOfThree(): TestRoom {
+  const room = makeRoom({
+    players: [
+      { id: "p1", name: "Ana", ready: false, online: true },
+      { id: "p2", name: "Beto", ready: false, online: true },
+      { id: "p3", name: "Caro", ready: false, online: true },
+    ],
+  });
+  engine.startRound(room);
+  engine.forceReadyAndAdvance(room);
+  for (const id of ["p1", "p2", "p3"]) engine.handleAction(room, id, "submit_guess", { value: "#112233" });
+  return room;
+}
+
+test("the next round starts once half of the online players vote for it, rounded up", () => {
+  const room = playedRoundOfThree();
+  assert.equal(room.phase, "result");
+  assert.equal(engine.getPublicRoundView(room).nextVotesNeeded, 2);
+
+  const first = engine.handleAction(room, "p2", "vote_next_round", {});
+  assert.equal(first.handled, true);
+  assert.equal(room.phase, "result", "one vote out of two needed");
+  assert.deepEqual(engine.getPublicRoundView(room).nextVotes, ["p2"]);
+  assert.equal(engine.handleAction(room, "p2", "vote_next_round", {}).unchanged, true, "voting twice counts once");
+
+  const second = engine.handleAction(room, "p3", "vote_next_round", {});
+  assert.equal(second.rerolled, true);
+  assert.equal(room.phase, "show");
+  assert.deepEqual(engine.getPublicRoundView(room).nextVotes, []);
+});
+
+test("offline players don't count towards the next-round vote", () => {
+  const room = playedRoundOfThree();
+  room.players[2]!.online = false;
+  assert.equal(engine.getPublicRoundView(room).nextVotesNeeded, 1);
+  engine.handleAction(room, "p1", "vote_next_round", {});
+  assert.equal(room.phase, "show");
+});
+
+test("the next-round vote is refused outside the result and once the match is over", () => {
+  const room = makeRoom();
+  engine.startRound(room);
+  assert.equal(engine.handleAction(room, "p1", "vote_next_round", {}).handled, false);
+
+  const ended = playedRound();
+  engine.handleAction(ended, "p1", "end_match", {});
+  assert.equal(engine.handleAction(ended, "p2", "vote_next_round", {}).handled, false);
+  assert.equal(ended.phase, "result");
+});

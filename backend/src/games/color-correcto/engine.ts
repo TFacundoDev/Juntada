@@ -45,6 +45,8 @@ export interface ColorCorrectoRound {
   guessEndsAt: number | null;
   guesses: Record<string, string>;
   scores: Record<string, number> | null;
+  // Quiénes votaron pasar a la siguiente ronda desde el resultado.
+  nextVotes?: string[];
 }
 
 function cfg(room: Room): ColorCorrectoConfig {
@@ -102,6 +104,33 @@ function finishRound(room: Room): void {
   r.scores = scores;
   room.phase = "result";
   room.roundHistory.push({ target: r.target, guesses: r.guesses, scores });
+}
+
+// La siguiente ronda arranca cuando la vota la mitad de los conectados
+// (redondeando para arriba): nadie queda esperando a uno que se colgó, y
+// tampoco la dispara uno solo en una mesa grande.
+function nextVotesNeeded(room: Room): number {
+  return Math.max(1, Math.ceil(room.players.filter(p => p.online).length / 2));
+}
+
+function countNextVotes(room: Room): number {
+  const votes = round(room).nextVotes ?? [];
+  return room.players.filter(p => p.online && votes.includes(p.id)).length;
+}
+
+function voteNextRound(room: Room, playerId: string): { handled: boolean; rerolled?: boolean; unchanged?: boolean } {
+  if (!room.round || room.phase !== "result") return { handled: false };
+  if (!room.players.some(p => p.id === playerId)) return { handled: false };
+  const r = round(room);
+  const votes = r.nextVotes ?? [];
+  const isNew = !votes.includes(playerId);
+  if (isNew) r.nextVotes = [...votes, playerId];
+  // Se vuelve a contar aunque el voto ya estuviera: si alguien se fue, el
+  // mismo toque puede alcanzar el mínimo nuevo.
+  if (countNextVotes(room) < nextVotesNeeded(room)) return isNew ? { handled: true } : { handled: true, unchanged: true };
+  // startRound rechaza si la partida ya terminó (límite o end_match).
+  if (startRound(room).error) return { handled: false };
+  return { handled: true, rerolled: true };
 }
 
 function maybeAdvance(room: Room): void {
@@ -182,6 +211,9 @@ function handleAction(
       return { handled: true };
     }
 
+    case "vote_next_round":
+      return voteNextRound(room, playerId);
+
     // Sin límite de rondas la partida no termina sola: el anfitrión la cierra
     // desde un resultado y todos pasan al final, desde donde sale "Nueva partida".
     case "end_match": {
@@ -213,6 +245,8 @@ function getPublicRoundView(room: Room): ColorCorrectoRoundView | null {
     submittedCount: onlineIds.filter(id => r.guesses[id] != null).length,
     guessersOnline: onlineIds.length,
     guesses: room.phase === "result" ? r.guesses : null,
+    nextVotes: room.phase === "result" ? (r.nextVotes ?? []) : [],
+    nextVotesNeeded: nextVotesNeeded(room),
     scores: room.phase === "result" ? r.scores : null,
     ...gameProgress,
   };

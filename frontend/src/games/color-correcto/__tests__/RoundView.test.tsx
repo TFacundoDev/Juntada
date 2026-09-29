@@ -184,7 +184,7 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
       />,
     );
     await act(() => vi.advanceTimersByTimeAsync(6000)); // the whole reveal
-    expect(screen.getByRole("button", { name: "Siguiente ronda" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Siguiente ronda/ })).toBeInTheDocument();
 
     const send = vi.fn();
     rerender(
@@ -204,27 +204,32 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
     vi.useRealTimers();
   });
 
-  test("a non-host sees a waiting message instead of the next-round button", async () => {
+  test("anyone can vote for the next round, and the button shows the tally until it starts", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    render(
+    const send = vi.fn();
+    const view = (round: Record<string, unknown>) => (
       <RoundView
-        room={makeRoom("result", {}, {}, 1)}
+        room={makeRoom("result", { nextVotesNeeded: 2, ...round }, {}, 1)}
         me={{ playerId: "p2", roomCode: "TEST1" }}
         myPlayer={makePlayers()[1]}
         myRole={null}
         wordReveal={{ target: "#336699" }}
         isHost={false}
-        send={vi.fn()}
-      />,
+        send={send}
+      />
     );
+    const { rerender } = render(view({ nextVotes: ["p1"] }));
     await act(() => vi.advanceTimersByTimeAsync(3000));
 
-    expect(screen.queryByRole("button", { name: /Nueva|Siguiente/ })).not.toBeInTheDocument();
-    expect(screen.getByText("Esperando que el anfitrión inicie otra ronda")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Siguiente ronda · 1/2" }));
+    expect(send).toHaveBeenCalledWith({ type: "vote_next_round" });
+
+    rerender(view({ nextVotes: ["p1", "p2"] }));
+    expect(screen.getByRole("button", { name: "Esperando votos · 2/2" })).toBeDisabled();
     vi.useRealTimers();
   });
 
-  test("in endless mode the host can end the match, and then everyone goes to the final", async () => {
+  test("in endless mode the host can end the match, and then everyone goes straight to the final", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const send = vi.fn();
     const view = (round: Record<string, unknown>, host: boolean) => (
@@ -246,10 +251,10 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
     await userEvent.click(screen.getByRole("button", { name: "Terminar partida" }));
     expect(send).toHaveBeenCalledWith({ type: "end_match" });
 
+    // Terminada, todos van directo al final, sin pasar por "Ver cómo terminó".
     rerender(view({ ended: true }, false));
-    expect(screen.queryByRole("button", { name: "Terminar" })).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Ver cómo terminó" }));
-    expect(screen.getByText("Esperando que el anfitrión empiece otra partida")).toBeInTheDocument();
+    expect(await screen.findByText("Esperando que el anfitrión empiece otra partida")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ver cómo terminó" })).not.toBeInTheDocument();
     vi.useRealTimers();
   });
 
@@ -267,7 +272,7 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
       />,
     );
     await act(() => vi.advanceTimersByTimeAsync(6000));
-    expect(screen.getByRole("button", { name: "Siguiente ronda" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Siguiente ronda/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Terminar" })).not.toBeInTheDocument();
     vi.useRealTimers();
   });

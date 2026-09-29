@@ -162,6 +162,9 @@ export const SCHEMAS = {
   force_finish_round: z.object({
     type: z.literal("force_finish_round"),
   }),
+  vote_next_round: z.object({
+    type: z.literal("vote_next_round"),
+  }),
   end_match: z.object({
     type: z.literal("end_match"),
   }),

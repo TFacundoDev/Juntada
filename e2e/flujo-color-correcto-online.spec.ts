@@ -105,4 +105,52 @@ test.describe("Color Correcto — ronda online con dos jugadores", () => {
       await b.context().close();
     }
   });
+
+  test("en modo libre el anfitrión termina la partida y los dos van al final", async ({ browser }) => {
+    test.setTimeout(120_000);
+    const a = await newLoggedInPage(browser, "Ana");
+    const b = await newLoggedInPage(browser, "Beto");
+
+    try {
+      await a.getByText("Color Correcto", { exact: true }).first().click();
+      await a.getByRole("button", { name: "Jugar" }).click();
+      await a.getByText("Jugar online con amigos").click();
+      await a.getByRole("button", { name: "Crear partida" }).click();
+      await a.waitForURL(/\/room\/color-correcto\/\w+$/);
+      const code = new URL(a.url()).pathname.split("/").pop();
+      await b.goto(`/join/${code}?game=color-correcto`);
+      await b
+        .getByRole("button", { name: "Unirse →" })
+        .click({ timeout: 5_000 })
+        .catch(() => {});
+      await b.waitForURL(new RegExp(`/room/color-correcto/${code}$`));
+
+      const start = a.getByRole("button", { name: "Iniciar ronda" });
+      await expect(start).toBeEnabled({ timeout: 10_000 });
+      await start.click();
+      await a.getByRole("button", { name: "Es este" }).click({ timeout: 20_000 });
+      await b.getByRole("button", { name: "Es este" }).click({ timeout: 20_000 });
+
+      // La siguiente ronda se vota: con dos conectados alcanza un voto, y
+      // puede ser el del invitado.
+      await b.getByRole("button", { name: "Siguiente ronda · 0/1" }).click({ timeout: 20_000 });
+      await expect(a.getByRole("heading", { name: "Ronda 2" })).toBeVisible({ timeout: 10_000 });
+      await a.getByRole("button", { name: "Es este" }).click({ timeout: 20_000 });
+      await b.getByRole("button", { name: "Es este" }).click({ timeout: 20_000 });
+
+      // Solo el anfitrión puede terminarla; al confirmar, los dos van directo al final.
+      await expect(b.getByRole("button", { name: /^Siguiente ronda/ })).toBeVisible({ timeout: 20_000 });
+      await expect(b.getByRole("button", { name: "Terminar" })).toHaveCount(0);
+      await a.getByRole("button", { name: "Terminar" }).click({ timeout: 20_000 });
+      await a.getByRole("button", { name: "Terminar partida" }).click();
+
+      await expect(a.getByText(/en 2 rondas · la paleta de la partida:/)).toBeVisible({ timeout: 10_000 });
+      await expect(b.getByText(/en 2 rondas · la paleta de la partida:/)).toBeVisible({ timeout: 10_000 });
+      await a.getByRole("button", { name: "Nueva partida" }).click();
+      await expect(a.getByRole("button", { name: "Iniciar ronda" })).toBeVisible({ timeout: 10_000 });
+    } finally {
+      await a.context().close();
+      await b.context().close();
+    }
+  });
 });

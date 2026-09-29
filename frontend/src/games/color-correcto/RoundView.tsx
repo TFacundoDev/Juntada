@@ -97,7 +97,8 @@ function OnlineRound(props: RoundViewProps) {
         ),
       };
     const resultOf = room.roundHistory?.length ?? 0;
-    if (finalOf === resultOf) return { key: FINAL_KEY, wash: null, node: <OnlineFinal {...props} /> };
+    // El anfitrión terminó la partida (modo libre): todos van directo al final.
+    if (finalOf === resultOf || round?.ended) return { key: FINAL_KEY, wash: null, node: <OnlineFinal {...props} /> };
     // Una clave por ronda: la revelación corre una vez por resultado, aunque
     // lleguen actualizaciones de la sala mientras se muestra.
     return { key: `result-${resultOf}`, wash: null, node: <OnlineResult {...props} onShowFinal={() => setFinalOf(resultOf)} /> };

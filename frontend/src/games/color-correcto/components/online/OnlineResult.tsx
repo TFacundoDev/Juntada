@@ -17,6 +17,14 @@ export function OnlineResult({ room, me, wordReveal, isHost, send, onShowFinal }
   const gameOver = round.ended === true || (round.playMode === "rounds" && (round.roundsPlayed ?? 0) >= (round.roundLimit ?? Infinity));
   const canEnd = isHost && !gameOver && round.playMode !== "rounds";
   const [confirmingEnd, setConfirmingEnd] = useState(false);
+  const votes = round.nextVotes ?? [];
+  const tally = `${votes.length}/${round.nextVotesNeeded ?? 1}`;
+  const voted = me?.playerId != null && votes.includes(me.playerId);
+  const nextRoundVote = {
+    label: voted ? `Esperando votos · ${tally}` : `Siguiente ronda · ${tally}`,
+    onClick: () => send({ type: "vote_next_round" }),
+    disabled: voted,
+  };
   const totals = room.config.score as Record<string, number> | undefined;
 
   const players = useMemo<ResultPlayer[]>(
@@ -39,16 +47,10 @@ export function OnlineResult({ room, me, wordReveal, isHost, send, onShowFinal }
           <ResultActions
             shown={shown}
             animate={animate}
-            next={
-              // En la última ronda todos pueden pasar a ver el final.
-              gameOver
-                ? { label: "Ver cómo terminó", onClick: onShowFinal }
-                : isHost
-                  ? { label: "Siguiente ronda", onClick: () => send({ type: "start_round" }) }
-                  : null
-            }
+            // En la última ronda todos pueden pasar a ver el final; si no, la
+            // siguiente se vota (arranca con la mitad de los conectados).
+            next={gameOver ? { label: "Ver cómo terminó", onClick: onShowFinal } : nextRoundVote}
             secondary={canEnd ? { label: "Terminar", onClick: () => setConfirmingEnd(true) } : null}
-            waiting="Esperando que el anfitrión inicie otra ronda"
           />
         )}
       />

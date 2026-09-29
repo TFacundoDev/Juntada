@@ -93,6 +93,10 @@ export interface ColorCorrectoRoundView {
   playMode?: "endless" | "rounds";
   roundLimit?: number;
   roundsPlayed?: number;
+  /** Quiénes votaron pasar a la siguiente ronda (solo en el resultado). */
+  nextVotes?: string[];
+  /** Votos que hacen falta para arrancarla: la mitad de los conectados. */
+  nextVotesNeeded?: number;
   /** El anfitrión terminó la partida (modo libre): toca ver el final. */
   ended?: boolean;
 }
