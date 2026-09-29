@@ -235,6 +235,22 @@ pnpm lint
 pnpm format
 ```
 
+### Tests E2E (Playwright)
+
+El login es obligatorio, así que los e2e necesitan un Postgres: cada spec
+registra sus propias cuentas (ver `e2e/fixtures.ts`). Con uno levantado en el
+puerto 5432, por ejemplo con Docker:
+
+```bash
+docker run -d -e POSTGRES_PASSWORD=juntada -e POSTGRES_DB=juntada_e2e -p 5432:5432 postgres:16
+pnpm exec playwright install chromium   # solo la primera vez
+pnpm test:e2e
+```
+
+`playwright.config.ts` migra la base y levanta backend y frontend por su
+cuenta, y sube el límite de registros del backend (`AUTH_RATE_LIMIT_MAX`) solo
+para esa corrida. Para usar otra base: `E2E_DATABASE_URL=postgres://...`.
+
 ## Integración continua
 
 `.github/workflows/ci.yml` corre lint, typecheck y los tests de backend y
