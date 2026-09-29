@@ -5,6 +5,8 @@ import { useColorCorrectoSfxContext } from "../../hooks/colorCorrectoSfxContext"
 import { finalSubtitle, finalTitle, winnersOf, type FinalPlayer, type PaletteRow as Row } from "../../utils/final";
 import { Confetti } from "../result/Confetti";
 import { PaletteRow } from "./PaletteRow";
+import { ACTIONS_CLEARANCE } from "../result/ResultActions";
+import clsx from "clsx";
 
 // Lo que espera el festejo, para que empiece con la paleta ya a medio armar.
 const CELEBRATE_AFTER_MS = 900;
@@ -39,7 +41,10 @@ export function FinalScreen({ players, rows, meId, action }: FinalScreenProps) {
   }, []);
 
   return (
-    <section aria-label="Final de la partida" className="pb-3.5 text-center @min-cc-compu:mx-auto @min-cc-compu:max-w-[760px]">
+    <section
+      aria-label="Final de la partida"
+      className={clsx(ACTIONS_CLEARANCE, "text-center @min-cc-compu:mx-auto @min-cc-compu:max-w-[760px]")}
+    >
       {confetti && <Confetti colors={confetti} />}
       <h2 className="mt-2.5 mb-0.5 font-instrument text-[46px] leading-none font-normal">{finalTitle(winners, meId)}</h2>
       <p className="mt-0 mb-[18px] text-cc-muted">{finalSubtitle(winners[0]?.total ?? 0, rows.length)}</p>

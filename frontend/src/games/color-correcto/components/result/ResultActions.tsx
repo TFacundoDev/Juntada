@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import clsx from "clsx";
+import { createPortal } from "react-dom";
 import { PrimaryButton } from "../../../../components/game-kit/PrimaryButton";
 
 interface ResultActionsProps {
@@ -8,20 +8,36 @@ interface ResultActionsProps {
   waiting?: string;
   shown: boolean;
   animate: boolean;
-  /** Extras debajo (ej. volver al lobby). */
-  children?: ReactNode;
 }
 
-/** Botón para seguir (solo quien puede), la espera del resto y lo que venga abajo. */
-export function ResultActions({ next, waiting, shown, animate, children }: ResultActionsProps) {
-  return (
-    <div className={clsx(!shown && "invisible", shown && animate && "animate-cc-fade-fast motion-reduce:animate-none")}>
-      {next ? (
-        <PrimaryButton onClick={next.onClick}>{next.label}</PrimaryButton>
-      ) : (
-        waiting && <p className="m-0 text-center text-sm text-cc-muted">{waiting}</p>
+/**
+ * La acción principal abajo de todo, como en los demás juegos: una barra fija
+ * al pie de la pantalla (StickyActionBar no sirve tal cual: su ancho es el de
+ * 480 px y acá, en compu, tiene que ocupar las dos columnas del resultado).
+ * Va por portal: ScreenSwap anima `transform`, que atraparía el `fixed`.
+ * El contenido deja lugar con ACTIONS_CLEARANCE.
+ */
+export function ResultActions({ next, waiting, shown, animate }: ResultActionsProps) {
+  return createPortal(
+    <div
+      className={clsx(
+        "fixed inset-x-0 bottom-0 z-[var(--jt-z-sticky-bar,10)] bg-[linear-gradient(transparent,var(--color-cc-bg)_24%)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]",
+        !shown && "invisible",
+        shown && animate && "animate-cc-fade-fast motion-reduce:animate-none",
       )}
-      {children}
-    </div>
+    >
+      {/* Mismo ancho que el contenido del juego (jt-round-wrap-wide menos su padding). */}
+      <div className="mx-auto max-w-[448px] min-[1024px]:max-w-[1008px]">
+        {next ? (
+          <PrimaryButton onClick={next.onClick}>{next.label}</PrimaryButton>
+        ) : (
+          waiting && <p className="m-0 py-2 text-center text-sm text-cc-muted">{waiting}</p>
+        )}
+      </div>
+    </div>,
+    document.body,
   );
 }
+
+/** Espacio que deja el contenido al pie para que la barra no tape lo último (88 px, como STICKY_ACTION_BAR_CLEARANCE). */
+export const ACTIONS_CLEARANCE = "pb-22";

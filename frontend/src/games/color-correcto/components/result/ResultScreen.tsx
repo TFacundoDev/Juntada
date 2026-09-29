@@ -23,6 +23,7 @@ import { Confetti } from "./Confetti";
 import { ScoreLine } from "./ScoreLine";
 import { ViewerChips } from "./ViewerChips";
 import { ResultTable } from "./ResultTable";
+import { ACTIONS_CLEARANCE } from "./ResultActions";
 
 // Cuenta de la nota al elegir a otro jugador en el visor.
 const SWAP_COUNT_MS = 450;
@@ -54,7 +55,7 @@ export function ResultScreen({ target, players, meId, actions }: ResultScreenPro
   const reduced = usePrefersReducedMotion();
   const viewerRef = useRef<HTMLDivElement>(null);
   const captionRef = useRef<HTMLParagraphElement>(null);
-  const actionsRef = useRef<HTMLDivElement>(null);
+  const tableRef = useRef<HTMLDivElement>(null);
 
   const subject = guessers.find(g => g.id === (focus ?? firstFocus)) ?? null;
   const isMe = subject?.id === meId;
@@ -71,7 +72,7 @@ export function ResultScreen({ target, players, meId, actions }: ResultScreenPro
       if (first.score >= CONFETTI_MIN_SCORE && !reduced) setConfetti([target, first.guess, "#fff"]);
     }
     if (s === STAGE.wheel) scroll(captionRef.current);
-    if (s === STAGE.table) scroll(actionsRef.current);
+    if (s === STAGE.table) scroll(tableRef.current);
     if (s === "target") setTargetShown(true);
     if (s === "dot") sfx.play("pop");
   });
@@ -108,7 +109,7 @@ export function ResultScreen({ target, players, meId, actions }: ResultScreenPro
   return (
     <section
       aria-label="Resultado de la ronda"
-      className="pb-3.5 @min-cc-compu:grid @min-cc-compu:grid-cols-2 @min-cc-compu:items-start @min-cc-compu:gap-x-10"
+      className={clsx(ACTIONS_CLEARANCE, "@min-cc-compu:grid @min-cc-compu:grid-cols-2 @min-cc-compu:items-start @min-cc-compu:gap-x-10")}
     >
       {confetti && <Confetti colors={confetti} />}
       <div ref={viewerRef} className="@min-cc-compu:sticky @min-cc-compu:top-[calc(var(--jt-content-pad-top)+8px)]">
@@ -156,27 +157,30 @@ export function ResultScreen({ target, players, meId, actions }: ResultScreenPro
         <p ref={captionRef} className="mt-0 mb-3.5 text-center text-xs text-cc-muted">
           El de borde blanco es el color real: cuanto más cerca, mejor
         </p>
-        <ResultTable
-          players={players}
-          target={target}
-          meId={meId}
-          focus={done ? (focus ?? firstFocus) : null}
-          counted={stage >= STAGE.table}
-          reordered={stage >= STAGE.reorder}
-          animate={live}
-          reduced={reduced}
-          onCount={countSound}
-          onSelect={
-            done
-              ? id => {
-                  pick(id);
-                  scroll(viewerRef.current);
-                }
-              : undefined
-          }
-        />
-        <div ref={actionsRef}>{actions(done, live)}</div>
+        <div ref={tableRef}>
+          <ResultTable
+            players={players}
+            target={target}
+            meId={meId}
+            focus={done ? (focus ?? firstFocus) : null}
+            counted={stage >= STAGE.table}
+            reordered={stage >= STAGE.reorder}
+            animate={live}
+            reduced={reduced}
+            onCount={countSound}
+            onSelect={
+              done
+                ? id => {
+                    pick(id);
+                    scroll(viewerRef.current);
+                  }
+                : undefined
+            }
+          />
+        </div>
       </div>
+      {/* Barra fija al pie, del ancho de las dos columnas. */}
+      {actions(done, live)}
     </section>
   );
 }

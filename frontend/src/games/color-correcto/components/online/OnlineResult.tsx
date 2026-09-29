@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 import type { ColorCorrectoReveal, ColorCorrectoRoundView } from "@juntada/color-correcto-scoring";
-import { LeaveToLobbyButton } from "../../../../components/game-kit/LeaveToLobbyButton";
 import type { RoundViewProps } from "../../../gameTypes";
 import type { ResultPlayer } from "../../types/result";
 import { ResultScreen } from "../result/ResultScreen";
@@ -43,9 +42,7 @@ export function OnlineResult({ room, me, wordReveal, isHost, send, onShowFinal }
                 : null
           }
           waiting="Esperando que el anfitrión inicie otra ronda"
-        >
-          <LeaveToLobbyButton groupCode={room.groupCode} send={send} />
-        </ResultActions>
+        />
       )}
     />
   );
