@@ -35,7 +35,8 @@ export function useAppOrchestration() {
   const session = useAppSession(validJoinLink, restored);
   const bridgeRefs = useGameBridgeRefs();
   const dialogs = useAppDialogs();
-  const headerUI = useHeaderUI();
+  const { user, updateProfile, justRegistered, clearJustRegistered } = useAuth();
+  const headerUI = useHeaderUI(Boolean(user));
 
   const { goBack } = useBackNavigation({
     gameId: session.gameId,
@@ -93,7 +94,6 @@ export function useAppOrchestration() {
   // need to change — the error surfacing needed for a taken-username rename
   // (see design's user-profile spec) lives in ProfilePanel instead, which
   // calls useAuth().updateProfile directly.
-  const { user, updateProfile, justRegistered, clearJustRegistered } = useAuth();
   const playerName = user?.username ?? "";
   const savePlayerName = (name: string) => {
     void updateProfile({ username: name });

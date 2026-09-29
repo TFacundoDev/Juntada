@@ -23,6 +23,18 @@ describe("useHeaderUI", () => {
     expect(result.current.showProfileMenu).toBe(false);
   });
 
+  test("cierra el menú de perfil al cerrar sesión, para que no reaparezca abierto al volver a entrar", () => {
+    const { result, rerender } = renderHook(({ loggedIn }) => useHeaderUI(loggedIn), { initialProps: { loggedIn: true } });
+    act(() => result.current.setShowProfileMenu(true));
+    expect(result.current.showProfileMenu).toBe(true);
+
+    rerender({ loggedIn: false });
+    expect(result.current.showProfileMenu).toBe(false);
+
+    rerender({ loggedIn: true });
+    expect(result.current.showProfileMenu).toBe(false);
+  });
+
   test("closes the profile menu on an outside click", () => {
     const { result } = renderHook(() => useHeaderUI());
     act(() => {
