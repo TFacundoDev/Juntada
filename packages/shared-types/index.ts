@@ -186,6 +186,11 @@ export const SCHEMAS = {
   back_to_lobby: z.object({
     type: z.literal("back_to_lobby"),
   }),
+  // "Volver" mid-match in a standalone room: a guest steps out to wait in the
+  // room while the rest keep playing; the host ends the match for everyone.
+  leave_round: z.object({
+    type: z.literal("leave_round"),
+  }),
   // A player choosing to leave a standalone (groupless) room mid-match on
   // their own — same idea as leave_instance for a group's instance, but with
   // no group to fall back to: removes them from the room right away instead

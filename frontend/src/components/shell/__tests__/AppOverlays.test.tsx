@@ -29,6 +29,7 @@ function renderAppOverlays(overrides: Partial<React.ComponentProps<typeof AppOve
     setReturnConfirm: vi.fn(),
     returnToGroupRef: createRef<() => void>(),
     roomActionRef: createRef<(msg: Record<string, unknown>) => void>(),
+    isRoomHost: false,
     ...overrides,
   };
 
@@ -189,15 +190,23 @@ describe("AppOverlays", () => {
     expect(setReturnConfirm).toHaveBeenCalledWith(null);
   });
 
-  test("confirming the return-to-room dialog sends the whole room back to its lobby", () => {
+  test("a guest confirming the return-to-room dialog steps out of the match alone", () => {
     const setReturnConfirm = vi.fn();
     const returnToGroupRef = { current: vi.fn() };
     const roomActionRef = { current: vi.fn() };
     renderAppOverlays({ returnConfirm: "room", setReturnConfirm, returnToGroupRef, roomActionRef });
+    expect(screen.getByText("¿Salir de la partida?")).toBeTruthy();
+    fireEvent.click(screen.getByText("Sí, salir"));
+    expect(setReturnConfirm).toHaveBeenCalledWith(null);
+    expect(roomActionRef.current).toHaveBeenCalledWith({ type: "leave_round" });
+    expect(returnToGroupRef.current).not.toHaveBeenCalled();
+  });
+
+  test("the host is warned that going back to the room ends the match for everyone", () => {
+    const roomActionRef = { current: vi.fn() };
+    renderAppOverlays({ returnConfirm: "room", isRoomHost: true, roomActionRef });
     expect(screen.getByText("¿Volver a la sala?")).toBeTruthy();
     fireEvent.click(screen.getByText("Sí, volver"));
-    expect(setReturnConfirm).toHaveBeenCalledWith(null);
-    expect(roomActionRef.current).toHaveBeenCalledWith({ type: "back_to_lobby" });
-    expect(returnToGroupRef.current).not.toHaveBeenCalled();
+    expect(roomActionRef.current).toHaveBeenCalledWith({ type: "leave_round" });
   });
 });

@@ -80,9 +80,10 @@ export function useBackNavigation({
       return;
     }
     if (mode === "multi" && inRoom && roomHasProgress(roomPhase)) {
-      // Sala suelta en plena partida: igual que en un grupo, "Volver" lleva
-      // de nuevo a la sala (su lobby) en vez de sacar al jugador del juego.
-      // Ya en el lobby, el siguiente "Volver" sí es salir de la sala (abajo).
+      // Sala suelta en plena partida: igual que en un grupo, "Volver" no saca
+      // al jugador del juego sino que lo deja en la sala (leave_round: el
+      // invitado espera ahí, el anfitrión la devuelve entera al lobby). Ya en
+      // el lobby, el siguiente "Volver" sí es salir de la sala (abajo).
       setReturnConfirm("room");
       return;
     }

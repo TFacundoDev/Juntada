@@ -224,6 +224,19 @@ function removePlayer(room: Room, playerId: string): void {
   reassignHostIfNeeded(room, playerId);
 }
 
+// A player stepping out of the match in progress without leaving the room:
+// back to waitingPlayers, the same seat a mid-round joiner gets, so the
+// engine stops counting them and flushWaitingPlayers seats them again once
+// the room is back in the lobby.
+function benchPlayer(room: Room, playerId: string): boolean {
+  const player = room.players.find(p => p.id === playerId);
+  if (!player) return false;
+  room.players = room.players.filter(p => p.id !== playerId);
+  player.ready = false;
+  room.waitingPlayers.push(player);
+  return true;
+}
+
 // Looks a seat up regardless of whether it's an active player or still
 // waiting for the current round to end — the connection lifecycle (offline
 // marking, auto-kick) treats both the same way; only the game engine (which
@@ -301,6 +314,7 @@ module.exports = {
   updateConfig,
   kickPlayer,
   removePlayer,
+  benchPlayer,
   markOffline,
   findPlayer,
   flushWaitingPlayers,

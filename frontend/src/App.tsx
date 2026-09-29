@@ -94,6 +94,7 @@ export default function App() {
         setReturnConfirm={setReturnConfirm}
         returnToGroupRef={returnToGroupRef}
         roomActionRef={roomActionRef}
+        isRoomHost={roomRoster != null && roomRoster.room.hostId === roomRoster.myPlayerId}
       />
       <AppMainContent
         gameId={gameId}

@@ -32,6 +32,7 @@ interface AppOverlaysProps {
   goHome: () => void;
   setShowExitConfirm: (show: boolean) => void;
   returnConfirm: ReturnTarget | null;
+  isRoomHost: boolean;
   setReturnConfirm: (target: ReturnTarget | null) => void;
   returnToGroupRef: RefObject<() => void>;
   roomActionRef: RefObject<(msg: Record<string, unknown>) => void>;
@@ -67,6 +68,7 @@ export function AppOverlays({
   setReturnConfirm,
   returnToGroupRef,
   roomActionRef,
+  isRoomHost,
 }: AppOverlaysProps) {
   return (
     <>
@@ -92,10 +94,11 @@ export function AppOverlays({
         onConfirmExit={goHome}
         onCancelExitConfirm={() => setShowExitConfirm(false)}
         returnConfirm={returnConfirm}
+        isRoomHost={isRoomHost}
         onConfirmReturn={() => {
           setReturnConfirm(null);
           if (returnConfirm === "group") returnToGroupRef.current?.();
-          else roomActionRef.current?.({ type: "back_to_lobby" });
+          else roomActionRef.current?.({ type: "leave_round" });
         }}
         onCancelReturnConfirm={() => setReturnConfirm(null)}
       />

@@ -23,11 +23,18 @@ export const RETURN_TO_GROUP_CONFIRM = {
   confirmLabel: "Sí, volver",
 };
 
-// Sala suelta (sin grupo): "Volver" en plena partida la corta para todos y
-// los lleva de nuevo al lobby (back_to_lobby), en vez de sacar al jugador del
-// juego — lo mismo que ya hace el grupo al volver a su pantalla.
+// Sala suelta (sin grupo): "Volver" en plena partida (leave_round) no saca al
+// jugador del juego. Un invitado espera en la sala mientras el resto sigue;
+// el anfitrión, sin quien la lleve la partida no sigue, así que la corta y
+// vuelven todos al lobby.
 export const RETURN_TO_ROOM_CONFIRM = {
+  title: "¿Salir de la partida?",
+  message: "Esperás en la sala mientras el resto sigue jugando, y volvés a entrar cuando termine la partida.",
+  confirmLabel: "Sí, salir",
+};
+
+export const RETURN_TO_ROOM_HOST_CONFIRM = {
   title: "¿Volver a la sala?",
-  message: "La partida se corta para todos y vuelven al lobby de la sala. El puntaje de esta partida se pierde.",
+  message: "Sos el anfitrión: la partida se corta para todos y vuelven al lobby de la sala. El puntaje de esta partida se pierde.",
   confirmLabel: "Sí, volver",
 };
