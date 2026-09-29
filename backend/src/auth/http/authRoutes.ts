@@ -116,8 +116,9 @@ function buildAuthGuard(verifyAccessToken: (token: string) => { sub: string }) {
   };
 }
 
-function registerAuthRoutes(router: Router, deps: { authService: AuthService }): void {
+function registerAuthRoutes(router: Router, deps: { authService: AuthService; passwordResetEnabled?: boolean }): void {
   const { authService } = deps;
+  const passwordResetEnabled = deps.passwordResetEnabled ?? env.PASSWORD_RESET_ENABLED;
   const { verifyAccessToken } = require("../service/tokenService") as {
     verifyAccessToken: (token: string) => { sub: string };
   };
@@ -211,7 +212,17 @@ function registerAuthRoutes(router: Router, deps: { authService: AuthService }):
     }
   });
 
-  router.post("/auth/password-reset/request", authRateLimiter, async (req, res) => {
+  // Recuperación de contraseña apagada (PASSWORD_RESET_ENABLED): responde antes
+  // del rate limiter y del parseo, sin tocar el servicio ni mandar ningún mail.
+  const requirePasswordResetEnabled = (_req: Request, res: Response, next: NextFunction): void => {
+    if (passwordResetEnabled) {
+      next();
+      return;
+    }
+    res.status(503).json({ error: "password_reset_disabled" });
+  };
+
+  router.post("/auth/password-reset/request", requirePasswordResetEnabled, authRateLimiter, async (req, res) => {
     const parsed = requestResetSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "invalid_request" });
@@ -223,7 +234,7 @@ function registerAuthRoutes(router: Router, deps: { authService: AuthService }):
     res.status(202).json({ ok: true });
   });
 
-  router.post("/auth/password-reset/complete", authRateLimiter, async (req, res) => {
+  router.post("/auth/password-reset/complete", requirePasswordResetEnabled, authRateLimiter, async (req, res) => {
     const parsed = completeResetSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "invalid_request" });

@@ -57,6 +57,16 @@ const schema = z.object({
   // link embedded in the email (e.g. `${APP_URL}/reset/${token}`). Falls
   // back to localhost so local dev needs no extra config.
   APP_URL: z.string().url().default("http://localhost:5173"),
+  // Recuperación de contraseña por email, apagada hasta implementarla en serio:
+  // hoy solo podría mandar mails a la cuenta de Resend del desarrollador (dominio
+  // de pruebas) y expone dos endpoints públicos sin uso real. Se prende con
+  // "true" (y VITE_PASSWORD_RESET_ENABLED=true en el frontend). Es un enum y
+  // no z.coerce.boolean porque este último toma la cadena "false" como true.
+  // Una variable definida pero vacía (común en el panel de Render) cuenta como
+  // apagada en vez de impedir que el servidor arranque.
+  PASSWORD_RESET_ENABLED: z
+    .preprocess(value => (value === "" ? undefined : value), z.enum(["true", "false"]).default("false"))
+    .transform(value => value === "true"),
   // Max register/login/reset requests per IP every 15 minutes (see
   // auth/http/authRoutes.ts). 10 is the production budget against credential
   // guessing; only the e2e suite raises it, since each spec registers its own
