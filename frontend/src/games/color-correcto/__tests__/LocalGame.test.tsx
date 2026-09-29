@@ -31,11 +31,11 @@ async function playColorGuess(user: ReturnType<typeof userEvent.setup>) {
   });
 }
 
-// A round's comparison rows only show up after a brief "Revelando
-// resultados..." countdown once the last player of that round confirms.
+// The round's result reveals itself step by step (split, score, wheel,
+// table) before the next-round button shows up.
 async function advanceRevealCountdown() {
   await act(async () => {
-    await vi.advanceTimersByTimeAsync(2100);
+    await vi.advanceTimersByTimeAsync(6500);
   });
 }
 
@@ -129,7 +129,7 @@ describe("Encuentra el Color Correcto LocalGame", () => {
     });
     await advanceRevealCountdown();
 
-    expect(screen.getByText(/así quedó cada uno/)).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Resultado de la ronda" })).toBeInTheDocument();
     vi.useRealTimers();
   });
 });

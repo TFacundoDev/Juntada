@@ -93,9 +93,9 @@ function OnlineRound(props: RoundViewProps) {
           />
         ),
       };
-    // Una sola clave: si cambia el número estando en el resultado no se remonta
-    // (eso reiniciaría la cuenta de revelación).
-    return { key: "result", wash: null, node: <OnlineResult {...props} /> };
+    // Una clave por ronda: la revelación corre una vez por resultado, aunque
+    // lleguen actualizaciones de la sala mientras se muestra.
+    return { key: `result-${room.roundHistory?.length ?? 0}`, wash: null, node: <OnlineResult {...props} /> };
   };
 
   const { key, wash, dim, node } = screen();

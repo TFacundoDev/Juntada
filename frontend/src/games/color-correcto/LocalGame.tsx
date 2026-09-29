@@ -1,9 +1,7 @@
 import { useState, type ReactNode } from "react";
-import clsx from "clsx";
 import { T } from "../../theme/styles/classes";
 import { StartButton } from "../../components/setup/StartButton";
 import { ConfirmBackButton } from "../../components/game-kit/ConfirmBackButton";
-import { RevealCountdown } from "../../components/game-kit/RevealCountdown";
 import { SetupTabs, type SetupTab } from "../../components/setup/SetupTabs";
 import { StickyActionBar } from "../../components/setup/StickyActionBar";
 import { useColorCorrectoSfx } from "./hooks/useColorCorrectoSfx";
@@ -11,7 +9,7 @@ import { ColorCorrectoSfxContext } from "./hooks/colorCorrectoSfxContext";
 import { useHideBeat } from "./hooks/useHideBeat";
 import { useLocalMatch, type LocalMatch } from "./hooks/useLocalMatch";
 import { hexFromHsl } from "./components/ColorPicker";
-import { ColorCompareRow } from "./components/ColorCompareRow";
+import { LocalRoundResult } from "./components/local/LocalRoundResult";
 import { PlayersConfig } from "./components/PlayersConfig";
 import { GuessTimerConfig } from "./components/GuessTimerConfig";
 import { Leaderboard } from "./components/Leaderboard";
@@ -108,29 +106,7 @@ function LocalRound({ match }: { match: LocalMatch }) {
   );
 }
 
-// Resultado y final tal como estaban: los reemplazan las fases 3 y 4.
-function LocalRoundResult({ match }: { match: LocalMatch }) {
-  const { names, roundScores, roundNumber } = match;
-  if (match.revealCount > 0) return <RevealCountdown count={match.revealCount} label="Revelando resultados..." />;
-  const roundBestScore = names.length > 1 ? Math.max(...roundScores) : -1;
-  return (
-    <div>
-      <p className={clsx(T.muted, "text-center mb-2.5")}>Ronda {roundNumber} — así quedó cada uno</p>
-      {names.map((name, i) => (
-        <ColorCompareRow
-          key={name}
-          name={name}
-          target={match.target}
-          guess={match.roundGuesses[i]}
-          score={roundScores[i]}
-          isRoundWinner={roundScores[i] === roundBestScore}
-        />
-      ))}
-      <StartButton onClick={match.nextAfterRoundResult}>{roundNumber >= match.rounds ? "Ver resultados" : "Siguiente ronda"}</StartButton>
-    </div>
-  );
-}
-
+// El final (paleta de la partida) lo reemplaza la fase 4.
 function LocalFinal({ match }: { match: LocalMatch }) {
   const standings = match.names
     .map((name, i) => {

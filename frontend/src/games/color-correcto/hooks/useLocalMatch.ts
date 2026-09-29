@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { INTRO_MS, randomTargetColor, scoreGuess, SHOW_SECONDS } from "@juntada/color-correcto-scoring";
-import { useRevealCountdown } from "../../../components/game-kit/RevealCountdown";
 import { usePrefersReducedMotion } from "../../../components/game-kit/hooks/usePrefersReducedMotion";
 import { NEUTRAL_HSL, hexFromHsl } from "../components/ColorPicker";
 import type { Phase } from "../types/localGame";
@@ -30,10 +29,6 @@ export function useLocalMatch() {
   const [totals, setTotals] = useState<number[][]>([]);
   const [showEndsAt, setShowEndsAt] = useState(0);
   const [guessEndsAt, setGuessEndsAt] = useState<number | null>(null);
-  // Se incrementa cuando confirma el último de la ronda: dispara la cuenta
-  // "Revelando resultados..." antes de mostrar la comparación.
-  const [revealNonce, setRevealNonce] = useState(0);
-  const revealCount = useRevealCountdown(revealNonce, 2);
 
   useEffect(() => {
     if (phase !== "intro") return;
@@ -85,7 +80,6 @@ export function useLocalMatch() {
       setGuess(NEUTRAL_HSL);
       setPhase("handoff");
     } else {
-      setRevealNonce(n => n + 1);
       setPhase("roundResult");
     }
   };
@@ -113,7 +107,6 @@ export function useLocalMatch() {
     totals,
     showEndsAt,
     guessEndsAt,
-    revealCount,
     startGame: () => {
       setTotals(names.map(() => []));
       startNewRound(1);
