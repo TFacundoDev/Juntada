@@ -78,7 +78,7 @@ describe("Tutifrutti results — round", () => {
 });
 
 describe("Tutifrutti results — final", () => {
-  test("the last round leads to the final standings with 'Nueva partida'", async () => {
+  test("the last round leads to the final standings with 'Jugar de nuevo'", async () => {
     const user = userEvent.setup();
     const send = renderResult({ isFinalRound: true });
     expect(screen.queryByRole("button", { name: "Otra ronda" })).not.toBeInTheDocument();
@@ -88,7 +88,7 @@ describe("Tutifrutti results — final", () => {
     // The curtain shows a loading message while it covers the screen, then lifts on the standings.
     expect(await screen.findByText("Cargando resultados finales...", {}, { timeout: 1000 })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Fin del juego" }, { timeout: 3000 })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Nueva partida" }));
+    await user.click(screen.getByRole("button", { name: "Jugar de nuevo" }));
     expect(send).toHaveBeenCalledWith({ type: "new_game" });
   });
 

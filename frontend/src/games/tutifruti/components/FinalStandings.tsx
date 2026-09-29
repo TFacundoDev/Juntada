@@ -1,4 +1,9 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { GameScreenLayout } from "../../../components/game-kit/GameScreenLayout";
+import { useAnimationGate } from "../../../components/game-kit/hooks/useAnimationGate";
+import { usePrefersReducedMotion } from "../../../components/game-kit/hooks/usePrefersReducedMotion";
+import { useTutifrutiSfxContext } from "../hooks/tutifrutiSfxContext";
+import { Confetti } from "./results/Confetti";
 import { PrimaryButton } from "../../../components/game-kit/PrimaryButton";
 import { PodiumBoard, type ScoreboardEntry } from "../../../components/game-kit/PodiumBoard";
 import type { RoundViewProps } from "../../gameTypes";
@@ -6,7 +11,8 @@ import type { RoomPublicState } from "@juntada/shared-types";
 
 /**
  * Tabla final de la partida: podio con los primeros 3 puestos (top 3)
- * y el resto de la tabla abajo, con "Nueva partida" para el anfitrión.
+ * y el resto de la tabla abajo. Si gané: fanfarria, vibración y confeti (si no,
+ * un sello); "Jugar de nuevo" queda fijo abajo para el anfitrión.
  */
 export function FinalStandings({
   room,
@@ -31,21 +37,43 @@ export function FinalStandings({
     [room.players, score, meId],
   );
 
+  const sfx = useTutifrutiSfxContext();
+  const reduced = usePrefersReducedMotion();
+  const canAnimate = useAnimationGate();
+  const [confetti, setConfetti] = useState(false);
+  const winner = useMemo(() => [...entries].sort((a, b) => b.score - a.score)[0], [entries]);
+
+  // Una sola vez, al aparecer la tabla final.
+  useEffect(() => {
+    if (!canAnimate()) return;
+    if (winner?.isMe) {
+      sfx.play("fanfare");
+      sfx.vibrate([30, 40, 30, 40, 80]);
+      if (!reduced) setConfetti(true);
+    } else sfx.play("stampOk");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
-    <div className="mx-auto max-w-[520px]">
-      <h2 className="mt-2 mb-4 text-center font-unbounded text-2xl font-extrabold">
-        <span aria-hidden="true">🏆 </span>Fin del juego
-      </h2>
-      <PodiumBoard entries={entries} />
-      <div className="mt-6">
-        {isHost ? (
+    <GameScreenLayout
+      center={
+        <div className="mx-auto w-full max-w-[520px]">
+          <h2 className="mt-2 mb-4 text-center font-unbounded text-2xl font-extrabold">
+            <span aria-hidden="true">🏆 </span>Fin del juego
+          </h2>
+          <PodiumBoard entries={entries} />
+          {confetti && <Confetti />}
+        </div>
+      }
+      stickyBottom={
+        isHost ? (
           <PrimaryButton weight="bold" onClick={() => send({ type: "new_game" })}>
-            Nueva partida
+            Jugar de nuevo
           </PrimaryButton>
         ) : (
-          <p className="text-center text-sm text-play-muted">Esperando a que el anfitrión arranque una partida nueva.</p>
-        )}
-      </div>
-    </div>
+          <p className="m-0 text-center text-sm text-play-muted">Esperando a que el anfitrión arranque una partida nueva.</p>
+        )
+      }
+    />
   );
 }
