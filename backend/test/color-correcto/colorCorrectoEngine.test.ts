@@ -213,3 +213,59 @@ test("new_game is host-only and resets score and round history", () => {
   assert.equal(room.phase, "lobby");
   assert.equal(room.round, null);
 });
+
+test("getPublicRoundView lists who already confirmed during guess", () => {
+  const room = makeRoom({
+    players: [
+      { id: "p1", name: "Ana", ready: false, online: true },
+      { id: "p2", name: "Beto", ready: false, online: true },
+      { id: "p3", name: "Caro", ready: false, online: true },
+    ],
+  });
+  engine.startRound(room);
+  assert.deepEqual(engine.getPublicRoundView(room).submittedIds, []);
+
+  engine.forceReadyAndAdvance(room); // guess
+  assert.deepEqual(engine.getPublicRoundView(room).submittedIds, []);
+
+  engine.handleAction(room, "p2", "submit_guess", { value: "#445566" });
+  assert.deepEqual(engine.getPublicRoundView(room).submittedIds, ["p2"]);
+
+  engine.handleAction(room, "p1", "submit_guess", { value: "#112233" });
+  assert.deepEqual([...engine.getPublicRoundView(room).submittedIds].sort(), ["p1", "p2"]);
+});
+
+test("getPublicRoundView never leaks another player's color during guess", () => {
+  const room = makeRoom({
+    players: [
+      { id: "p1", name: "Ana", ready: false, online: true },
+      { id: "p2", name: "Beto", ready: false, online: true },
+      { id: "p3", name: "Caro", ready: false, online: true },
+    ],
+  });
+  engine.startRound(room);
+  engine.forceReadyAndAdvance(room); // guess
+  engine.handleAction(room, "p1", "submit_guess", { value: "#abcdef" });
+  engine.handleAction(room, "p2", "submit_guess", { value: "#FEDCBA" });
+  assert.equal(room.phase, "guess");
+
+  const view = engine.getPublicRoundView(room);
+  assert.equal(view.guesses, null);
+  assert.equal(view.scores, null);
+  assert.equal(view.target, null);
+  const wire = JSON.stringify(view).toLowerCase();
+  assert.equal(wire.includes("#abcdef"), false);
+  assert.equal(wire.includes("#fedcba"), false);
+  assert.equal(wire.includes(room.round.target.toLowerCase()), false);
+  assert.doesNotMatch(wire, /#[0-9a-f]{6}/);
+});
+
+test("getPublicRoundView clears submittedIds once the round is revealed", () => {
+  const room = makeRoom();
+  engine.startRound(room);
+  engine.forceReadyAndAdvance(room);
+  engine.handleAction(room, "p1", "submit_guess", { value: "#112233" });
+  engine.handleAction(room, "p2", "submit_guess", { value: "#445566" });
+  assert.equal(room.phase, "result");
+  assert.deepEqual(engine.getPublicRoundView(room).submittedIds, []);
+});

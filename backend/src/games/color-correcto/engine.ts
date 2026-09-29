@@ -12,7 +12,7 @@
 // reached — "new_game" resets score/history and starts fresh.
 
 import { ROOM_PHASE, type Room } from "@juntada/shared-types";
-import type { GameEngine } from "../engineTypes";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import {
   HEX_RE,
   randomTargetColor,
@@ -55,10 +55,10 @@ function createConfig(): ColorCorrectoConfig {
 }
 
 function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Se necesitan al menos ${MIN_PLAYERS} jugadores` };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
   const c = cfg(room);
   if (c.playMode === "rounds" && room.roundHistory.length >= c.roundLimit) {
-    return { error: "Ya se jugaron todas las rondas configuradas" };
+    return { error: ENGINE_ERRORS.allRoundsPlayed };
   }
   room.round = {
     target: randomTargetColor(),
@@ -184,6 +184,9 @@ function getPublicRoundView(room: Room): ColorCorrectoRoundView | null {
   const r = round(room);
   const onlineIds = room.players.filter(p => p.online).map(p => p.id);
   return {
+    // Only who already confirmed, never what they picked: during "guess" the
+    // colors themselves stay private until the reveal.
+    submittedIds: room.phase === "guess" ? Object.keys(r.guesses) : [],
     target: room.phase === "show" || room.phase === "result" ? r.target : null,
     showEndsAt: room.phase === "show" ? r.showEndsAt : null,
     guessEndsAt: room.phase === "guess" ? r.guessEndsAt : null,

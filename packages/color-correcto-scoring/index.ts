@@ -78,6 +78,8 @@ export interface ColorCorrectoRoundView {
   showEndsAt?: number | null;
   guessEndsAt?: number | null;
   submittedCount?: number;
+  /** Ids of the players who already confirmed in "guess" — never their colors. */
+  submittedIds?: string[];
   guessersOnline?: number;
   guesses?: Record<string, string> | null;
   scores?: Record<string, number> | null;
