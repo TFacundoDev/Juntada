@@ -8,7 +8,7 @@
 // categories, ends by timer or "basta") -> review (mark valid/invalid) ->
 // result (points for the round + running standings).
 
-import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ROOM_PHASE, TUTIFRUTI_MAX_ANSWER_LENGTH, type Room } from "@juntada/shared-types";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import type { AnswerBreakdown } from "@juntada/tutifruti-scoring";
 
@@ -376,7 +376,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       const current = r.answers[playerId] || {};
       const next = { ...current };
       Object.entries(answers).forEach(([catId, word]) => {
-        if (validIds.has(catId) && typeof word === "string") next[catId] = word.slice(0, 60);
+        if (validIds.has(catId) && typeof word === "string") next[catId] = word.slice(0, TUTIFRUTI_MAX_ANSWER_LENGTH);
       });
       r.answers[playerId] = next;
       return { handled: true };

@@ -50,7 +50,7 @@ export function MyWordChips({ chips, animate }: { chips: WordChip[]; animate: bo
               className={clsx("flex items-center gap-1.5 rounded-[10px] border bg-play-card px-[9px] py-1.5 text-sm", CHIP[c.kind])}
             >
               <span aria-hidden="true">{c.category.icon}</span>
-              <span className="cw">{c.word}</span>
+              <span className="cw min-w-0 wrap-anywhere">{c.word}</span>
               <b className="font-unbounded text-xs">+{c.points}</b>
             </div>
           ))

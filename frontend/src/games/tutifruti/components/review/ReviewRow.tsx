@@ -43,7 +43,7 @@ export function ReviewRow({
       <div className="min-w-0 flex-1 pr-[70px] @max-tf-chico:pr-[58px]">
         <span
           className={clsx(
-            "relative inline-block text-[17px] font-bold break-words @max-tf-chico:text-[15px]",
+            "relative inline-block text-[17px] font-bold wrap-anywhere @max-tf-chico:text-[15px]",
             // La raya roja que tacha la palabra, de izquierda a derecha.
             "after:absolute after:top-[52%] after:-right-[3px] after:-left-[3px] after:h-[3px] after:origin-left after:rounded-[2px] after:bg-play-danger after:transition-[scale] after:duration-[350ms] after:ease-[cubic-bezier(.6,0,.3,1)] after:content-[''] motion-reduce:after:transition-none",
             out ? "text-play-muted after:scale-x-100" : "after:scale-x-0",

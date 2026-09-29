@@ -82,7 +82,7 @@ export function AnswersMatrix({
                   <td key={categories[k].id} className={TD}>
                     {cell ? (
                       <>
-                        <span className={clsx("block font-semibold", cell.kind === "zero" && "text-play-muted line-through")}>
+                        <span className={clsx("block font-semibold wrap-anywhere", cell.kind === "zero" && "text-play-muted line-through")}>
                           {cell.word}
                         </span>
                         <span className={clsx("mt-0.5 inline-block rounded-md px-[5px] text-[11px] font-extrabold", BADGE[cell.kind])}>
