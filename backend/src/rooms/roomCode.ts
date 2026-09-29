@@ -5,12 +5,16 @@ const { rooms, groups } = require("../state/roomStore") as {
   groups: Map<string, Group>;
 };
 
+const { randomInt } = require("node:crypto") as { randomInt: (max: number) => number };
+
 const CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // sin 0/O/1/I para evitar confusión al leerlo en voz alta
 const CODE_LENGTH = 5;
 
+// CSPRNG, not Math.random(): the code is the only thing guarding a room, so it
+// must not be predictable from previously seen codes.
 function generateCode(): string {
   let code = "";
-  for (let i = 0; i < CODE_LENGTH; i++) code += CHARS[Math.floor(Math.random() * CHARS.length)];
+  for (let i = 0; i < CODE_LENGTH; i++) code += CHARS[randomInt(CHARS.length)];
   return code;
 }
 

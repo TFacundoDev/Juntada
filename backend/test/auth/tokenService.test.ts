@@ -65,3 +65,11 @@ test("generatePasswordResetToken returns a token whose hash matches hashToken", 
   assert.ok(expiresAt.getTime() > Date.now());
   assert.ok(expiresAt.getTime() < Date.now() + 31 * 60 * 1000);
 });
+
+test("verifyAccessToken rechaza un token con alg none", () => {
+  const { signAccessToken, verifyAccessToken } = require("../../src/auth/service/tokenService");
+  const valid = signAccessToken("user-1");
+  const payload = valid.split(".")[1];
+  const header = Buffer.from(JSON.stringify({ alg: "none", typ: "JWT" })).toString("base64url");
+  assert.throws(() => verifyAccessToken(`${header}.${payload}.`));
+});

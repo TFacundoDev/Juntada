@@ -146,6 +146,16 @@ async function revokeRefreshToken(id: string): Promise<void> {
   await db.update(refreshTokens).set({ revokedAt: new Date() }).where(eq(refreshTokens.id, id));
 }
 
+async function consumeRefreshToken(id: string): Promise<boolean> {
+  const db = getDb();
+  const rows = await db
+    .update(refreshTokens)
+    .set({ revokedAt: new Date() })
+    .where(and(eq(refreshTokens.id, id), sql`${refreshTokens.revokedAt} is null`))
+    .returning({ id: refreshTokens.id });
+  return rows.length > 0;
+}
+
 async function revokeAllRefreshTokens(userId: string): Promise<void> {
   const db = getDb();
   await db
@@ -181,6 +191,7 @@ const userRepository: UserRepositoryPort = {
   createRefreshToken,
   findRefreshTokenByHash,
   revokeRefreshToken,
+  consumeRefreshToken,
   revokeAllRefreshTokens,
   createPasswordResetToken,
   findPasswordResetTokenByHash,

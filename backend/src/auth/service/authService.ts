@@ -22,6 +22,19 @@ const { signAccessToken, generateRefreshToken, generatePasswordResetToken, hashT
     ACCESS_TOKEN_TTL_SECONDS: number;
   };
 
+// Window during which a just-rotated refresh token being presented again is
+// treated as a harmless race (two tabs) instead of as theft.
+const REFRESH_REUSE_GRACE_MS = 10_000;
+
+// Verified against when a login names an unknown user, so that path costs the
+// same argon2 work as a wrong password — otherwise response time tells an
+// attacker which usernames/emails exist. Computed once, lazily.
+let dummyHash: Promise<string> | null = null;
+function getDummyHash(): Promise<string> {
+  dummyHash ??= hashPassword("dummy-password-for-timing-equalization");
+  return dummyHash;
+}
+
 // ─── Public DTO projections ─────────────────────────────────────────────────
 // PublicUser never carries firstName/lastName — see design.md's compile-time
 // tripwire rationale. SelfUser is the owner-only GET/PATCH /api/me shape.
@@ -107,7 +120,10 @@ function createAuthService(deps: { userRepository: UserRepository; emailSender: 
 
   async function login(identifier: string, password: string): Promise<{ user: SelfUser; tokens: TokenPair }> {
     const record = await userRepository.findByIdentifier(identifier);
-    if (!record) throw new InvalidCredentialsError();
+    if (!record) {
+      await verifyPassword(await getDummyHash(), password);
+      throw new InvalidCredentialsError();
+    }
     const valid = await verifyPassword(record.passwordHash, password);
     if (!valid) throw new InvalidCredentialsError();
     const tokens = await issueTokenPair(record.id);
@@ -124,12 +140,22 @@ function createAuthService(deps: { userRepository: UserRepository; emailSender: 
   async function refresh(refreshToken: string): Promise<TokenPair> {
     const hash = hashToken(refreshToken);
     const record = await userRepository.findRefreshTokenByHash(hash);
-    if (!record || record.revokedAt || record.expiresAt.getTime() < Date.now()) {
+    if (!record || record.expiresAt.getTime() < Date.now()) throw new InvalidRefreshTokenError();
+    if (record.revokedAt) {
+      // A rotated token showing up again means it was copied: either the
+      // legitimate client or an attacker holds a stale one, and we can't tell
+      // which — so end every session for the account. The grace window keeps
+      // this from firing on the benign case of two tabs refreshing at the
+      // same instant with the same cookie.
+      if (Date.now() - record.revokedAt.getTime() > REFRESH_REUSE_GRACE_MS) {
+        await userRepository.revokeAllRefreshTokens(record.userId);
+      }
       throw new InvalidRefreshTokenError();
     }
-    // Rotation: the old token is revoked before a new pair is issued, so a
-    // stolen-and-replayed refresh token can only ever be used once.
-    await userRepository.revokeRefreshToken(record.id);
+    // Rotation: the old token is consumed atomically before a new pair is
+    // issued, so a stolen-and-replayed refresh token can only be used once
+    // even when two requests race with it.
+    if (!(await userRepository.consumeRefreshToken(record.id))) throw new InvalidRefreshTokenError();
     return issueTokenPair(record.userId);
   }
 

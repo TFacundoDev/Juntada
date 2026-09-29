@@ -24,23 +24,28 @@ const usernameSchema = z
   .max(20)
   .regex(/^[a-zA-Z0-9_-]+$/, "Usuario inválido");
 
+// Upper bounds keep argon2 work and stored rows bounded: without them a single
+// request could hash an arbitrarily long "password" (the body limit is 100kb).
+const passwordSchema = z.string().min(8).max(128);
+const nameSchema = z.string().trim().min(1).max(50);
+
 const registerSchema = z.object({
   username: usernameSchema,
-  email: z.string().email(),
-  firstName: z.string().min(1),
-  lastName: z.string().min(1),
-  password: z.string().min(8),
+  email: z.string().email().max(254),
+  firstName: nameSchema,
+  lastName: nameSchema,
+  password: passwordSchema,
 });
 
 const loginSchema = z.object({
-  identifier: z.string().min(1),
-  password: z.string().min(1),
+  identifier: z.string().min(1).max(254),
+  password: z.string().min(1).max(128),
 });
 
 const updateProfileSchema = z.object({
   username: usernameSchema.optional(),
-  firstName: z.string().min(1).optional(),
-  lastName: z.string().min(1).optional(),
+  firstName: nameSchema.optional(),
+  lastName: nameSchema.optional(),
 });
 
 const requestResetSchema = z.object({
@@ -49,7 +54,7 @@ const requestResetSchema = z.object({
 
 const completeResetSchema = z.object({
   token: z.string().min(1),
-  password: z.string().min(8),
+  password: passwordSchema,
 });
 
 const REFRESH_COOKIE = "refreshToken";

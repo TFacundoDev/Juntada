@@ -88,6 +88,34 @@ test("refresh rotates the refresh token and the old one becomes unusable", async
   await assert.rejects(() => authService.refresh(tokens.refreshToken), InvalidRefreshTokenError);
 });
 
+test("de dos refresh simultáneos con el mismo token solo uno gana", async () => {
+  const { tokens } = await authService.register(validRegistration);
+  const results = await Promise.allSettled([authService.refresh(tokens.refreshToken), authService.refresh(tokens.refreshToken)]);
+  assert.equal(results.filter(r => r.status === "fulfilled").length, 1);
+  assert.equal(results.filter(r => r.status === "rejected").length, 1);
+});
+
+test("reusar un refresh token ya rotado, pasada la ventana de gracia, revoca todas las sesiones", async (t: any) => {
+  const { tokens } = await authService.register(validRegistration);
+  const rotated = await authService.refresh(tokens.refreshToken);
+  const realNow = Date.now();
+  t.mock.method(Date, "now", () => realNow + 60_000);
+  await assert.rejects(() => authService.refresh(tokens.refreshToken), InvalidRefreshTokenError);
+  // El token nuevo, que era legítimo, también quedó revocado.
+  await assert.rejects(() => authService.refresh(rotated.refreshToken), InvalidRefreshTokenError);
+});
+
+test("reusar un refresh token recién rotado (dos pestañas) no cierra las demás sesiones", async () => {
+  const { tokens } = await authService.register(validRegistration);
+  const rotated = await authService.refresh(tokens.refreshToken);
+  await assert.rejects(() => authService.refresh(tokens.refreshToken), InvalidRefreshTokenError);
+  await authService.refresh(rotated.refreshToken);
+});
+
+test("login con un usuario inexistente falla igual que con una contraseña incorrecta", async () => {
+  await assert.rejects(() => authService.login("nadie", "cualquiera123"), InvalidCredentialsError);
+});
+
 test("logout revokes the refresh token so it can no longer be used to refresh", async () => {
   const { tokens } = await authService.register(validRegistration);
   await authService.logout(tokens.refreshToken);
