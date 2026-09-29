@@ -1,20 +1,36 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { usePrefersReducedMotion } from "./hooks/usePrefersReducedMotion";
 import { useAnimationGate } from "./hooks/useAnimationGate";
 
 /**
  * Tiempos del cambio de pantalla (`show()` de cada referencia v2): la que se
  * va sube `outShiftPx` y se desvanece; la que llega entra desde `inShiftPx`
- * más abajo.
+ * más abajo. Las escalas (1 si se omiten) sirven para un cambio más marcado,
+ * como la llegada a un final: la que se va se aleja y la nueva se acerca.
  */
 export interface ScreenSwapTiming {
   outMs: number;
   outShiftPx: number;
+  outScale?: number;
   outEasing?: string;
   inMs: number;
   inShiftPx: number;
+  inScale?: number;
   inEasing: string;
 }
+
+const LeavingContext = createContext(false);
+
+/**
+ * true mientras la pantalla que contiene a quien lo llama se está yendo:
+ * sirve a lo que va por portal (una barra fija al pie), que no hereda la
+ * opacidad animada y si no quedaría visible hasta el corte.
+ */
+export function useScreenLeaving(): boolean {
+  return useContext(LeavingContext);
+}
+
+const scaled = (scale: number | undefined) => (scale == null ? "" : ` scale(${scale})`);
 
 const canUseWaapi = (el: HTMLElement | null): el is HTMLElement => !!el && typeof el.animate === "function";
 
@@ -44,7 +60,7 @@ export function ScreenSwap({ screenKey, timing, children }: { screenKey: string;
       setShownKey(screenKey);
       return;
     }
-    const out = el.animate([{ opacity: 1 }, { opacity: 0, transform: `translateY(-${timing.outShiftPx}px)` }], {
+    const out = el.animate([{ opacity: 1 }, { opacity: 0, transform: `translateY(-${timing.outShiftPx}px)${scaled(timing.outScale)}` }], {
       duration: timing.outMs,
       easing: timing.outEasing,
       fill: "forwards",
@@ -61,7 +77,7 @@ export function ScreenSwap({ screenKey, timing, children }: { screenKey: string;
     if (!canUseWaapi(el) || !canAnimate()) return;
     el.animate(
       [
-        { opacity: 0, transform: `translateY(${timing.inShiftPx}px)` },
+        { opacity: 0, transform: `translateY(${timing.inShiftPx}px)${scaled(timing.inScale)}` },
         { opacity: 1, transform: "none" },
       ],
       { duration: reduced ? 1 : timing.inMs, easing: timing.inEasing },
@@ -72,7 +88,7 @@ export function ScreenSwap({ screenKey, timing, children }: { screenKey: string;
 
   return (
     <div key={shownKey} ref={ref}>
-      {leaving ? lastShown.current : children}
+      <LeavingContext.Provider value={leaving}>{leaving ? lastShown.current : children}</LeavingContext.Provider>
     </div>
   );
 }

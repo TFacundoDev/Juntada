@@ -1,6 +1,7 @@
 import clsx from "clsx";
 import { createPortal } from "react-dom";
 import { PrimaryButton } from "../../../../components/game-kit/PrimaryButton";
+import { useScreenLeaving } from "../../../../components/game-kit/ScreenSwap";
 
 interface ResultActionsProps {
   /** null = no puedo avanzar (invitado online): se muestra `waiting`. */
@@ -15,15 +16,18 @@ interface ResultActionsProps {
  * al pie de la pantalla (StickyActionBar no sirve tal cual: su ancho es el de
  * 480 px y acá, en compu, tiene que ocupar las dos columnas del resultado).
  * Va por portal: ScreenSwap anima `transform`, que atraparía el `fixed`.
- * El contenido deja lugar con ACTIONS_CLEARANCE.
+ * Por eso tampoco hereda el desvanecido de la pantalla: se apaga sola
+ * mientras ScreenSwap la saca. El contenido deja lugar con ACTIONS_CLEARANCE.
  */
 export function ResultActions({ next, waiting, shown, animate }: ResultActionsProps) {
+  const leaving = useScreenLeaving();
   return createPortal(
     <div
       className={clsx(
         "fixed inset-x-0 bottom-0 z-[var(--jt-z-sticky-bar,10)] bg-[linear-gradient(transparent,var(--color-cc-bg)_24%)] px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]",
         !shown && "invisible",
         shown && animate && "animate-cc-fade-fast motion-reduce:animate-none",
+        leaving && "pointer-events-none opacity-0 transition-opacity duration-200 motion-reduce:transition-none",
       )}
     >
       {/* Mismo ancho que el contenido del juego (jt-round-wrap-wide menos su padding). */}

@@ -12,7 +12,7 @@ import { LocalRoundResult } from "./components/local/LocalRoundResult";
 import { PlayersConfig } from "./components/PlayersConfig";
 import { GuessTimerConfig } from "./components/GuessTimerConfig";
 import { LocalFinal } from "./components/local/LocalFinal";
-import { GameStage } from "./components/GameStage";
+import { FINAL_KEY, GameStage } from "./components/GameStage";
 import { RoundIntro } from "./components/intro/RoundIntro";
 import { ShowScreen } from "./components/show/ShowScreen";
 import { GuessScreen } from "./components/guess/GuessScreen";
@@ -94,7 +94,7 @@ function LocalRound({ match }: { match: LocalMatch }) {
         ),
       };
     if (phase === "roundResult") return { key: `result-${roundNumber}`, wash: null, node: <LocalRoundResult match={match} /> };
-    return { key: "final", wash: null, node: <LocalFinal match={match} /> };
+    return { key: FINAL_KEY, wash: null, node: <LocalFinal match={match} /> };
   };
 
   const { key, wash, dim, node } = screen();

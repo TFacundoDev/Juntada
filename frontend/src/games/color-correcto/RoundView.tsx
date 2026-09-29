@@ -5,7 +5,7 @@ import { useColorCorrectoSfx } from "./hooks/useColorCorrectoSfx";
 import { ColorCorrectoSfxContext } from "./hooks/colorCorrectoSfxContext";
 import { useBefore } from "./hooks/useBefore";
 import { useHideBeat } from "./hooks/useHideBeat";
-import { GameStage } from "./components/GameStage";
+import { FINAL_KEY, GameStage } from "./components/GameStage";
 import { RoundIntro } from "./components/intro/RoundIntro";
 import { ShowScreen } from "./components/show/ShowScreen";
 import { GuessScreen } from "./components/guess/GuessScreen";
@@ -97,7 +97,7 @@ function OnlineRound(props: RoundViewProps) {
         ),
       };
     const resultOf = room.roundHistory?.length ?? 0;
-    if (finalOf === resultOf) return { key: "final", wash: null, node: <OnlineFinal {...props} /> };
+    if (finalOf === resultOf) return { key: FINAL_KEY, wash: null, node: <OnlineFinal {...props} /> };
     // Una clave por ronda: la revelación corre una vez por resultado, aunque
     // lleguen actualizaciones de la sala mientras se muestra.
     return { key: `result-${resultOf}`, wash: null, node: <OnlineResult {...props} onShowFinal={() => setFinalOf(resultOf)} /> };
@@ -105,7 +105,7 @@ function OnlineRound(props: RoundViewProps) {
 
   const { key, wash, dim, node } = screen();
   return (
-    <GameStage wash={wash} dim={dim} round={key === "final" ? null : info} screenKey={key}>
+    <GameStage wash={wash} dim={dim} round={key === FINAL_KEY ? null : info} screenKey={key}>
       {node}
     </GameStage>
   );

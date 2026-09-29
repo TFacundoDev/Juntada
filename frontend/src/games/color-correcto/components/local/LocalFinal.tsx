@@ -18,7 +18,7 @@ export function LocalFinal({ match }: { match: LocalMatch }) {
       players={players}
       rows={rows}
       meId={null}
-      action={<ResultActions shown animate={false} next={{ label: "Nueva partida", onClick: match.newGame }} />}
+      action={<ResultActions shown animate next={{ label: "Nueva partida", onClick: match.newGame }} />}
     />
   );
 }

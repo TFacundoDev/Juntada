@@ -18,7 +18,7 @@ export function OnlineFinal({ room, me, isHost, send }: RoundViewProps) {
       action={
         <ResultActions
           shown
-          animate={false}
+          animate
           next={isHost ? { label: "Nueva partida", onClick: () => send({ type: "new_game" }) } : null}
           waiting="Esperando que el anfitrión empiece otra partida"
         />
