@@ -1,5 +1,5 @@
 import { clearMultiplayerSession } from "../../features/multiplayer/hooks/useMultiplayerSocket";
-import { roomHasProgress } from "../../features/multiplayer/utils/returnToGroup";
+import { roomHasProgress, type ReturnTarget } from "../../features/multiplayer/utils/returnToGroup";
 import { useUrlSync } from "./useUrlSync";
 
 interface UseBackNavigationArgs {
@@ -23,7 +23,7 @@ interface UseBackNavigationArgs {
   setShowExitConfirm: (show: boolean) => void;
   setShowBackConfirm: (show: boolean) => void;
   setShowLocalResetConfirm: (show: boolean) => void;
-  setShowReturnToGroupConfirm: (show: boolean) => void;
+  setReturnConfirm: (target: ReturnTarget | null) => void;
 }
 
 /**
@@ -52,7 +52,7 @@ export function useBackNavigation({
   setShowExitConfirm,
   setShowBackConfirm,
   setShowLocalResetConfirm,
-  setShowReturnToGroupConfirm,
+  setReturnConfirm,
 }: UseBackNavigationArgs) {
   const goBack = () => {
     // Inside a group with an active instance, "Volver" just sends the
@@ -65,7 +65,7 @@ export function useBackNavigation({
     // leaving the group, so it warns instead of doing that silently.
     if (groupAttached) {
       if (gameId) {
-        if (roomHasProgress(roomPhase)) setShowReturnToGroupConfirm(true);
+        if (roomHasProgress(roomPhase)) setReturnConfirm("group");
         else returnToGroupRef.current();
       } else {
         setShowExitConfirm(true);
@@ -77,6 +77,13 @@ export function useBackNavigation({
       // players screen, same as every other "Volver" mid-match everywhere
       // else (online room, group instance).
       setShowLocalResetConfirm(true);
+      return;
+    }
+    if (mode === "multi" && inRoom && roomHasProgress(roomPhase)) {
+      // Sala suelta en plena partida: igual que en un grupo, "Volver" lleva
+      // de nuevo a la sala (su lobby) en vez de sacar al jugador del juego.
+      // Ya en el lobby, el siguiente "Volver" sí es salir de la sala (abajo).
+      setReturnConfirm("room");
       return;
     }
     if (mode === "local" || (mode === "multi" && inRoom)) {

@@ -56,7 +56,7 @@ export function useAppOrchestration() {
     setShowExitConfirm: dialogs.setShowExitConfirm,
     setShowBackConfirm: dialogs.setShowBackConfirm,
     setShowLocalResetConfirm: dialogs.setShowLocalResetConfirm,
-    setShowReturnToGroupConfirm: dialogs.setShowReturnToGroupConfirm,
+    setReturnConfirm: dialogs.setReturnConfirm,
   });
 
   const stepTransition = useStepTransition({
@@ -79,8 +79,8 @@ export function useAppOrchestration() {
     setShowBackConfirm,
     showLocalResetConfirm,
     setShowLocalResetConfirm,
-    showReturnToGroupConfirm,
-    setShowReturnToGroupConfirm,
+    returnConfirm,
+    setReturnConfirm,
     kickedNotice,
     setKickedNotice,
   } = dialogs;
@@ -154,8 +154,8 @@ export function useAppOrchestration() {
     setShowBackConfirm,
     showLocalResetConfirm,
     setShowLocalResetConfirm,
-    showReturnToGroupConfirm,
-    setShowReturnToGroupConfirm,
+    returnConfirm,
+    setReturnConfirm,
     showWelcome: justRegistered,
     dismissWelcome: clearJustRegistered,
     kickedNotice,

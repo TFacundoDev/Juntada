@@ -14,8 +14,20 @@ export function roomHasProgress(roomPhase: string | null | undefined): boolean {
   return roomPhase != null && roomPhase !== "lobby";
 }
 
+/** Adónde lleva "Volver" en plena partida online: al grupo o a la sala. */
+export type ReturnTarget = "group" | "room";
+
 export const RETURN_TO_GROUP_CONFIRM = {
   title: "¿Volver al grupo?",
   message: "Vas a salir de esta partida en curso y perder tu progreso. El resto puede seguir jugando sin vos.",
+  confirmLabel: "Sí, volver",
+};
+
+// Sala suelta (sin grupo): "Volver" en plena partida la corta para todos y
+// los lleva de nuevo al lobby (back_to_lobby), en vez de sacar al jugador del
+// juego — lo mismo que ya hace el grupo al volver a su pantalla.
+export const RETURN_TO_ROOM_CONFIRM = {
+  title: "¿Volver a la sala?",
+  message: "La partida se corta para todos y vuelven al lobby de la sala. El puntaje de esta partida se pierde.",
   confirmLabel: "Sí, volver",
 };

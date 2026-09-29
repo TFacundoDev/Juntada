@@ -46,8 +46,8 @@ function stableDialogs() {
     setShowBackConfirm: vi.fn(),
     showLocalResetConfirm: false,
     setShowLocalResetConfirm: vi.fn(),
-    showReturnToGroupConfirm: false,
-    setShowReturnToGroupConfirm: vi.fn(),
+    returnConfirm: null,
+    setReturnConfirm: vi.fn(),
   } as unknown as Parameters<typeof useAppShell>[1];
 }
 
