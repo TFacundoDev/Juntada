@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { PhaseTransition } from "../../../components/game-kit/PhaseTransition";
 import { Spinner } from "../../../components/ui/Spinner";
@@ -26,9 +26,10 @@ function prefersReducedMotion(): boolean {
   );
 }
 
-export function ResultPhase({ room, isHost, send }: Pick<RoundViewProps, "room" | "isHost" | "send">) {
+export function ResultPhase({ room, me, isHost, send }: Pick<RoundViewProps, "room" | "me" | "isHost" | "send">) {
   const round = room.round as TutifrutiRoundState;
-  const [showFinal, setShowFinal] = useState(false);
+  const isRevealedByServer = Boolean(round.showFinalStandings);
+  const [showFinal, setShowFinal] = useState(isRevealedByServer);
   const [curtain, setCurtain] = useState<"none" | "in" | "out">("none");
 
   const revealFinal = () => {
@@ -46,6 +47,12 @@ export function ResultPhase({ room, isHost, send }: Pick<RoundViewProps, "room" 
     }, CURTAIN_IN_MS);
   };
 
+  useEffect(() => {
+    if (isRevealedByServer && !showFinal && curtain === "none") {
+      revealFinal();
+    }
+  }, [isRevealedByServer, showFinal, curtain]);
+
   return (
     <>
       {/* Portal a document.body — igual motivo que StickyActionBar: un
@@ -55,20 +62,20 @@ export function ResultPhase({ room, isHost, send }: Pick<RoundViewProps, "room" 
       {curtain !== "none" &&
         createPortal(
           <div className={`app-curtain ${curtain}`}>
-            <div className="tf-curtain-loading">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
               <Spinner size={36} />
-              <p>Cargando resultados finales...</p>
+              <p className="m-0 text-sm text-[#d8d4e8]">Cargando resultados finales...</p>
             </div>
           </div>,
           document.body,
         )}
       {round.isFinalRound && showFinal ? (
         <PhaseTransition phaseKey="final">
-          <FinalStandings room={room} round={round} isHost={isHost} send={send} />
+          <FinalStandings room={room} meId={me?.playerId} isHost={isHost} send={send} />
         </PhaseTransition>
       ) : (
         <PhaseTransition phaseKey={`round-${round.roundNumber}`}>
-          <RoundResult room={room} round={round} isHost={isHost} onShowFinal={revealFinal} send={send} />
+          <RoundResult room={room} round={round} meId={me?.playerId} isHost={isHost} send={send} />
         </PhaseTransition>
       )}
     </>

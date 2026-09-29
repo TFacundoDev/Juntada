@@ -18,7 +18,6 @@ interface AppHeaderProps {
   accentColor: string;
   mutedColor: string;
   playerName: string;
-  onSavePlayerName: (name: string) => void;
   onBack: () => void;
   onExit: () => void;
   showProfileMenu: boolean;
@@ -53,7 +52,6 @@ export function AppHeader({
   accentColor,
   mutedColor,
   playerName,
-  onSavePlayerName,
   onBack,
   onExit,
   showProfileMenu,
@@ -85,7 +83,6 @@ export function AppHeader({
       <HomeNavbar
         mutedColor={mutedColor}
         playerName={playerName}
-        onSavePlayerName={onSavePlayerName}
         showProfileMenu={showProfileMenu}
         onToggleProfileMenu={onToggleProfileMenu}
         profileMenuRef={profileMenuRef}

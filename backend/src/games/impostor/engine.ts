@@ -19,7 +19,7 @@
 // round of clue-giving among whoever's still alive, keeping the same
 // impostors and eliminated list.
 
-import type { Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
 import type { GameEngine } from "../engineTypes";
 
 interface Category {
@@ -582,7 +582,7 @@ function handleAction(
       if (playerId !== room.hostId) return { handled: false };
       if (!round(room).matchOver) return { handled: false };
       room.round = null;
-      room.phase = "lobby";
+      room.phase = ROOM_PHASE.LOBBY;
       room.players.forEach(p => {
         p.ready = false;
       });

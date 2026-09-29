@@ -8,7 +8,6 @@ import { DEFAULT_COLORS } from "../../theme/styles/colors";
 interface HomeNavbarProps {
   mutedColor: string;
   playerName: string;
-  onSavePlayerName: (name: string) => void;
   showProfileMenu: boolean;
   onToggleProfileMenu: () => void;
   profileMenuRef: RefObject<HTMLDivElement>;
@@ -29,7 +28,6 @@ interface HomeNavbarProps {
 export function HomeNavbar({
   mutedColor,
   playerName,
-  onSavePlayerName,
   showProfileMenu,
   onToggleProfileMenu,
   profileMenuRef,

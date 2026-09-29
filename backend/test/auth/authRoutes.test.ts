@@ -25,14 +25,14 @@ const { UsernameTakenError, EmailTakenError, InvalidCredentialsError, InvalidRes
 // A hand-rolled fake AuthService (not the fakes.ts repository fakes) — this
 // suite only exercises the HTTP adapter (parsing, status codes, cookies),
 // never the business logic, so it stubs the service directly per test.
-function buildApp(authService: any) {
+function buildApp(authService: any, passwordResetEnabled?: boolean) {
   const express = require("express");
   const cookieParser = require("cookie-parser");
   const app = express();
   app.use(express.json());
   app.use(cookieParser());
   const router = express.Router();
-  registerAuthRoutes(router, { authService });
+  registerAuthRoutes(router, { authService, passwordResetEnabled });
   app.use("/api", router);
   return app;
 }
@@ -193,7 +193,7 @@ test("PATCH /api/me maps a UsernameTakenError collision to 409", async () => {
 
 test("POST /api/auth/password-reset/request always returns 202, regardless of the service outcome", async () => {
   const authService = { requestPasswordReset: async () => {} };
-  await listen(buildApp(authService));
+  await listen(buildApp(authService, true));
   const res = await fetch(`${baseUrl}/api/auth/password-reset/request`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -208,7 +208,7 @@ test("POST /api/auth/password-reset/complete maps InvalidResetTokenError to 400"
       throw new InvalidResetTokenError();
     },
   };
-  await listen(buildApp(authService));
+  await listen(buildApp(authService, true));
   const res = await fetch(`${baseUrl}/api/auth/password-reset/complete`, {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -217,4 +217,43 @@ test("POST /api/auth/password-reset/complete maps InvalidResetTokenError to 400"
   assert.equal(res.status, 400);
   const body = await res.json();
   assert.equal(body.error, "invalid_reset_token");
+});
+
+// Recuperación de contraseña apagada (PASSWORD_RESET_ENABLED): los dos endpoints
+// responden 503 sin llegar al servicio, o sea sin mandar ningún mail.
+for (const [path, body] of [
+  ["/api/auth/password-reset/request", { email: "ghost@example.com" }],
+  ["/api/auth/password-reset/complete", { token: "cualquiera", password: "brandNewPassword123" }],
+] as const) {
+  test(`POST ${path} responde 503 y no toca el servicio cuando está apagada`, async () => {
+    let serviceCalls = 0;
+    const authService = {
+      requestPasswordReset: async () => {
+        serviceCalls++;
+      },
+      completePasswordReset: async () => {
+        serviceCalls++;
+      },
+    };
+    await listen(buildApp(authService, false));
+    const res = await fetch(`${baseUrl}${path}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    assert.equal(res.status, 503);
+    assert.deepEqual(await res.json(), { error: "password_reset_disabled" });
+    assert.equal(serviceCalls, 0);
+  });
+}
+
+test("sin configurar, la recuperación de contraseña queda apagada por defecto", async () => {
+  const authService = { requestPasswordReset: async () => {} };
+  await listen(buildApp(authService));
+  const res = await fetch(`${baseUrl}/api/auth/password-reset/request`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ email: "ghost@example.com" }),
+  });
+  assert.equal(res.status, 503);
 });

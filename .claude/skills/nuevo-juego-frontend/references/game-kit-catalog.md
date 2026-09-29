@@ -107,9 +107,9 @@ Flash de pantalla completa opaco (no modal translúcido) con texto grande centra
 
 ### useCountdownSeconds (+ función `timerUrgencyColor`)
 
-Hook que tickea cada 500ms una cuenta regresiva propia a partir de un `timerEnd` de servidor (sin segundos tickeados localmente). `timerUrgencyColor(secondsLeft)` da el color por umbral de urgencia (rojo <15s, ámbar <30s, verde el resto).
+Hook que tickea cada 500ms una cuenta regresiva propia a partir de un `timerEnd` de servidor (sin segundos tickeados localmente). Con `timerEnd: null` (sin reloj, ej. modo "¡Basta!" de Tutifruti) no corre ningún intervalo y `secs` queda en 0. `timerUrgencyColor(secondsLeft)` da el color por umbral de urgencia (rojo <15s, ámbar <30s, verde el resto).
 
-- Props/params: `timerEnd: number`, `total?: number` → retorna `{ secs, total }`.
+- Props/params: `timerEnd: number | null`, `total?: number` → retorna `{ secs, total }`.
 - Cuándo usarlo: para cualquier timer visual (barra o anillo) que solo tiene el timestamp de fin del servidor y necesita su propio tick local; usar `timerUrgencyColor` para colorear cualquier timer sin reimplementar el ternario de umbrales.
 
 ### useGameAudio (+ función `vibrate`)
@@ -118,6 +118,33 @@ Sonido sintetizado con Web Audio por dispositivo: desbloquea el `AudioContext` c
 
 - Props/params: `storageKey: string` → retorna `{ muted, toggleMuted, play(run: (ac: AudioContext) => void), vibrate(pattern) }`.
 - Cuándo usarlo: para cualquier juego con efectos de sonido propios (usado por recámara vía `useRecamaraSfx` y rayado-libre vía `useRayadoSfx`), en vez de reimplementar el desbloqueo de audio y el silencio.
+
+### audio/synth (envelope, noiseBuffer, tone, noiseBurst, sweep)
+
+Primitivas de Web Audio sin estado (tono con envolvente corta, ráfaga de ruido filtrado, barrido de frecuencia) que agendan nodos a partir de un tiempo `t`. Las comparten los juegos cuyos sonidos salen de su referencia v2 (rayado-libre, tutifruti); cada juego arma su propia lista de sonidos con ellas y los reproduce vía `useGameAudio().play`.
+
+- Cuándo usarlo: al sintetizar los efectos de un juego nuevo, en vez de copiar otra vez `tone`/`noiseBurst`.
+
+### MuteButton
+
+Botón de silencio chico (ícono de parlante, `aria-pressed`, etiqueta "Silenciar sonido"/"Activar sonido") con la paleta oscura compartida `play-*`. No guarda estado: el silencio lo recuerda `useGameAudio`.
+
+- Props: `muted: boolean`, `onToggle: () => void`, `size?: "sm" | "md"` (sm 28px, cabecera del chat de Rayado; md 34×38, `.icon-btn` de la referencia de Tutifruti).
+- Cuándo usarlo: en cualquier juego con sonido propio (usado por rayado-libre y tutifruti), pasándole `muted`/`toggleMuted` de su hook de sonido.
+
+### PrimaryButton
+
+Botón principal de ancho completo con el degradé violeta de la paleta compartida `play-*` (`.primary` de las referencias v2), con estado deshabilitado (opacidad .45).
+
+- Props: `children: string`, `onClick: () => void`, `disabled?: boolean`, `weight?: "bold" | "extrabold"` (default 800; Tutifruti usa 700), `className?`.
+- Cuándo usarlo: acción principal de una pantalla de los juegos rediseñados sobre su referencia v2 (usado por rayado-libre y tutifruti).
+
+### ScreenSwap
+
+Cambio de pantalla con salida y entrada (`show()` de las referencias v2): la pantalla vieja queda montada mientras sale y después entra la nueva. Sin Web Animations, con movimiento reducido o al volver de otra pestaña, el cambio es inmediato.
+
+- Props: `screenKey: string`, `timing: ScreenSwapTiming` (`outMs`, `outShiftPx`, `outEasing?`, `inMs`, `inShiftPx`, `inEasing` — cada juego define los suyos), `children`.
+- Cuándo usarlo: para las fases de un `RoundView`/`LocalGame` cuando la referencia pide transición de salida además de la de entrada (si solo hace falta la entrada, `PhaseTransition`).
 
 ### usePrefersReducedMotion
 

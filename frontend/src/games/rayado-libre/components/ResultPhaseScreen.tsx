@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import type { RoundViewProps } from "../../gameTypes";
 import { roomScore } from "../utils/roomScore";
 import { RayadoPodium } from "./podium/RayadoPodium";
-import { PrimaryButton, PrimaryNote } from "./PrimaryButton";
+import { PrimaryButton } from "../../../components/game-kit/PrimaryButton";
+import { PrimaryNote } from "./PrimaryNote";
 
 interface ResultPhaseScreenProps {
   room: RoundViewProps["room"];

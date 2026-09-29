@@ -5,7 +5,8 @@ import { roomScore } from "../utils/roomScore";
 import { buildTurnScoreRows } from "../utils/turnScores";
 import { ChatRecap } from "./chat/ChatRecap";
 import { RevealView } from "./reveal/RevealView";
-import { PrimaryButton, PrimaryNote } from "./PrimaryButton";
+import { PrimaryButton } from "../../../components/game-kit/PrimaryButton";
+import { PrimaryNote } from "./PrimaryNote";
 
 interface RevealPhaseScreenProps {
   room: RoundViewProps["room"];

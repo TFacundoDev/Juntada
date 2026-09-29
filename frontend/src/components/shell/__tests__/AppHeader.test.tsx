@@ -12,7 +12,6 @@ const baseProps = {
   accentColor: "#7f77dd",
   mutedColor: "#999",
   playerName: "Ana",
-  onSavePlayerName: () => {},
   onBack: () => {},
   onExit: () => {},
   showProfileMenu: false,

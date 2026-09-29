@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import clsx from "clsx";
-import { useResizesContentViewport } from "../hooks/useResizesContentViewport";
+import { useResizesContentViewport } from "../../../components/game-kit/hooks/useResizesContentViewport";
 
 interface DrawingStageProps {
   /** Soy quien dibuja: el tablero cede lugar a la paleta y, en celular horizontal, la paleta va al costado. */

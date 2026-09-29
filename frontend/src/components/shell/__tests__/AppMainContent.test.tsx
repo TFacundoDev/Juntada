@@ -64,7 +64,6 @@ function renderAppMainContent(overrides: Partial<React.ComponentProps<typeof App
     accentColor: "#7F77DD",
     mutedColor: "#6b6490",
     playerName: "Ana",
-    savePlayerName: vi.fn(),
     goBack: vi.fn(),
     setShowExitConfirm: vi.fn(),
     showProfileMenu: false,

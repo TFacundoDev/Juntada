@@ -16,7 +16,7 @@
 // configured to play a fixed number of rounds, start_round refuses once that
 // count is reached — "new_game" resets the score/history and starts fresh.
 
-import type { Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
 import type { GameEngine } from "../engineTypes";
 
 const { SPECTRUMS } = require("@juntada/sintonia-data") as { SPECTRUMS: [string, string][] };
@@ -266,7 +266,7 @@ function newGame(room: Room, playerId: string): { handled: boolean } {
   if (playerId !== room.hostId) return { handled: false };
   resetProgress(room);
   room.round = null;
-  room.phase = "lobby";
+  room.phase = ROOM_PHASE.LOBBY;
   room.players.forEach(p => {
     p.ready = false;
   });

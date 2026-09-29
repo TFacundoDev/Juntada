@@ -1,12 +1,15 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import type { RoomPublicState, GroupPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
 import type { RoomSession, GroupSession } from "../../services/multiplayerSession";
 import type { MultiplayerGameProps } from "../../MultiplayerGame";
 import { getGame } from "../../../../games/registry";
 import { useMultiplayerGameShell } from "../useMultiplayerGameShell";
 
 // Single mock boundary per spec — every other collaborator hook runs for real.
+// `any` a propósito: es el doble del socket y cada test le asigna formas parciales
+// (me, room, group...) que no vale la pena tipar campo por campo.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 const h = vi.hoisted(() => ({ socket: null as any }));
 vi.mock("../useMultiplayerSocket", () => ({
   useMultiplayerSocket: () => h.socket,
@@ -63,18 +66,6 @@ function makeRoom(overrides: Partial<RoomPublicState> = {}): RoomPublicState {
     chat: [],
     ...overrides,
   } as RoomPublicState;
-}
-
-function makeGroup(overrides: Partial<GroupPublicState> = {}): GroupPublicState {
-  return {
-    code: "GRPCD",
-    name: "Grupo",
-    hostId: "p1",
-    members: [],
-    instances: [],
-    chat: [],
-    ...overrides,
-  } as GroupPublicState;
 }
 
 function makeMe(overrides: Partial<RoomSession> = {}): RoomSession {

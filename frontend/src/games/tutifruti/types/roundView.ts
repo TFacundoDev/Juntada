@@ -8,15 +8,9 @@ export interface TutifrutiCategory {
   icon?: string;
 }
 
-export interface TutifrutiAnswerBreakdown {
-  word: string;
-  valid: boolean;
-  wrongLetter: boolean;
-  duplicate: boolean;
-  points: number;
-  ticks: number;
-  crosses: number;
-}
+// Same shape the backend stores per answer — defined once in the scoring package.
+export type { AnswerBreakdown as TutifrutiAnswerBreakdown } from "@juntada/tutifruti-scoring";
+import type { AnswerBreakdown as TutifrutiAnswerBreakdown } from "@juntada/tutifruti-scoring";
 
 // Mirrors backend/src/games/tutifruti/engine.ts's getPublicRoundView — fields
 // accumulate as the round moves through phases (setup adds the base fields,
@@ -33,12 +27,17 @@ export interface TutifrutiRoundState {
   totalRounds: number;
   doneCount?: number;
   bastaBy?: string | null;
+  /** Writing only: how many categories each participant has text in (never the words). */
+  progressByPlayer?: Record<string, number>;
   answers?: Record<string, Record<string, string>>;
   marks?: Record<string, Record<string, Record<string, boolean>>>;
   reviewConfirmed?: Record<string, boolean>;
   reviewEnd?: number | null;
   pointsByPlayer?: Record<string, number> | null;
   breakdown?: Record<string, Record<string, TutifrutiAnswerBreakdown>> | null;
+  showFinalStandings?: boolean;
+  /** Quiénes ya pidieron ver los resultados finales (última ronda). */
+  finalVotes?: Record<string, boolean>;
 }
 
 export interface TutifrutiPrivateRole {

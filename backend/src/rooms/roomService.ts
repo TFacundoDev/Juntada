@@ -6,7 +6,7 @@
 // new game to Juntada. Group lifecycle (the thing a room can optionally
 // belong to) lives in groupService.ts.
 
-import type { Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
 import type { WebSocket } from "ws";
 import type { ClientInfo } from "../state/roomStore";
 import type { GameEngine } from "../games/engineTypes";
@@ -54,7 +54,7 @@ function createRoom(
     hostId: playerId,
     gameType,
     groupCode: null,
-    phase: "lobby",
+    phase: ROOM_PHASE.LOBBY,
     players: [{ id: playerId, accountId, name: username, ready: false, online: true }],
     waitingPlayers: [],
     config: engine.createConfig(),
@@ -95,7 +95,7 @@ function createInstanceRoom(
     hostId,
     gameType,
     groupCode,
-    phase: "lobby",
+    phase: ROOM_PHASE.LOBBY,
     players: [{ id: hostId, accountId: hostAccountId, name: hostUsername, ready: false, online: true }],
     waitingPlayers: [],
     config: engine.createConfig(),
@@ -123,7 +123,7 @@ function joinRoom(ws: WebSocket, { code, accountId, username }: { code?: string;
   // player is held in waitingPlayers (invisible to the engine, see its type
   // comment) and joins the active roster automatically once the round ends
   // and the room returns to "lobby" (ws/shared.ts's flushWaitingPlayers).
-  const waiting = room.phase !== "lobby";
+  const waiting = room.phase !== ROOM_PHASE.LOBBY;
   if (waiting) room.waitingPlayers.push(player);
   else room.players.push(player);
   clients.set(ws, { groupCode: null, roomCode: room.code, playerId, accountId });
@@ -154,7 +154,7 @@ function joinInstanceRoom(ws: WebSocket, roomCode: string, playerId: string, acc
   if (room.players.length + room.waitingPlayers.length >= maxPlayers) return { error: "Esa partida está llena" };
 
   const player = { id: playerId, accountId, name: username, ready: false, online: true };
-  const waiting = room.phase !== "lobby";
+  const waiting = room.phase !== ROOM_PHASE.LOBBY;
   if (waiting) room.waitingPlayers.push(player);
   else room.players.push(player);
   activeSockets.set(playerId, ws);
@@ -237,7 +237,7 @@ function findPlayer(room: Room, playerId: string): Room["players"][number] | und
 // and ws/messaging.ts) so nobody has to remember to do it from whichever
 // action happened to end the round.
 function flushWaitingPlayers(room: Room): void {
-  if (room.phase !== "lobby" || room.waitingPlayers.length === 0) return;
+  if (room.phase !== ROOM_PHASE.LOBBY || room.waitingPlayers.length === 0) return;
   room.players.push(...room.waitingPlayers);
   room.waitingPlayers = [];
 }

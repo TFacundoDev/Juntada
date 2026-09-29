@@ -13,7 +13,7 @@ const { createAuthService } = require("./service/authService") as {
 const { userRepository } = require("./repository/userRepository");
 const { resendMailer } = require("./mail/resendMailer");
 const { registerAuthRoutes } = require("./http/authRoutes");
-const { env } = require("../env") as { env: { APP_URL: string } };
+const { env } = require("../env") as { env: { APP_URL: string; PASSWORD_RESET_ENABLED: boolean } };
 
 const authService: AuthService = createAuthService({
   userRepository,
@@ -22,7 +22,7 @@ const authService: AuthService = createAuthService({
 });
 
 function mountAuthRoutes(router: Router): void {
-  registerAuthRoutes(router, { authService });
+  registerAuthRoutes(router, { authService, passwordResetEnabled: env.PASSWORD_RESET_ENABLED });
 }
 
 module.exports = { authService, mountAuthRoutes };

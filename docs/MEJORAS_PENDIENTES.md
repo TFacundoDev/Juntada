@@ -18,7 +18,9 @@ Probado de punta a punta en local y en un ambiente real de Render (staging): sal
 
 ## ✅ Testing — resuelto (actualizado)
 
-312 tests backend, 284 tests frontend, más suite E2E con Playwright (`e2e/`, raíz del monorepo) cubriendo flujos reales de punta a punta: navegación por URL, dos jugadores reales uniéndose al mismo grupo, y el regression test del botón "atrás" del navegador en medio de una partida. CI corre todo (lint, typecheck, tests, build, E2E) en cada push/PR, con el reporte de Playwright subido como artifact si algo falla.
+446 tests backend, 1150 tests frontend y 16 tests E2E con Playwright (`e2e/`, raíz del monorepo) que cubren flujos reales de punta a punta: registro e inicio de sesión por pantalla, dos jugadores reales en el mismo grupo, una ronda completa de Rayado Libre, Tutifrutti y Recámara, la reconexión por WebSocket y el "atrás" del navegador en medio de una partida.
+
+El CI corre lint (con tope de 0 warnings), formato, typecheck, build y los tests unitarios. **Los E2E no corren en el CI**: necesitan Postgres y suman varios minutos a cada push, y se decidió dejarlos afuera. Se corren en local antes de mergear cambios de auth, navegación, salas o grupos (ver "Tests E2E" en el `README.md`).
 
 ## Escalado horizontal — sigue pendiente, deliberadamente fuera de alcance
 
@@ -30,9 +32,11 @@ Mientras se use una sola instancia (que es el caso hoy) está bien; si algún d�
 
 `backend/src/app.ts` usa `express-rate-limit` con el store por defecto (en memoria del proceso). Funciona bien con una sola instancia (el caso hoy), pero si algún día se escala a más de una instancia detrás de un load balancer, cada una lleva su propio conteo — un atacante podría esquivar el límite repartiendo pedidos entre instancias. Solución cuando haga falta: un store compartido (Redis, ya soportado opcionalmente en el proyecto) en vez de memoria.
 
-## Content-Security-Policy — deliberadamente no configurada
+## ✅ Content-Security-Policy — resuelto
 
-`helmet` está activo (`backend/src/app.ts`) con `contentSecurityPolicy: false` a propósito: la CSP por defecto bloquea el atributo `style="..."` sin `'unsafe-inline'`, y este proyecto usa `style={{...}}` inline en React por todos lados — activarla tal cual rompería visualmente toda la app. Armar una CSP real es su propio trabajo (nonces para `<script>`, decidir qué hacer con `style-src`), no algo para colar de paso. Si en algún momento se migra el styling a Tailwind (className en vez de atributos `style` inline), ese problema desaparece solo como efecto secundario — pero no es motivo suficiente por sí solo para justificar esa migración.
+`helmet` corre en `backend/src/app.ts` con una CSP propia: `script-src 'self'` (la app no tiene scripts inline ni de terceros), `connect-src` con `ws:`/`wss:` para el socket, Google Fonts como único origen externo y `object-src 'none'`. La única concesión es `style-src 'unsafe-inline'`, necesaria por los `style={{...}}` de React; no permite ejecutar scripts. Si el styling migra por completo a Tailwind, se puede quitar.
+
+**Pendiente de verificar:** probar una partida online de Recámara (usa `dangerouslySetInnerHTML`) y confirmar en staging que Google Fonts carga bajo la política.
 
 ## Imágenes de juegos — evaluar un servicio externo (Cloudinary o similar)
 
@@ -56,3 +60,64 @@ Este es un proyecto propio, no una mejora incremental — planificarlo aparte cu
 - **Dominio propio** (ej. `juntada.com` vía Cloudflare) — puramente cosmético, no afecta rendimiento. Costo aproximado: 10-15 USD/año.
 - **Plan pago de Render** — mejora rendimiento real (no se duerme, más RAM/CPU). Costo aproximado: 7-25 USD/mes según el tier. Independiente de comprar un dominio.
 - **Docker** — no resuelve ningún problema funcional hoy (Render ya buildea el proyecto Node sin él), pero es una inversión de aprendizaje/portabilidad válida si en algún momento interesa como ejercicio.
+
+## Seguridad — auditoría del 2026-09-29
+
+### ✅ Resuelto
+
+- **IP real del cliente:** `trust proxy = 1` en `app.ts`, y en el WebSocket la IP sale de la última entrada de `x-forwarded-for` (la primera la puede escribir el cliente).
+- **CORS** apagado en producción sin `CORS_ORIGIN`.
+- **Validación de env en producción:** exige `DATABASE_URL` y dos secretos JWT distintos de 32+ caracteres.
+- **Login** sin filtración por timing (hash dummy si el usuario no existe).
+- **Refresh token** consumido de forma atómica, con detección de reuso (revoca todas las sesiones, con 10s de gracia para dos pestañas).
+- **JWT** fijado en HS256, códigos de sala con `crypto.randomInt` y límites de entrada en registro y login.
+
+### ✅ Confirmado por el propietario
+
+- `DATABASE_URL`, `JWT_ACCESS_SECRET` y `JWT_REFRESH_SECRET` ya están cargados en Render (2026-09-29). Como el servidor en producción exige secretos de 32+ caracteres y distintos entre sí, alcanza con que no se acorten al rotarlos.
+
+### Pendiente
+
+- Los mensajes `username_taken` y `email_taken` del registro permiten enumerar cuentas; ocultarlos requiere verificación de email.
+- Chequeo de contraseñas comunes o filtradas.
+- Fijar las GitHub Actions por SHA en vez de por tag.
+- Lo que depende de GitHub, del permiso `workflow` y de la recuperación de contraseña está en "Pendientes para retomar", más abajo.
+
+## Pendientes para retomar (anotado el 2026-09-29)
+
+Nada de esto es necesario para que la app funcione: son mejoras y orden. Están ordenadas de más a menos convenientes.
+
+### Antes de llevar `develop` a `staging` o `main`
+
+- [ ] **Probar en `staging` después del deploy:** iniciar sesión, crear un grupo y jugar una partida. `staging` está atrás de `develop` y todavía no tiene los cambios de seguridad (CORS, CSP, refresh tokens) ni las dependencias nuevas (`drizzle-orm` 0.45, React Router 7).
+- [ ] **Verificar la CSP** (viene de la auditoría): una partida online de Recámara (usa `dangerouslySetInnerHTML`) y que Google Fonts cargue bajo la política.
+- [ ] **Llevar los cambios a `main`** por último, una vez probados en `staging`. Hoy `main` no tiene nada de esto, así que producción no cambió.
+
+### Seguridad y cuentas
+
+- [ ] **Escaneo de seguridad de GitHub** (Settings → Code security): activar Dependabot alerts, Dependabot security updates, Secret scanning con Push protection y **Private vulnerability reporting** (el link de reporte del `SECURITY.md` lo necesita). En repos privados algunas opciones dependen del plan.
+- [ ] **Code scanning con CodeQL:** Settings → Code security → Code scanning → Set up → Default (2 clics, no requiere archivo de workflow).
+- [ ] **Audit de dependencias en el CI:** agregar a `.github/workflows/ci.yml` `permissions: contents: read` y el paso `pnpm audit --prod --audit-level=high`. Requiere el permiso `workflow`, pero se puede editar directo desde la web de GitHub. Ojo: un aviso alto nuevo hace fallar el CI de cualquier pull request.
+- [ ] **Dependabot:** `.github/dependabot.yml` ya existe, pero GitHub lo lee de la rama por defecto: empieza a funcionar cuando llegue a `main`.
+- [ ] **Recuperación de contraseña (hoy apagada):** comprar un dominio y verificarlo en Resend → Domains (registros DNS SPF y DKIM) → configurar `RESEND_API_KEY`, `MAIL_FROM` y `APP_URL` en Render → prender `PASSWORD_RESET_ENABLED=true` en el backend y `VITE_PASSWORD_RESET_ENABLED=true` en el frontend (esta última tiene que estar antes del build, porque Vite la incorpora al compilar).
+- [ ] **Protección de ramas (`main`, `staging`):** no está disponible en un repo privado con el plan gratuito de GitHub (requiere plan pago o repo público). Mientras tanto no hay forma de bloquear force-push ni de exigir el CI, y el archivo `.github/CODEOWNERS` no tiene efecto. Si se cambia de plan: ruleset con pull request obligatorio (0 aprobaciones siendo un solo desarrollador), check `test-and-build` obligatorio y force-push bloqueado; dejar `develop` sin protección.
+
+### Calidad de código y tests
+
+- [ ] **E2E en el CI, opcional:** si algún día se quiere una red de seguridad sin frenar cada push, correrlos una vez por noche (`schedule`) o solo en pull requests hacia `main`. Necesita un servicio Postgres en el job.
+- [ ] **Cobertura mínima de tests:** `@vitest/coverage-v8` está instalado pero no hay ningún umbral. Medir una línea base y que el CI no la deje bajar.
+- [ ] **Tests de backend faltantes** (skill `backend-arquitectura`): `ws/messaging.ts`, `ws/rateLimiter.ts` y `rooms/rosterUtils.ts` no tienen ninguno; `ws/groupHandlers.ts` tiene cobertura parcial (`createInstance` y `joinInstance`), faltan `leaveInstance`, `kickMember` y `rejoinGroup`.
+- [ ] **Catálogo de mensajes de error:** solo Tutifrutti usa `ENGINE_ERRORS` (`games/engineTypes.ts`); falta migrar los demás engines y los handlers de `ws/`.
+- [ ] **Más fases en `ROOM_PHASE`:** hoy cubre solo `lobby` y `result`. Las fases de cada juego (`round`, `guess`, `playing`, `writing`...) siguen como texto suelto, con 22 comparaciones contra `"result"` y 14 contra `"round"`.
+- [ ] **Constante de vencimiento duplicada:** `REFRESH_COOKIE_MAX_AGE_MS` (`auth/http/authRoutes.ts`) y `REFRESH_TOKEN_TTL_MS` (`auth/service/tokenService.ts`) calculan lo mismo por separado; unificarlas en una.
+- [ ] **`require("../env")` mezclado con `import`** en 4 archivos: `auth/index.ts`, `auth/mail/resendMailer.ts`, `auth/service/tokenService.ts` y `db/client.ts`.
+- [ ] **`resetProgress` faltante** en los engines de `torneo-futbol` y `recamara`: "Volver al lobby" puede dejar estado viejo.
+- [ ] **`try/catch` en las lecturas de `userRepository`** (`findByIdentifier`, `findById`, `findByEmail`), como ya tienen `createUser` y `updateProfile`.
+- [ ] **Migrar CSS a Tailwind** (skill `frontend-deuda-tecnica`), de a poco y atado a cada archivo que se toque: 85 archivos con `style={{}}` y 37 `.css` sueltos.
+- [ ] **17 juegos sin ningún test propio:** ahorcado, bomba, clave-secreta, confesiones-anonimas, emoji-pelicula, mas-probable, memotest, mimica, reaccion, riel-salvaje, spam-tap, termina-historia, tiempo-exacto, trivia, ultimo-en-tocar, verdad-o-reto y yo-nunca.
+- [ ] **Nota de `CORS_ORIGIN` en `backend/.env.example`:** dice "dejar sin definir en dev", pero con el front (5173) y el back (3001) en puertos distintos el WebSocket puede rechazarse por origen. Confirmar con un `pnpm dev` real y corregir la nota.
+
+### Otros
+
+- [ ] **Copias locales:** después de las reescrituras de historial cambiaron los hashes de `develop` y `staging`. En cada copia: `git fetch origin && git checkout develop && git reset --hard origin/develop` (hacer `git stash` antes si hay cambios sin commitear).
+- [ ] **Podio (`PodiumBoard`):** se verificó en celular y en desktop como componente aislado, no dentro de una partida completa de Tutifrutti (es el único juego que lo usa).

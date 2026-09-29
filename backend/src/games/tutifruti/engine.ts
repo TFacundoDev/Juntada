@@ -8,8 +8,9 @@
 // categories, ends by timer or "basta") -> review (mark valid/invalid) ->
 // result (points for the round + running standings).
 
-import type { Room } from "@juntada/shared-types";
-import type { GameEngine } from "../engineTypes";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
+import type { AnswerBreakdown } from "@juntada/tutifruti-scoring";
 
 interface Category {
   id: string;
@@ -22,7 +23,7 @@ const { DEFAULT_CATEGORIES, LETTERS, COMMON_LETTERS } = require("@juntada/tutifr
   LETTERS: string[];
   COMMON_LETTERS: string[];
 };
-const { normalizeWord, startsWithLetter } = require("@juntada/tutifruti-words") as typeof import("@juntada/tutifruti-words");
+const { scoreCategory } = require("@juntada/tutifruti-scoring") as typeof import("@juntada/tutifruti-scoring");
 const { shuffle } = require("@juntada/core-utils") as { shuffle: <T>(arr: readonly T[]) => T[] };
 
 const MIN_PLAYERS = 2;
@@ -68,16 +69,6 @@ interface TutifrutiConfig {
   [key: string]: unknown;
 }
 
-interface AnswerBreakdown {
-  word: string;
-  valid: boolean;
-  wrongLetter: boolean;
-  duplicate: boolean;
-  points: number;
-  ticks: number;
-  crosses: number;
-}
-
 interface TutifrutiRound {
   letter: string;
   rerollsUsed: number;
@@ -95,11 +86,20 @@ interface TutifrutiRound {
   pointsByPlayer: Record<string, number> | null;
   breakdown: Record<string, Record<string, AnswerBreakdown>> | null;
   reviewConfirmed?: Record<string, boolean>;
+  showFinalStandings?: boolean;
+  // Who already asked for the final standings (last round's result screen).
+  finalVotes?: Record<string, boolean>;
   // Who was actually in the room when this round started — scoring and
   // duplicate detection stay pinned to this list for the whole round, not
   // the live room.players, so a player leaving mid-round can't quietly drop
   // their word out of the duplicate count and inflate someone else's score.
   participantIds: string[];
+}
+
+// How many of this round's categories the player already has text in.
+function filledCount(r: TutifrutiRound, playerId: string): number {
+  const answers = r.answers[playerId] || {};
+  return r.categories.filter(c => (answers[c.id] || "").trim()).length;
 }
 
 function cfg(room: Room): TutifrutiConfig {
@@ -181,12 +181,12 @@ function pickLetter(room: Room, exclude?: string): string {
 }
 
 function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Se necesitan al menos ${MIN_PLAYERS} jugadores` };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
   if (room.roundHistory.length >= cfg(room).rounds) {
-    return { error: "Ya se jugaron todas las rondas configuradas" };
+    return { error: ENGINE_ERRORS.allRoundsPlayed };
   }
   const cats = pickRoundCategories(room);
-  if (cats.length === 0) return { error: "No hay categorías activas" };
+  if (cats.length === 0) return { error: ENGINE_ERRORS.noActiveCategories };
   if (activeLetters(room).length === 0) return { error: "No hay letras activas" };
 
   room.round = {
@@ -239,50 +239,16 @@ function finishRound(room: Room): void {
   });
 
   r.categories.forEach(cat => {
-    // Normalized word -> list of playerIds that wrote it, to detect duplicates.
-    const wordsByPlayer: Record<string, string> = {};
+    const words: Record<string, string | undefined> = {};
+    const marks: Record<string, Record<string, boolean> | undefined> = {};
     participantIds.forEach(pid => {
-      const raw = (r.answers[pid] || {})[cat.id] || "";
-      wordsByPlayer[pid] = raw.trim();
+      words[pid] = (r.answers[pid] || {})[cat.id];
+      marks[pid] = (r.marks[pid] || {})[cat.id];
     });
-    const normalizedCounts: Record<string, number> = {};
+    const scored = scoreCategory({ participantIds, words, marks, letter: r.letter });
     participantIds.forEach(pid => {
-      const norm = normalizeWord(wordsByPlayer[pid]);
-      if (!norm) return;
-      normalizedCounts[norm] = (normalizedCounts[norm] || 0) + 1;
-    });
-
-    const catBreakdown: Record<string, Omit<AnswerBreakdown, "points">> = {};
-    participantIds.forEach(pid => {
-      const word = wordsByPlayer[pid];
-      if (!word) {
-        catBreakdown[pid] = { word: "", valid: false, wrongLetter: false, duplicate: false, ticks: 0, crosses: 0 };
-        return;
-      }
-      const marksForWord = (r.marks[pid] || {})[cat.id] || {};
-      const values = Object.values(marksForWord);
-      const ticks = values.filter(v => v === true).length;
-      const crosses = values.filter(v => v === false).length;
-      // A word that doesn't even start with the round's letter is invalid
-      // no matter how anyone voted — no amount of ticks saves it.
-      const wrongLetter = !startsWithLetter(word, r.letter);
-      // No votes at all defaults to valid; otherwise invalid votes tying or
-      // outnumbering valid ones (half or majority invalid) rejects the word.
-      const noVotes = ticks + crosses === 0;
-      const valid = !wrongLetter && (noVotes || ticks > crosses);
-      const duplicate = valid && normalizedCounts[normalizeWord(word)] > 1;
-      catBreakdown[pid] = { word, valid, wrongLetter, duplicate, ticks, crosses };
-    });
-
-    // A category where exactly one player landed a valid word is worth a
-    // bonus — being the only one to nail it beats splitting points with dupes.
-    const validCount = participantIds.filter(pid => catBreakdown[pid].valid).length;
-
-    participantIds.forEach(pid => {
-      const b = catBreakdown[pid];
-      const points = !b.valid ? 0 : validCount === 1 ? 20 : b.duplicate ? 5 : 10;
-      breakdown[pid][cat.id] = { ...b, points };
-      pointsByPlayer[pid] += points;
+      breakdown[pid][cat.id] = scored[pid];
+      pointsByPlayer[pid] += scored[pid].points;
     });
   });
 
@@ -310,6 +276,10 @@ function finishRound(room: Room): void {
 // everyone sit through the rest of the clock, so that also advances early.
 // Review ends once every online player has confirmed the scores, not just
 // the host — see the "confirm_review" action below.
+function isFinalRound(room: Room): boolean {
+  return room.roundHistory.length >= cfg(room).rounds;
+}
+
 function maybeAdvance(room: Room): void {
   if (!room?.round) return;
   const online = room.players.filter(p => p.online);
@@ -318,6 +288,8 @@ function maybeAdvance(room: Room): void {
     enterReview(room);
   } else if (room.phase === "review" && online.every(p => round(room).reviewConfirmed?.[p.id])) {
     finishRound(room);
+  } else if (room.phase === "result" && isFinalRound(room) && online.every(p => round(room).finalVotes?.[p.id])) {
+    round(room).showFinalStandings = true;
   }
 }
 
@@ -365,7 +337,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       if (playerId !== room.hostId) return { handled: false };
       resetProgress(room);
       room.round = null;
-      room.phase = "lobby";
+      room.phase = ROOM_PHASE.LOBBY;
       room.players.forEach(p => {
         p.ready = false;
       });
@@ -412,6 +384,11 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
 
     case "call_basta": {
       if (room.phase !== "writing" || r.endMode !== "basta") return { handled: false };
+      // ¡Basta! only with every category filled — checked here too, not just
+      // in the client, or a modified client could end the round for everyone
+      // with blanks. The flushPending the client sends right before this
+      // arrives first on the same socket, so its last words already count.
+      if (filledCount(r, playerId) < r.categories.length) return { handled: false };
       r.bastaBy = playerId;
       enterReview(room);
       return { handled: true };
@@ -436,8 +413,9 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       if (r.reviewConfirmed?.[playerId]) return { handled: false };
       const targetPlayerId = payload?.targetPlayerId as string;
       const categoryId = payload?.categoryId as string;
+      // null withdraws this voter's own vote (tapping the chosen ✓/✗ again).
       const valid = payload?.valid;
-      if (typeof valid !== "boolean") return { handled: false };
+      if (typeof valid !== "boolean" && valid !== null) return { handled: false };
       if (!r.categories.some(c => c.id === categoryId)) return { handled: false };
       // Checked against this round's participant snapshot, not the live
       // roster — a player who's since left the room can still have their
@@ -446,7 +424,8 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       if (!(r.answers[targetPlayerId] || {})[categoryId]) return { handled: false };
       if (!r.marks[targetPlayerId]) r.marks[targetPlayerId] = {};
       if (!r.marks[targetPlayerId][categoryId]) r.marks[targetPlayerId][categoryId] = {};
-      r.marks[targetPlayerId][categoryId][playerId] = valid;
+      if (valid === null) delete r.marks[targetPlayerId][categoryId][playerId];
+      else r.marks[targetPlayerId][categoryId][playerId] = valid;
       return { handled: true };
     }
 
@@ -456,6 +435,17 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       if (room.phase !== "review") return { handled: false };
       if (!r.reviewConfirmed) r.reviewConfirmed = {};
       r.reviewConfirmed[playerId] = true;
+      maybeAdvance(room);
+      return { handled: true };
+    }
+
+    // Like Rayado's "Ver podio": every player has to ask for the final
+    // standings, and they open once every online player did (maybeAdvance).
+    case "show_final_standings": {
+      if (room.phase !== "result" || !isFinalRound(room)) return { handled: false };
+      if (!room.players.some(p => p.id === playerId)) return { handled: false };
+      if (!r.finalVotes) r.finalVotes = {};
+      r.finalVotes[playerId] = true;
       maybeAdvance(room);
       return { handled: true };
     }
@@ -484,21 +474,33 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
   };
   if (room.phase === "setup") return base;
   if (room.phase === "writing") {
+    // Only counts, never words: nothing anyone typed may leave the server
+    // before review. Computed on the fly, so no snapshot backfill is needed.
+    const progressByPlayer: Record<string, number> = {};
+    r.participantIds.forEach(pid => {
+      progressByPlayer[pid] = filledCount(r, pid);
+    });
     return {
       ...base,
       doneCount: Object.keys(r.answers).length,
       bastaBy: r.bastaBy,
+      progressByPlayer,
     };
   }
   if (room.phase === "review" || room.phase === "result") {
     return {
       ...base,
+      // Who ended the writing (if anyone called ¡Basta!) — the clients' end-of-
+      // writing slam names them, and it only shows once review has started.
+      bastaBy: r.bastaBy,
       answers: r.answers,
       marks: r.marks,
       reviewConfirmed: r.reviewConfirmed,
       reviewEnd: r.reviewEnd,
       pointsByPlayer: r.pointsByPlayer,
       breakdown: r.breakdown,
+      showFinalStandings: Boolean(r.showFinalStandings),
+      finalVotes: r.finalVotes ?? {},
     };
   }
   return base;

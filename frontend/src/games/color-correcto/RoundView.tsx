@@ -41,7 +41,7 @@ export function RoundView({ room, me, myRole, wordReveal, isHost, send }: RoundV
   // would just be rejected — the locked-in swatch reads role.myGuess (hex)
   // directly rather than round-tripping it back through the HSL picker.
   useEffect(() => {
-    const myGuess = role?.myGuess;
+    const myGuess = (myRole as ColorCorrectoPrivateRole | null)?.myGuess;
     setGuessValue(NEUTRAL_HSL);
     setGuessSubmitted(myGuess != null);
   }, [myRole]);

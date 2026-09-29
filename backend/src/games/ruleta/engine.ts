@@ -7,7 +7,7 @@
 // queda una sola (ahí termina la ronda). Modo repetir: se mantienen todas y
 // se puede girar cuantas veces se quiera, llevando la cuenta de salidas.
 
-import type { Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
 import type { GameEngine } from "../engineTypes";
 
 const MIN_PLAYERS = 1;
@@ -74,7 +74,7 @@ function handleAction(room: Room, playerId: string, action: string, _payload: Re
       if (room.hostId !== playerId) return { handled: false };
       if (room.phase !== "result") return { handled: false };
       room.round = null;
-      room.phase = "lobby";
+      room.phase = ROOM_PHASE.LOBBY;
       room.players.forEach(p => {
         p.ready = false;
       });

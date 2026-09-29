@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import type { LocalPlayer } from "../types/localGame";
 import { RayadoPodium } from "./podium/RayadoPodium";
-import { PrimaryButton } from "./PrimaryButton";
+import { PrimaryButton } from "../../../components/game-kit/PrimaryButton";
 
 interface LocalResultScreenProps {
   players: LocalPlayer[];

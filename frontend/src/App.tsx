@@ -34,7 +34,6 @@ export default function App() {
     stepKey,
     stepDirection,
     playerName,
-    savePlayerName,
     goBack,
     confirmGoBack,
     goHome,
@@ -104,7 +103,6 @@ export default function App() {
         accentColor={accentColor}
         mutedColor={mutedColor}
         playerName={playerName}
-        savePlayerName={savePlayerName}
         goBack={goBack}
         setShowExitConfirm={setShowExitConfirm}
         showProfileMenu={showProfileMenu}

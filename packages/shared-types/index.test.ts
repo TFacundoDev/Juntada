@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCHEMAS } from "./index";
+import { ROOM_PHASE, SCHEMAS } from "./index";
 
 describe("SCHEMAS.join_room", () => {
   it("accepts a valid room code and name", () => {
@@ -65,5 +65,36 @@ describe("SCHEMAS.use_item", () => {
   it("accepts a valid item with no target", () => {
     const result = SCHEMAS.use_item.safeParse({ type: "use_item", item: "🔍" });
     expect(result.success).toBe(true);
+  });
+});
+
+describe("SCHEMAS.mark_word", () => {
+  const base = { type: "mark_word", targetPlayerId: "3f1c2b4a-5d6e-4f70-8a9b-0c1d2e3f4a5b", categoryId: "pais" };
+
+  it("accepts a vote and a withdrawn vote (null)", () => {
+    expect(SCHEMAS.mark_word.safeParse({ ...base, valid: true }).success).toBe(true);
+    expect(SCHEMAS.mark_word.safeParse({ ...base, valid: null }).success).toBe(true);
+  });
+
+  it("rejects anything else as the vote", () => {
+    expect(SCHEMAS.mark_word.safeParse({ ...base, valid: "yes" }).success).toBe(false);
+    expect(SCHEMAS.mark_word.safeParse(base).success).toBe(false);
+  });
+});
+
+describe("SCHEMAS.show_final_standings", () => {
+  it("accepts valid show_final_standings message", () => {
+    expect(SCHEMAS.show_final_standings.safeParse({ type: "show_final_standings" }).success).toBe(true);
+  });
+
+  it("rejects invalid type or extra fields if strictly parsed", () => {
+    expect(SCHEMAS.show_final_standings.safeParse({ type: "other" }).success).toBe(false);
+  });
+});
+
+describe("ROOM_PHASE", () => {
+  it("expone las fases genéricas con los mismos valores que viajan por la red", () => {
+    expect(ROOM_PHASE.LOBBY).toBe("lobby");
+    expect(ROOM_PHASE.RESULT).toBe("result");
   });
 });

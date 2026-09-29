@@ -87,6 +87,8 @@ export function RoundView({ room, me, isHost, send }: RoundViewProps) {
   // obsoleta.
   useEffect(() => {
     setSelectedAssignee(null);
+    // `round.current` es el disparador del reseteo, no un valor que se lea acá.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round?.current]);
   if (!round) return null;
 

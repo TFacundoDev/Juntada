@@ -7,6 +7,7 @@
 import type { Router, Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import type { AuthService } from "../service/authService";
+import { env } from "../../env";
 
 const {
   UsernameTakenError,
@@ -23,23 +24,28 @@ const usernameSchema = z
   .max(20)
   .regex(/^[a-zA-Z0-9_-]+$/, "Usuario inválido");
 
+// Upper bounds keep argon2 work and stored rows bounded: without them a single
+// request could hash an arbitrarily long "password" (the body limit is 100kb).
+const passwordSchema = z.string().min(8).max(128);
+const nameSchema = z.string().trim().min(1).max(50);
+
 const registerSchema = z.object({
   username: usernameSchema,
-  email: z.string().email(),
-  firstName: z.string().min(1),
-  lastName: z.string().min(1),
-  password: z.string().min(8),
+  email: z.string().email().max(254),
+  firstName: nameSchema,
+  lastName: nameSchema,
+  password: passwordSchema,
 });
 
 const loginSchema = z.object({
-  identifier: z.string().min(1),
-  password: z.string().min(1),
+  identifier: z.string().min(1).max(254),
+  password: z.string().min(1).max(128),
 });
 
 const updateProfileSchema = z.object({
   username: usernameSchema.optional(),
-  firstName: z.string().min(1).optional(),
-  lastName: z.string().min(1).optional(),
+  firstName: nameSchema.optional(),
+  lastName: nameSchema.optional(),
 });
 
 const requestResetSchema = z.object({
@@ -48,7 +54,7 @@ const requestResetSchema = z.object({
 
 const completeResetSchema = z.object({
   token: z.string().min(1),
-  password: z.string().min(8),
+  password: passwordSchema,
 });
 
 const REFRESH_COOKIE = "refreshToken";
@@ -115,8 +121,9 @@ function buildAuthGuard(verifyAccessToken: (token: string) => { sub: string }) {
   };
 }
 
-function registerAuthRoutes(router: Router, deps: { authService: AuthService }): void {
+function registerAuthRoutes(router: Router, deps: { authService: AuthService; passwordResetEnabled?: boolean }): void {
   const { authService } = deps;
+  const passwordResetEnabled = deps.passwordResetEnabled ?? env.PASSWORD_RESET_ENABLED;
   const { verifyAccessToken } = require("../service/tokenService") as {
     verifyAccessToken: (token: string) => { sub: string };
   };
@@ -127,7 +134,7 @@ function registerAuthRoutes(router: Router, deps: { authService: AuthService }):
   // express-rate-limit instance").
   const authRateLimiter = rateLimit({
     windowMs: 15 * 60_000,
-    limit: 10,
+    limit: env.AUTH_RATE_LIMIT_MAX,
     standardHeaders: true,
     legacyHeaders: false,
   });
@@ -210,7 +217,17 @@ function registerAuthRoutes(router: Router, deps: { authService: AuthService }):
     }
   });
 
-  router.post("/auth/password-reset/request", authRateLimiter, async (req, res) => {
+  // Recuperación de contraseña apagada (PASSWORD_RESET_ENABLED): responde antes
+  // del rate limiter y del parseo, sin tocar el servicio ni mandar ningún mail.
+  const requirePasswordResetEnabled = (_req: Request, res: Response, next: NextFunction): void => {
+    if (passwordResetEnabled) {
+      next();
+      return;
+    }
+    res.status(503).json({ error: "password_reset_disabled" });
+  };
+
+  router.post("/auth/password-reset/request", requirePasswordResetEnabled, authRateLimiter, async (req, res) => {
     const parsed = requestResetSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "invalid_request" });
@@ -222,7 +239,7 @@ function registerAuthRoutes(router: Router, deps: { authService: AuthService }):
     res.status(202).json({ ok: true });
   });
 
-  router.post("/auth/password-reset/complete", authRateLimiter, async (req, res) => {
+  router.post("/auth/password-reset/complete", requirePasswordResetEnabled, authRateLimiter, async (req, res) => {
     const parsed = completeResetSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: "invalid_request" });

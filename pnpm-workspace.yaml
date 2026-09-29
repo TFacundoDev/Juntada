@@ -5,3 +5,9 @@ packages:
 allowBuilds:
   argon2: true
   esbuild: true
+
+# Dependencias transitivas con vulnerabilidades conocidas (pnpm audit): se fuerza
+# la versión corregida hasta que Express la traiga por su cuenta.
+overrides:
+  qs: ">=6.16.0"
+  ip-address: ">=10.5.1"

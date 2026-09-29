@@ -7,6 +7,7 @@ import { Btn } from "../../../components/ui/Btn";
 import { useAuth } from "../context/AuthContext";
 import { AuthApiError } from "../api/authApi";
 import { ForgotPasswordScreen } from "./ForgotPasswordScreen";
+import { PASSWORD_RESET_ENABLED } from "../config";
 import { AuthErrorBanner } from "../components/AuthErrorBanner";
 import "./AuthScreen.css";
 
@@ -135,13 +136,15 @@ function LoginForm({ onForgot }: { onForgot: () => void }) {
       <Btn onClick={submit} disabled={busy || !identifier.trim() || !password} className="mt-5">
         {busy ? "Ingresando…" : "Ingresar"}
       </Btn>
-      <button
-        type="button"
-        onClick={onForgot}
-        className={clsx(T.muted, "mt-3 w-full cursor-pointer border-none bg-transparent text-center underline")}
-      >
-        Olvidé mi contraseña
-      </button>
+      {PASSWORD_RESET_ENABLED && (
+        <button
+          type="button"
+          onClick={onForgot}
+          className={clsx(T.muted, "mt-3 w-full cursor-pointer border-none bg-transparent text-center underline")}
+        >
+          Olvidé mi contraseña
+        </button>
+      )}
     </form>
   );
 }

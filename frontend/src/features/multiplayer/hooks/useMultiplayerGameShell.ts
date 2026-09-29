@@ -25,7 +25,6 @@ export function playableGames(): GameDef[] {
 export function useMultiplayerGameShell({
   entryKind,
   gameId,
-  playerName,
   initialJoinCode,
   initialGroupIntent,
   onGameTypeChange,
@@ -197,6 +196,7 @@ export function useMultiplayerGameShell({
   // Once an error comes back, the auto-join attempt above is done
   // (successfully or not) — let the live preview resume for any further
   // manual retry.
+  const settleCurtain = curtain.settle;
   useEffect(() => {
     if (!error) return;
     autoJoiningRef.current = false;
@@ -204,8 +204,8 @@ export function useMultiplayerGameShell({
     // either way once an error comes back — an unresolved request would
     // otherwise leave it down until the safety timeout, hiding the error
     // banner from view for that whole stretch.
-    curtain.settle();
-  }, [error, curtain.settle]);
+    settleCurtain();
+  }, [error, settleCurtain]);
 
   const { isHost, isGroupHost, myPlayer, selectedGame, activeGame } = useShellPermissions({
     me,

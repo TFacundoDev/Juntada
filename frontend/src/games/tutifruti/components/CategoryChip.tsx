@@ -1,68 +1,49 @@
-interface Category {
-  id: string;
-  label: string;
-  icon?: string;
-}
+import clsx from "clsx";
+import type { TutifrutiCategory } from "../types/roundView";
 
+/** Categoría activable (config online y modo local); con `onRemove`, además se puede quitar (las propias). */
 export function CategoryChip({
   cat,
   active,
   onToggle,
   onRemove,
 }: {
-  cat: Category;
+  cat: TutifrutiCategory;
   active: boolean;
   onToggle: () => void;
   onRemove?: () => void;
 }) {
   return (
     <div
-      className="jt-btn-anim"
-      style={{
-        display: "flex",
-        alignItems: "center",
-        borderRadius: 999,
-        border: active ? "1px solid var(--jt-accent-border-soft, rgba(127,119,221,0.6))" : "1px solid rgba(255,255,255,0.12)",
-        background: active
-          ? "linear-gradient(135deg, var(--jt-accent, #7F77DD), var(--jt-accent-strong, #534AB7))"
-          : "rgba(255,255,255,0.04)",
-        boxShadow: active ? "0 3px 14px var(--jt-accent-border-soft, rgba(127,119,221,0.35))" : "none",
-        transition: "all 0.15s",
-      }}
+      className={clsx(
+        "jt-btn-anim flex items-center rounded-full border transition-all duration-150",
+        active
+          ? "border-jt-accent-border-soft bg-linear-135/srgb from-jt-accent to-jt-accent-strong shadow-[0_3px_14px_var(--color-jt-accent-border-soft)]"
+          : "border-white/[0.12] bg-white/[0.04]",
+      )}
     >
       <button
+        type="button"
         onClick={onToggle}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 7,
-          padding: onRemove ? "10px 6px 10px 16px" : "10px 16px",
-          border: "none",
-          background: "none",
-          color: active ? "#fff" : "var(--jt-muted-text, #9089c0)",
-          fontWeight: 700,
-          fontSize: 13,
-          cursor: "pointer",
-          fontFamily: "inherit",
-        }}
+        aria-pressed={active}
+        className={clsx(
+          "flex cursor-pointer items-center gap-[7px] border-0 bg-transparent py-2.5 font-[inherit] text-[13px] font-bold",
+          onRemove ? "pr-1.5 pl-4" : "px-4",
+          active ? "text-white" : "text-jt-muted-text",
+        )}
       >
         {cat.icon && <span>{cat.icon}</span>}
         <span>{cat.label}</span>
       </button>
       {onRemove && (
         <button
+          type="button"
           onClick={onRemove}
           aria-label={`Quitar ${cat.label}`}
-          style={{
-            border: "none",
-            background: "none",
-            color: active ? "rgba(255,255,255,0.7)" : "#6b6490",
-            cursor: "pointer",
-            fontFamily: "inherit",
-            fontSize: 15,
-            fontWeight: 700,
-            padding: "10px 14px 10px 4px",
-          }}
+          className={clsx(
+            "cursor-pointer border-0 bg-transparent py-2.5 pr-3.5 pl-1 font-[inherit] text-[15px] font-bold",
+            active ? "text-white/70" : "text-[#6b6490]",
+          )}
         >
           ×
         </button>

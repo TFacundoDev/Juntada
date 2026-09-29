@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { Avatar } from "../../../components/ui/Avatar";
 import { useAnimationGate } from "../../../components/game-kit/hooks/useAnimationGate";
 import type { LocalPlayer } from "../types/localGame";
-import { MuteButton } from "./MuteButton";
+import { MuteButton } from "../../../components/game-kit/MuteButton";
 import { ChatHeader } from "./chat/ChatHeader";
 import { useRayadoSfxContext } from "../hooks/rayadoSfxContext";
 

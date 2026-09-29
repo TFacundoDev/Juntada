@@ -3,49 +3,14 @@
 // llega al otro jugador, un intento "cerca" se marca SOLO para quien lo
 // escribió (el otro lo ve como mensaje normal), y después el acierto.
 //
-// Necesita dos cuentas reales (el login es obligatorio y el e2e por defecto
-// no tiene base de datos), así que corre contra servidores ya levantados y
-// se saltea solo si faltan las credenciales — la corrida normal de CI no se
-// entera. Cómo correrlo, con `pnpm dev` (backend + frontend) ya andando:
-//
-//   E2E_EXTERNAL=1 E2E_BASE_URL=http://localhost:5173 \
-//   E2E_USER_A=usuario_a E2E_PASS_A=... E2E_USER_B=usuario_b E2E_PASS_B=... \
-//   pnpm test:e2e e2e/rayado-chat-online.spec.ts
-//
-// E2E_EXTERNAL=1 evita que playwright.config.ts levante su propio backend
-// (puerto 3011, sin base de datos) y frontend: con eso, Vite en 5173 se
-// reusaría pero apuntando a un backend distinto del de `pnpm dev`.
-// Cada corrida hace un login por cuenta: el backend limita los logins, así
-// que no conviene repetirlo en loop.
+// Cada jugador se registra con su propia cuenta (ver e2e/fixtures.ts), así que
+// corre en la corrida normal y en CI sin credenciales ni servidores aparte.
 
 import { test, expect } from "@playwright/test";
-import type { Browser, Page } from "@playwright/test";
-import { DEV_NOTICE_SEEN_KEY } from "./fixtures";
-
-const accountA = { user: process.env.E2E_USER_A, pass: process.env.E2E_PASS_A };
-const accountB = { user: process.env.E2E_USER_B, pass: process.env.E2E_PASS_B };
-const hasAccounts = !!(accountA.user && accountA.pass && accountB.user && accountB.pass);
+import type { Page } from "@playwright/test";
+import { newLoggedInPage } from "./fixtures";
 
 const CLOSE_HINT = "¡Estás cerca! · solo lo ves vos";
-
-async function loggedInPage(browser: Browser, user: string, pass: string): Promise<Page> {
-  const context = await browser.newContext();
-  await context.addInitScript(key => {
-    try {
-      localStorage.setItem(key, "1");
-    } catch {
-      // best-effort, igual que seedPlayerContext
-    }
-  }, DEV_NOTICE_SEEN_KEY);
-  const page = await context.newPage();
-  await page.goto("/");
-  const identifier = page.getByPlaceholder("ej. nacho_23 o tu@email.com");
-  await identifier.fill(user);
-  await page.locator('input[type="password"]').fill(pass);
-  await page.getByRole("button", { name: "Ingresar" }).click();
-  await identifier.waitFor({ state: "detached", timeout: 15_000 });
-  return page;
-}
 
 // Un intento a una letra de distancia (o un prefijo de 4+ letras), que el
 // servidor marca como "cerca": sin la última letra si la palabra es larga,
@@ -76,12 +41,10 @@ async function findDrawer(a: Page, b: Page): Promise<{ drawer: Page; guesser: Pa
 }
 
 test.describe("Rayado Libre — chat de respuestas online", () => {
-  test.skip(!hasAccounts, "Necesita E2E_USER_A/E2E_PASS_A/E2E_USER_B/E2E_PASS_B (cuentas reales) y E2E_EXTERNAL=1");
-
   test("escribiendo…, intento 'cerca' visible solo para quien lo escribió, y acierto", async ({ browser }) => {
     test.setTimeout(90_000);
-    const a = await loggedInPage(browser, accountA.user!, accountA.pass!);
-    const b = await loggedInPage(browser, accountB.user!, accountB.pass!);
+    const a = await newLoggedInPage(browser, "Ana");
+    const b = await newLoggedInPage(browser, "Beto");
 
     try {
       await a.getByText("Rayado", { exact: true }).click();

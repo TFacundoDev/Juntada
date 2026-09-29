@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 
 interface UseMemberActionsArgs {
   send: (msg: Record<string, unknown>) => void;
@@ -29,9 +29,10 @@ export function useMemberActions({ send, closePlayerMenu }: UseMemberActionsArgs
     [send, closePlayerMenu],
   );
 
-  const transferHost = useCallback(emit("transfer_host"), [emit]);
-  const kickMember = useCallback(emit("kick_member"), [emit]);
-  const kickPlayer = useCallback(emit("kick_player"), [emit]);
+  // useMemo y no useCallback: `emit(...)` arma la función, no es una función inline.
+  const transferHost = useMemo(() => emit("transfer_host"), [emit]);
+  const kickMember = useMemo(() => emit("kick_member"), [emit]);
+  const kickPlayer = useMemo(() => emit("kick_player"), [emit]);
 
   return { transferHost, kickMember, kickPlayer };
 }

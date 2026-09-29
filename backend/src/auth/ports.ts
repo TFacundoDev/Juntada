@@ -111,6 +111,10 @@ export interface UserRepository {
   createRefreshToken(userId: string, tokenHash: string, expiresAt: Date): Promise<void>;
   findRefreshTokenByHash(tokenHash: string): Promise<RefreshTokenRecord | null>;
   revokeRefreshToken(id: string): Promise<void>;
+  // Atomically revokes a token only if it is still active and reports whether
+  // THIS call did it — so of two concurrent refreshes with the same token,
+  // exactly one wins (a plain read-then-revoke lets both through).
+  consumeRefreshToken(id: string): Promise<boolean>;
   revokeAllRefreshTokens(userId: string): Promise<void>;
 
   createPasswordResetToken(userId: string, tokenHash: string, expiresAt: Date): Promise<void>;

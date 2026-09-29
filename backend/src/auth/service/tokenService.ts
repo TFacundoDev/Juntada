@@ -15,6 +15,7 @@ const { env } = require("../../env") as {
   env: { JWT_ACCESS_SECRET?: string; JWT_REFRESH_SECRET?: string };
 };
 
+const JWT_ALGORITHM = "HS256";
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60; // 15 min, per design.md
 const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000; // 30 min
@@ -37,13 +38,15 @@ function requireSecret(name: "JWT_ACCESS_SECRET" | "JWT_REFRESH_SECRET"): string
 function signAccessToken(userId: string): string {
   const secret = requireSecret("JWT_ACCESS_SECRET");
   return jwt.sign({ sub: userId } satisfies AccessTokenPayload, secret, {
+    algorithm: JWT_ALGORITHM,
     expiresIn: ACCESS_TOKEN_TTL_SECONDS,
   });
 }
 
 function verifyAccessToken(token: string): AccessTokenPayload {
   const secret = requireSecret("JWT_ACCESS_SECRET");
-  const decoded = jwt.verify(token, secret);
+  // Pinned so a token can never pick its own algorithm (e.g. `none`).
+  const decoded = jwt.verify(token, secret, { algorithms: [JWT_ALGORITHM] });
   if (typeof decoded === "string" || !decoded.sub) {
     throw new Error("Malformed access token payload");
   }

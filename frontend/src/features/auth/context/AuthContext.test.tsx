@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, act } from "@testing-library/react";
 import { AuthProvider, useAuth } from "./AuthContext";
@@ -42,6 +43,39 @@ describe("AuthProvider — boot-time silent refresh", () => {
     // manually-attached header or a token read from storage.
     const refreshCall = fetchMock.mock.calls.find(([url]) => url.includes("/auth/refresh"))!;
     expect(refreshCall[1]?.credentials).toBe("include");
+    vi.unstubAllGlobals();
+  });
+
+  test("bajo StrictMode pide un solo refresh: el token es de un solo uso y un segundo pedido dejaría deslogueado", async () => {
+    let refreshCalls = 0;
+    const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => {
+      if (url.includes("/auth/refresh")) {
+        refreshCalls++;
+        // Como el backend: solo el primer pedido con la cookie vale, el resto es 401.
+        if (refreshCalls > 1) return { ok: false, status: 401, json: async () => ({ error: "invalid_refresh_token" }) } as Response;
+        return { ok: true, status: 200, json: async () => ({ accessToken: "tok-1", expiresIn: 900 }) } as Response;
+      }
+      if (url.includes("/me")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ user: { id: "u1", username: "Ana", email: "a@a.com", firstName: "Ana", lastName: "L" } }),
+        } as Response;
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(
+      <StrictMode>
+        <AuthProvider>
+          <Probe />
+        </AuthProvider>
+      </StrictMode>,
+    );
+
+    await waitFor(() => expect(screen.getByText("logged-in:Ana:tok-1")).toBeInTheDocument());
+    expect(refreshCalls).toBe(1);
     vi.unstubAllGlobals();
   });
 

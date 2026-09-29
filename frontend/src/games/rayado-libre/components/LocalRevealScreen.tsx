@@ -3,7 +3,7 @@ import type { LocalPlayer } from "../types/localGame";
 import { buildTurnScoreRows } from "../utils/turnScores";
 import { toStringKeys } from "../utils/localTurn";
 import { RevealView } from "./reveal/RevealView";
-import { PrimaryButton } from "./PrimaryButton";
+import { PrimaryButton } from "../../../components/game-kit/PrimaryButton";
 
 interface LocalRevealScreenProps {
   word: string | null;

@@ -14,6 +14,12 @@ const BACKEND_PORT = 3011;
 // E2E_BASE_URL points at that frontend (default: Vite's usual 5173).
 const EXTERNAL_SERVERS = !!process.env.E2E_EXTERNAL;
 
+// El login es obligatorio, así que el backend de e2e necesita Postgres: cada
+// spec registra sus propias cuentas (ver e2e/fixtures.ts). Levantá uno local
+// (ej. `docker run -e POSTGRES_PASSWORD=juntada -p 5432:5432 postgres:16`) o
+// apuntá E2E_DATABASE_URL a otro; el default es el del job `e2e` de CI.
+const DATABASE_URL = process.env.E2E_DATABASE_URL ?? "postgres://postgres:juntada@localhost:5432/juntada_e2e";
+
 export default defineConfig({
   testDir: "./e2e",
   // Specs share one backend/frontend pair started by webServer below, with
@@ -48,9 +54,22 @@ export default defineConfig({
     ? undefined
     : [
         {
-          command: "pnpm --filter @juntada/backend start",
+          // Migra antes de arrancar: en una base vacía (CI) no hay tablas todavía.
+          command: "pnpm --filter @juntada/backend db:migrate && pnpm --filter @juntada/backend start",
           url: `http://localhost:${BACKEND_PORT}/health`,
-          env: { PORT: String(BACKEND_PORT) },
+          env: {
+            PORT: String(BACKEND_PORT),
+            DATABASE_URL,
+            JWT_ACCESS_SECRET: "e2e-access-secret",
+            JWT_REFRESH_SECRET: "e2e-refresh-secret",
+            // Cada spec registra 1-3 cuentas desde la misma IP; el default (10
+            // cada 15 min) las dejaría en 429 a partir del quinto spec.
+            AUTH_RATE_LIMIT_MAX: "1000",
+            // Front (5173) y back (3011) son orígenes distintos: sin esto el
+            // backend rechaza el WebSocket ("Origin not allowed") y ninguna
+            // sala ni grupo online llega a conectar.
+            CORS_ORIGIN: process.env.E2E_BASE_URL ?? "http://localhost:5173",
+          },
           reuseExistingServer: !process.env.CI,
         },
         {

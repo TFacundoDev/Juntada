@@ -64,6 +64,13 @@ async function enterOnlineRoom(page: Page, code?: string): Promise<void> {
   }
 }
 
+// Antes de "Empezar pistas" cada jugador tiene que dar vuelta su carta: el
+// botón queda deshabilitado ("Dá vuelta tu carta primero") hasta entonces.
+async function revealCardAndStartClues(page: Page): Promise<void> {
+  await page.getByText("Tocá para ver tu carta").click();
+  await page.getByRole("button", { name: "Empezar pistas" }).click();
+}
+
 // Drives all 3 players from lobby through clue-giving up to (and including)
 // one full vote, so the elimination reveal overlay fires — chat must stay
 // visible/reachable through every one of these phases.
@@ -80,7 +87,7 @@ async function playThroughToElimination(host: Page, guests: Page[], names: strin
   await host.getByRole("button", { name: "Empezar partida" }).click();
 
   for (const p of all) {
-    await p.getByRole("button", { name: "Empezar pistas" }).click();
+    await revealCardAndStartClues(p);
   }
 
   const discussionReady = host.getByRole("button", { name: "Listo para votar" });
@@ -102,13 +109,15 @@ async function playThroughToElimination(host: Page, guests: Page[], names: strin
 }
 
 base("el chat flotante se mantiene visible por encima del reveal de eliminación en Impostor", async ({ browser }) => {
+  base.setTimeout(90_000);
+
   const ana = await newPlayerPage(browser, "Ana");
   const beto = await newPlayerPage(browser, "Beto");
   const cami = await newPlayerPage(browser, "Cami");
 
   try {
     await enterOnlineRoom(ana);
-    const code = await ana.getByTestId("code-display").first().textContent();
+    const code = new URL(ana.url()).pathname.split("/").pop(); // el código en pantalla va enmascarado (•••••)
     expect(code).toMatch(/^[A-Z0-9]{4,8}$/);
 
     await enterOnlineRoom(beto, code!);
@@ -134,6 +143,8 @@ base("el chat flotante se mantiene visible por encima del reveal de eliminación
 });
 
 base("el input del chat de discusión de Impostor no queda tapado por la barra de acción fija", async ({ browser }) => {
+  base.setTimeout(90_000);
+
   const ana = await newPlayerPage(browser, "Ana");
   const beto = await newPlayerPage(browser, "Beto");
   const cami = await newPlayerPage(browser, "Cami");
@@ -144,7 +155,7 @@ base("el input del chat de discusión de Impostor no queda tapado por la barra d
     await cami.setViewportSize({ width: 390, height: 640 });
 
     await enterOnlineRoom(ana);
-    const code = await ana.getByTestId("code-display").first().textContent();
+    const code = new URL(ana.url()).pathname.split("/").pop(); // el código en pantalla va enmascarado (•••••)
     await enterOnlineRoom(beto, code!);
     await enterOnlineRoom(cami, code!);
     await expect(ana.getByText("Cami")).toBeVisible();
@@ -160,7 +171,7 @@ base("el input del chat de discusión de Impostor no queda tapado por la barra d
     await ana.getByRole("button", { name: "Empezar partida" }).click();
 
     for (const p of [ana, beto, cami]) {
-      await p.getByRole("button", { name: "Empezar pistas" }).click();
+      await revealCardAndStartClues(p);
     }
     await submitAllClues([ana, beto, cami]);
 

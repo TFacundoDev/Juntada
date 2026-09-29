@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import clsx from "clsx";
 import { Avatar } from "../ui/Avatar";
 import { T } from "../../theme/styles/classes";
@@ -26,7 +25,10 @@ export interface ScoreboardEntry {
 // rayado-libre, con su propio arcoíris) puede pasar su propia terna vía
 // `colors` en vez de quedarse con esta.
 const DEFAULT_COLORS: [string, string, string] = ["#E2C44A", "#C0C0C0", "#CD7F32"];
-const PODIUM_HEIGHTS = [104, 76, 56];
+// Clases literales por puesto (Tailwind no genera clases armadas en runtime):
+// alto de la barra en mobile / desktop y el escalón de la animación de subida.
+const BAR_SIZE = ["h-[104px] lg:h-[145px]", "h-[76px] lg:h-[106px]", "h-[56px] lg:h-[78px]"];
+const BAR_DELAY = ["[animation-delay:0s]", "[animation-delay:0.08s]", "[animation-delay:0.16s]"];
 // Orden visual clásico de podio (2°-1°-3°), no el orden de ranking.
 const PODIUM_SLOTS = [1, 0, 2];
 
@@ -51,44 +53,36 @@ export function PodiumBoard({ entries, colors = DEFAULT_COLORS }: { entries: Sco
 
   return (
     <div className="relative">
-      <style>{`
-        .gk-podium-row { display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding: 28px 10px 0; position: relative; }
-        .gk-podium-bar { border-radius: 12px 12px 4px 4px; width: 84px; display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; color: #fff; font-weight: 800; font-size: 20px; box-shadow: 0 10px 24px -10px rgba(0,0,0,0.5); }
-        .gk-podium-confetti { position: absolute; width: 7px; height: 7px; border-radius: 50%; opacity: 0.85; }
-        @media (prefers-reduced-motion: no-preference) {
-          .gk-podium-bar { animation: gk-podium-rise 0.5s cubic-bezier(0.22,1,0.36,1) both; }
-        }
-        @keyframes gk-podium-rise { from { transform: scaleY(0); transform-origin: bottom; opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
-        /* Sobra ancho en desktop en juegos con RoundView ancho (ver
-           jt-round-wrap-wide) — el podio escala 40% en vez de quedar del
-           mismo tamaño chico pensado para mobile. */
-        @media (min-width: 1024px) {
-          .gk-podium-row { transform: scale(1.4); transform-origin: center top; margin-bottom: 48px; }
-        }
-      `}</style>
       {confetti.map((c, i) => (
-        <span key={i} className="gk-podium-confetti" style={{ background: c.color, left: c.left, top: c.top }} />
+        <span
+          key={i}
+          aria-hidden="true"
+          className="absolute size-[7px] rounded-full opacity-85"
+          style={{ background: c.color, left: c.left, top: c.top }}
+        />
       ))}
-      <div className="gk-podium-row">
+      <div className="relative flex items-end justify-center gap-3.5 px-2.5 pt-7 pb-4 lg:gap-6 lg:pt-10 lg:pb-6">
         {PODIUM_SLOTS.map(rank => {
           const entry = top3[rank];
           if (!entry) return null;
-          const barStyle = {
-            height: PODIUM_HEIGHTS[rank],
-            background: `linear-gradient(180deg, ${colors[rank]}, color-mix(in srgb, ${colors[rank]} 70%, black))`,
-            animationDelay: `${rank * 0.08}s`,
-          } as CSSProperties;
           return (
             <div key={entry.id} className="flex flex-col items-center gap-2">
               <Avatar name={entry.name} size={36} />
-              <p className="m-0 max-w-[84px] overflow-hidden text-ellipsis whitespace-nowrap text-center text-xs font-bold">
+              <p className="m-0 max-w-[84px] overflow-hidden text-ellipsis whitespace-nowrap text-center text-xs font-bold lg:max-w-[110px] lg:text-sm">
                 {entry.name}
                 {entry.isMe && " (vos)"}
               </p>
-              <div className="gk-podium-bar" style={barStyle}>
+              <div
+                className={clsx(
+                  "flex min-h-[56px] w-[84px] items-start justify-center rounded-t-xl rounded-b-sm pt-2 text-xl font-extrabold text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)] lg:min-h-[75px] lg:w-[110px] lg:text-2xl motion-safe:animate-[gk-podium-rise_0.5s_cubic-bezier(0.22,1,0.36,1)_both]",
+                  BAR_SIZE[rank],
+                  BAR_DELAY[rank],
+                )}
+                style={{ background: `linear-gradient(180deg, ${colors[rank]}, color-mix(in srgb, ${colors[rank]} 70%, black))` }}
+              >
                 {rank + 1}
               </div>
-              <p className="m-0 text-xs font-extrabold" style={{ color: colors[rank] }}>
+              <p className="m-0 text-xs font-extrabold lg:text-sm" style={{ color: colors[rank] }}>
                 {entry.score} pts
               </p>
             </div>

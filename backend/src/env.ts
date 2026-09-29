@@ -57,9 +57,43 @@ const schema = z.object({
   // link embedded in the email (e.g. `${APP_URL}/reset/${token}`). Falls
   // back to localhost so local dev needs no extra config.
   APP_URL: z.string().url().default("http://localhost:5173"),
+  // Recuperación de contraseña por email, apagada hasta implementarla en serio:
+  // hoy solo podría mandar mails a la cuenta de Resend del desarrollador (dominio
+  // de pruebas) y expone dos endpoints públicos sin uso real. Se prende con
+  // "true" (y VITE_PASSWORD_RESET_ENABLED=true en el frontend). Es un enum y
+  // no z.coerce.boolean porque este último toma la cadena "false" como true.
+  // Una variable definida pero vacía (común en el panel de Render) cuenta como
+  // apagada en vez de impedir que el servidor arranque.
+  PASSWORD_RESET_ENABLED: z
+    .preprocess(value => (value === "" ? undefined : value), z.enum(["true", "false"]).default("false"))
+    .transform(value => value === "true"),
+  // Max register/login/reset requests per IP every 15 minutes (see
+  // auth/http/authRoutes.ts). 10 is the production budget against credential
+  // guessing; only the e2e suite raises it, since each spec registers its own
+  // accounts from the same IP. Never raise it in a deployed environment.
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
 });
 
-const parsed = schema.safeParse(process.env);
+// In production a missing/weak auth config must stop the boot, not surface as
+// a 500 on the first login. Kept out of the base schema so tests and local dev
+// (which run without a real database or secrets) keep working.
+const productionSchema = schema.superRefine((value, ctx) => {
+  if (value.NODE_ENV !== "production") return;
+  if (!value.DATABASE_URL) {
+    ctx.addIssue({ code: "custom", path: ["DATABASE_URL"], message: "required in production" });
+  }
+  for (const key of ["JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"] as const) {
+    const secret = value[key];
+    if (!secret || secret.length < 32) {
+      ctx.addIssue({ code: "custom", path: [key], message: "required in production, at least 32 characters" });
+    }
+  }
+  if (value.JWT_ACCESS_SECRET && value.JWT_ACCESS_SECRET === value.JWT_REFRESH_SECRET) {
+    ctx.addIssue({ code: "custom", path: ["JWT_REFRESH_SECRET"], message: "must differ from JWT_ACCESS_SECRET" });
+  }
+});
+
+const parsed = productionSchema.safeParse(process.env);
 if (!parsed.success) {
   // Plain console here, not the Pino logger — logger.ts reads `env`, so
   // reaching for it before validation has even passed would be circular.
@@ -73,13 +107,11 @@ if (!parsed.success) {
 export const env = parsed.data;
 
 // Not a hard failure — same-origin deployments (see render.yaml) intentionally
-// leave this unset — but a silent misconfiguration here means CORS opens up
-// to any origin, so make it visible at startup rather than only discoverable
-// by testing cross-origin requests against prod.
+// leave this unset, and app.ts then disables CORS entirely in production.
+// Logged so a cross-origin frontend that forgot to set it is easy to diagnose.
 if (env.NODE_ENV === "production" && !env.CORS_ORIGIN) {
   console.warn(
-    "[env] CORS_ORIGIN is unset in production. This is expected only if the frontend " +
-      "is served from the same origin as this backend (see render.yaml comment) — " +
-      "otherwise, cross-origin requests are unrestricted.",
+    "[env] CORS_ORIGIN is unset in production: CORS is disabled (same-origin only). " +
+      "Set it if the frontend is served from a different origin.",
   );
 }

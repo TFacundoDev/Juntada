@@ -86,6 +86,17 @@ function createFakeUserRepository() {
       }
     },
 
+    async consumeRefreshToken(id: string) {
+      for (const record of refreshTokens.values()) {
+        if (record.id === id) {
+          if (record.revokedAt) return false;
+          record.revokedAt = new Date();
+          return true;
+        }
+      }
+      return false;
+    },
+
     async revokeAllRefreshTokens(userId: string) {
       for (const record of refreshTokens.values()) {
         if (record.userId === userId && !record.revokedAt) record.revokedAt = new Date();

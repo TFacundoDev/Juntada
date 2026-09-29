@@ -115,16 +115,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // profile and consider the user authenticated. Any failure (no cookie,
   // expired, revoked) just means AuthScreen shows instead; this is expected,
   // not an error to surface to the player.
+  // Pasa por doRefresh (deduplicado) y no por authApi.refresh() directo: el
+  // refresh token es de un solo uso, así que dos pedidos en paralelo — React
+  // StrictMode monta este efecto dos veces en dev — hacían que el segundo
+  // recibiera 401 y dejara al jugador deslogueado con una sesión válida.
   useEffect(() => {
     let active = true;
     (async () => {
       try {
-        const { accessToken: token, expiresIn } = await authApi.refresh();
+        const token = await doRefresh();
         const { user: self } = await authApi.getMe(token);
         if (!active) return;
-        setAccessToken(token);
         setUser(self);
-        scheduleRefresh(expiresIn);
       } catch {
         // no valid session — stay logged out
       } finally {

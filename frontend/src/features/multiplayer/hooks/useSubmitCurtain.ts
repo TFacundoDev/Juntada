@@ -64,7 +64,6 @@ export function useSubmitCurtain({ connectionPhase, setError, onTransitionSettle
     onTransitionSettled?.();
     setSubmitting(false);
     clearSubmitTimeout();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [onTransitionSettled]);
 
   return { submitting, setSubmitting, armSubmitTimeout, settle };
