@@ -1,7 +1,6 @@
 // La revisión como datos, sin React: filas de cada categoría con el veredicto
 // del package de puntaje (el mismo que aplica el servidor al cerrar la ronda),
-// cuándo se ve el sello y la etiqueta "¡única!", el aviso de palabras sin
-// votos y el paginado del celular.
+// cuándo se ve el sello y la etiqueta "¡única!" y el paginado del celular.
 import { POINTS, scoreCategory } from "@juntada/tutifruti-scoring";
 import type { TutifrutiCategory } from "../types/roundView";
 
@@ -14,9 +13,7 @@ export interface ReviewRowModel {
   playerId: string;
   word: string;
   valid: boolean;
-  wrongLetter: boolean;
   duplicate: boolean;
-  mine: boolean;
   /** En el orden en que llegaron. */
   votes: ReviewVote[];
   myVote: boolean | undefined;
@@ -70,9 +67,7 @@ export function buildReviewCategories({
           playerId: pid,
           word: v.word,
           valid: v.valid,
-          wrongLetter: v.wrongLetter,
           duplicate: v.duplicate,
-          mine: pid === meId,
           votes,
           myVote: meId ? catMarks[pid]?.[meId] : undefined,
           stampVisible: votes.length > 0 || v.wrongLetter,
@@ -82,16 +77,6 @@ export function buildReviewCategories({
       return { category, rows };
     })
     .filter(c => c.rows.length > 0);
-}
-
-export function unvotedCount(categories: readonly ReviewCategoryModel[]): number {
-  return categories.reduce((n, c) => n + c.rows.filter(r => r.votes.length === 0).length, 0);
-}
-
-/** "N palabras sin votos: cuentan como válidas" (singular con 1; nada con 0). */
-export function unvotedNote(n: number): string {
-  if (n === 0) return "";
-  return `${n} palabra${n === 1 ? "" : "s"} sin votos: cuentan como válidas`;
 }
 
 /** Tocar el voto ya elegido lo retira (null); si no, vota eso. */

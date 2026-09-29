@@ -7,7 +7,7 @@ import type { TutifrutiRoundState } from "../types/roundView";
 import { useTutifrutiSfxContext } from "../hooks/tutifrutiSfxContext";
 import { useReviewPager } from "../hooks/useReviewPager";
 import { useContainerWidth } from "../hooks/useContainerWidth";
-import { buildReviewCategories, nextVote, unvotedCount, type ReviewRowModel } from "../utils/review";
+import { buildReviewCategories, nextVote, type ReviewRowModel } from "../utils/review";
 import { CONTAINER_TABLET_PX } from "../utils/breakpoints";
 import { RoundBadge } from "./RoundBadge";
 import { ReviewHeader } from "./review/ReviewHeader";
@@ -48,7 +48,6 @@ export function ReviewPhase({ room, me, send }: Pick<RoundViewProps, "room" | "m
     () => buildReviewCategories({ categories: round.categories, answers, marks, letter: round.letter, order, meId: me?.playerId }),
     [round.categories, answers, marks, round.letter, order, me?.playerId],
   );
-  const unvoted = unvotedCount(categories);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const paged = useContainerWidth(rootRef) < CONTAINER_TABLET_PX;
@@ -110,7 +109,6 @@ export function ReviewPhase({ room, me, send }: Pick<RoundViewProps, "room" | "m
                   <ReviewRow
                     key={row.playerId}
                     row={row}
-                    letter={round.letter}
                     author={showAuthor ? nameOf(row.playerId) : null}
                     nameOf={nameOf}
                     locked={iConfirmed}
@@ -128,7 +126,6 @@ export function ReviewPhase({ room, me, send }: Pick<RoundViewProps, "room" | "m
         })}
       </div>
       <ReviewBar
-        unvoted={unvoted}
         players={online.map(p => ({ id: p.id, name: p.name, confirmed: !!round.reviewConfirmed?.[p.id] }))}
         iConfirmed={iConfirmed}
         animate={canAnimate() && !reduced}
