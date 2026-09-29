@@ -105,3 +105,23 @@ test("registrarse con un usuario que ya existe avisa que está en uso", async ({
 
   await expect(page.getByText("Ese nombre de usuario ya está en uso.")).toBeVisible();
 });
+
+// La recuperación de contraseña está apagada hasta implementarla en serio
+// (PASSWORD_RESET_ENABLED / VITE_PASSWORD_RESET_ENABLED): ni el link, ni la
+// ruta del mail, ni los endpoints públicos deben quedar accesibles.
+test("la recuperación de contraseña está apagada: sin link, sin ruta y con la API en 503", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.getByPlaceholder("ej. nacho_23 o tu@email.com")).toBeVisible();
+  await expect(page.getByText("Olvidé mi contraseña")).toBeHidden();
+
+  await page.goto("/reset/un-token-cualquiera");
+  await expect(page.getByText("No encontramos esta página")).toBeVisible();
+
+  for (const [path, data] of [
+    ["/api/auth/password-reset/request", { email: "ghost@example.com" }],
+    ["/api/auth/password-reset/complete", { token: "x", password: "E2e-pass-1234" }],
+  ] as const) {
+    const res = await request.post(`${BACKEND_URL}${path}`, { data });
+    expect(res.status(), path).toBe(503);
+  }
+});
