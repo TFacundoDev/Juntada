@@ -71,6 +71,15 @@ export function useUrlSync(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gameId, mode, groupFlow, roomCode, groupCode]);
 
+  // Cierra el ciclo de selfNavTargetRef: el efecto de arriba solo lo limpia
+  // cuando cambian gameId/mode/etc., así que tras un navigate propio que sí
+  // llegó a destino (ej. entrar a /game/x/local) la marca quedaba viva, y un
+  // "atrás" real del navegador hacia ese mismo path se leía como navegación
+  // propia: el blocker lo dejaba pasar y nunca aparecía la confirmación.
+  useEffect(() => {
+    if (selfNavTargetRef.current === location.pathname) selfNavTargetRef.current = null;
+  }, [location.pathname]);
+
   // Pushes the checkpoint entry described above the first time midRound ever
   // turns true — not tied to the path-sync effect above, since midRound can
   // flip true without the path itself changing (e.g. an online room's phase
