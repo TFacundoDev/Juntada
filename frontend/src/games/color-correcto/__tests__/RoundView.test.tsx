@@ -47,7 +47,7 @@ function makeRoom(
 }
 
 describe("Encuentra el Color Correcto RoundView — show phase", () => {
-  test("shows the target color swatch", () => {
+  test("shows the target color to memorize", () => {
     render(
       <RoundView
         room={makeRoom("show")}
@@ -59,7 +59,8 @@ describe("Encuentra el Color Correcto RoundView — show phase", () => {
         send={vi.fn()}
       />,
     );
-    expect(screen.getByTestId("target-swatch")).toBeInTheDocument();
+    expect(screen.getByTestId("target-orb")).toBeInTheDocument();
+    expect(screen.getByText("Memorizalo")).toBeInTheDocument();
   });
 });
 
@@ -79,9 +80,10 @@ describe("Encuentra el Color Correcto RoundView — guess phase", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+    await user.click(screen.getByRole("button", { name: "Es este" }));
     expect(send).toHaveBeenCalledWith({ type: "submit_guess", value: expect.stringMatching(/^#[0-9a-f]{6}$/) });
-    expect(screen.getByText("Elección enviada")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Listo · esperando al resto" })).toBeDisabled();
+    expect(screen.getByRole("slider", { name: /Tono/ })).toBeDisabled();
   });
 
   test("a guess already on file (reconnect mid-round) skips straight to the submitted view", () => {
@@ -97,8 +99,10 @@ describe("Encuentra el Color Correcto RoundView — guess phase", () => {
       />,
     );
 
-    expect(screen.getByText("Elección enviada")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Confirmar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Listo · esperando al resto" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Es este" })).not.toBeInTheDocument();
+    // Los deslizadores muestran el intento ya enviado, no el gris del arranque.
+    expect(screen.getByText("#ABCDEF")).toBeInTheDocument();
   });
 
   test("shows a force-finish banner (host only) when someone's offline", async () => {

@@ -30,4 +30,7 @@ export const colorCorrectoGame: GameDef = {
   ConfigPanel,
   RoundView,
   tabbedLobby: true,
+  // Desde compu el resultado va en dos columnas (referencia v2); mostrar y
+  // adivinar se centran a 520 px dentro de ese ancho.
+  wideRoundView: true,
 };

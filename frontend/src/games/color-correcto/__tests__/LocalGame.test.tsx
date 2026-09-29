@@ -3,13 +3,32 @@ import { render, screen, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LocalGame } from "../LocalGame";
 
-async function playColorGuess(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole("button", { name: "Ver el color" }));
-  expect(screen.getByTestId("target-swatch")).toBeInTheDocument();
+// Each round opens with the "Ronda N" intro before the first handoff.
+async function passRoundIntro() {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1500);
+  });
+}
+
+// Show phase (5s) plus the target's dissolve before guessing starts.
+async function passShowPhase() {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(5100);
   });
-  await user.click(screen.getByRole("button", { name: "Confirmar" }));
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(1000);
+  });
+}
+
+async function playColorGuess(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Ver el color" }));
+  expect(screen.getByTestId("target-orb")).toBeInTheDocument();
+  await passShowPhase();
+  await user.click(screen.getByRole("button", { name: "Es este" }));
+  // The panel's confirm bounce plays before the device is handed over.
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(300);
+  });
 }
 
 // A round's comparison rows only show up after a brief "Revelando
@@ -48,6 +67,7 @@ describe("Encuentra el Color Correcto LocalGame", () => {
     await user.click(screen.getByRole("button", { name: "Empezar a jugar" }));
 
     for (let round = 0; round < 3; round++) {
+      await passRoundIntro();
       await playColorGuess(user);
       await advanceRevealCountdown();
       const isLast = round === 2;
@@ -71,6 +91,7 @@ describe("Encuentra el Color Correcto LocalGame", () => {
     await user.click(screen.getByRole("button", { name: "3" }));
     await user.click(screen.getByRole("button", { name: "Empezar a jugar" }));
 
+    await passRoundIntro();
     expect(screen.getByText("Jugador 1")).toBeInTheDocument();
     await playColorGuess(user);
 
@@ -97,15 +118,14 @@ describe("Encuentra el Color Correcto LocalGame", () => {
     await user.click(screen.getByRole("button", { name: "Configuración" }));
     await user.click(screen.getByRole("button", { name: "5s" }));
     await user.click(screen.getByRole("button", { name: "Empezar a jugar" }));
+    await passRoundIntro();
 
     await user.click(screen.getByRole("button", { name: "Ver el color" }));
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(5100); // show phase (5s) ends, guess phase (with its own 5s timer) starts
-    });
-    expect(screen.getByText("Tiempo para adivinar")).toBeInTheDocument();
+    await passShowPhase(); // guess phase (with its own 5s timer) starts
+    expect(screen.getByRole("timer")).toBeInTheDocument();
 
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(5100); // guess timer runs out without clicking "Confirmar"
+      await vi.advanceTimersByTimeAsync(5100); // guess timer runs out without clicking "Es este"
     });
     await advanceRevealCountdown();
 
