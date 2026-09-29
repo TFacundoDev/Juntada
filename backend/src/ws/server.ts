@@ -22,11 +22,17 @@ const { verifyAccessToken } = require("../auth/service/tokenService") as {
 // for the heartbeat below (see HEARTBEAT_INTERVAL_MS).
 type HeartbeatSocket = import("ws").WebSocket & { isAlive?: boolean };
 
-// Behind Render's proxy (and most PaaS), the real client IP is the first
-// entry of x-forwarded-for; fall back to the socket address for local dev.
+// Behind Render's proxy (one hop, matching `trust proxy` in app.ts), the proxy
+// APPENDS the real client address to x-forwarded-for. Only the last entry is
+// therefore trustworthy: everything before it is whatever the client itself
+// sent, so reading the first entry would let anyone dodge every per-IP limit
+// by spoofing that header. Falls back to the socket address for local dev.
 function clientIp(req: IncomingMessage): string {
   const forwarded = req.headers["x-forwarded-for"];
-  if (forwarded) return String(forwarded).split(",")[0].trim();
+  if (forwarded) {
+    const last = String(forwarded).split(",").pop()?.trim();
+    if (last) return last;
+  }
   return req.socket.remoteAddress || "unknown";
 }
 
