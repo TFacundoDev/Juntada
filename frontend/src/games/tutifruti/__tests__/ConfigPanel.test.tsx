@@ -65,6 +65,7 @@ describe("Tutifrutti ConfigPanel", () => {
     const user = userEvent.setup();
     render(<ConfigPanel room={makeRoom({ rounds: 5 })} updateConfig={vi.fn()} />);
 
+    await user.click(screen.getByRole("button", { name: "Reglas" }));
     expect(screen.getByText("Rondas: 5")).toBeInTheDocument();
   });
 
