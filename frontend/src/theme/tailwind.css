@@ -460,11 +460,6 @@
   /* Panel de vidrio de los deslizadores y pastillas oscuras sobre el color. */
   --color-cc-panel: rgba(15, 12, 29, 0.55);
   --color-cc-chip: rgba(0, 0, 0, 0.2);
-  /* Tinta sobre el fondo teñido: la pone ColorWash en --cc-fg / --cc-fg-soft
-     según la luminancia del color (se usan como text-cc-fg / text-cc-fg-soft). */
-  --color-cc-fg: var(--cc-fg, #fff);
-  --color-cc-fg-soft: var(--cc-fg-soft, rgba(255, 255, 255, 0.72));
-
   --font-instrument: "Instrument Serif", Georgia, serif;
 
   /* Cortes de la referencia (celular ≤520, compu ≥900) medidos sobre el ancho
@@ -721,6 +716,14 @@
       transform: translate(var(--cx, 0), 110vh) rotate(var(--cr, 720deg));
     }
   }
+}
+
+/* Tinta sobre el fondo teñido: ColorWash pone --cc-fg / --cc-fg-soft en su
+   raíz según la luminancia del color. `inline` para que cada utilidad
+   (text-cc-fg, text-cc-fg-soft) resuelva la variable donde se usa y no en :root. */
+@theme inline {
+  --color-cc-fg: var(--cc-fg, #fff);
+  --color-cc-fg-soft: var(--cc-fg-soft, rgba(255, 255, 255, 0.72));
 }
 
 /* Textura de grano sobre el color de fondo (ruido SVG, tal cual la referencia). */

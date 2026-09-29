@@ -10,7 +10,8 @@ interface ColorWashProps {
 }
 
 /**
- * El color vive en el fondo: tiñe toda el área del juego (transición de
+ * El color vive en el fondo: tiñe toda la pantalla, detrás del navbar de la
+ * app (que tiene su propio fondo), como #wash de la referencia (transición de
  * 0,5 s), con la textura de grano encima, y deja en --cc-fg / --cc-fg-soft
  * la tinta que se lee sobre ese color (text-cc-fg / text-cc-fg-soft), para
  * que el texto nunca quede ilegible. Lo reciben mostrar, adivinar y resultado.
@@ -24,14 +25,14 @@ export const ColorWash = memo(function ColorWash({ color, dim = false, children 
   return (
     <div
       data-testid="color-wash"
-      className="relative isolate flex min-h-full flex-1 flex-col text-cc-fg transition-colors duration-400 motion-reduce:transition-none"
+      className="relative isolate text-cc-fg transition-colors duration-400 motion-reduce:transition-none"
       style={vars}
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-(--cc-wash) transition-[background-color] duration-500 ease-[ease] motion-reduce:transition-none"
+        className="pointer-events-none fixed inset-0 -z-10 bg-(--cc-wash) transition-[background-color] duration-500 ease-[ease] motion-reduce:transition-none"
       />
-      <div aria-hidden="true" className="cc-grain pointer-events-none absolute inset-0 -z-10 opacity-[.18] mix-blend-overlay" />
+      <div aria-hidden="true" className="cc-grain pointer-events-none fixed inset-0 -z-10 opacity-[.18] mix-blend-overlay" />
       {children}
     </div>
   );
