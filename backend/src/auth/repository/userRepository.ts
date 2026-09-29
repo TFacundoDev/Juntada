@@ -25,9 +25,21 @@ const { UsernameTakenError, EmailTakenError } = require("../ports");
 // https://www.postgresql.org/docs/current/errcodes-appendix.html
 const UNIQUE_VIOLATION = "23505";
 
+interface PgErrorLike {
+  code?: string;
+  constraint_name?: string;
+  message?: string;
+}
+
+// drizzle-orm >= 0.44 envuelve el error del driver en un DrizzleQueryError
+// ("Failed query: ...") y deja el error original de postgres en `.cause`: el
+// código 23505 y el nombre de la constraint viven ahí, no en el envoltorio.
+// Mirando solo `err.code` un usuario o email repetido terminaba en un 500 en
+// vez del 409 tipado (username_taken / email_taken).
 function isUniqueViolation(err: unknown, constraintHint: string): boolean {
-  const pgErr = err as { code?: string; constraint_name?: string; message?: string } | null;
-  if (!pgErr || pgErr.code !== UNIQUE_VIOLATION) return false;
+  const candidates = [err, (err as { cause?: unknown } | null)?.cause] as (PgErrorLike | null | undefined)[];
+  const pgErr = candidates.find(candidate => candidate?.code === UNIQUE_VIOLATION);
+  if (!pgErr) return false;
   const hint = pgErr.constraint_name ?? pgErr.message ?? "";
   return hint.toLowerCase().includes(constraintHint);
 }
@@ -175,4 +187,4 @@ const userRepository: UserRepositoryPort = {
   markPasswordResetTokenUsed,
 };
 
-module.exports = { userRepository };
+module.exports = { userRepository, isUniqueViolation };
