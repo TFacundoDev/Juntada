@@ -75,7 +75,7 @@ export function ResultPhase({ room, me, isHost, send }: Pick<RoundViewProps, "ro
         </PhaseTransition>
       ) : (
         <PhaseTransition phaseKey={`round-${round.roundNumber}`}>
-          <RoundResult room={room} round={round} meId={me?.playerId} isHost={isHost} onShowFinal={revealFinal} send={send} />
+          <RoundResult room={room} round={round} meId={me?.playerId} isHost={isHost} send={send} />
         </PhaseTransition>
       )}
     </>

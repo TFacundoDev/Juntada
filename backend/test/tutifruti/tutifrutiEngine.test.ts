@@ -407,7 +407,7 @@ test("mark_word rejects a vote that isn't true, false or null", () => {
   assert.equal(res.handled, false);
 });
 
-test("show_final_standings is accepted only for the host on the final round in result phase", () => {
+test("show_final_standings opens the final standings only once every online player asked for it", () => {
   const room = makeRoom();
   room.config.rounds = 1;
   startAndConfirmLetter(room);
@@ -418,14 +418,15 @@ test("show_final_standings is accepted only for the host on the final round in r
   engine.handleAction(room, "p2", "confirm_review", {});
   assert.equal(room.phase, "result");
 
-  // Non-host is rejected
-  const guestRes = engine.handleAction(room, "p2", "show_final_standings", {});
-  assert.equal(guestRes.handled, false);
-  assert.equal(engine.getPublicRoundView(room).showFinalStandings, false);
-
-  // Host is accepted
+  // The host alone is not enough
   const hostRes = engine.handleAction(room, "p1", "show_final_standings", {});
   assert.equal(hostRes.handled, true);
+  assert.equal(engine.getPublicRoundView(room).showFinalStandings, false);
+  assert.deepEqual(engine.getPublicRoundView(room).finalVotes, { p1: true });
+
+  // A guest completing the vote opens it
+  const guestRes = engine.handleAction(room, "p2", "show_final_standings", {});
+  assert.equal(guestRes.handled, true);
   assert.equal(room.round.showFinalStandings, true);
   assert.equal(engine.getPublicRoundView(room).showFinalStandings, true);
 });

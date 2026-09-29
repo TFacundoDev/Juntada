@@ -19,14 +19,12 @@ export function RoundResult({
   round,
   meId,
   isHost,
-  onShowFinal,
   send,
 }: {
   room: RoomPublicState;
   round: TutifrutiRoundState;
   meId: string | undefined;
   isHost: boolean;
-  onShowFinal: () => void;
   send: RoundViewProps["send"];
 }) {
   const reduced = usePrefersReducedMotion();
@@ -46,6 +44,10 @@ export function RoundResult({
   // Fijadas al mostrarse: la tabla anima de "antes" a "después" una sola vez.
   const table = useMemo(() => standings(room.players, score, points), [round.roundNumber]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const onlinePlayers = room.players.filter(p => p.online);
+  const finalVotes = onlinePlayers.filter(p => round.finalVotes?.[p.id]).length;
+  const votedFinal = Boolean(meId && round.finalVotes?.[meId]);
+
   return (
     <div ref={rootRef}>
       <RoundBadge round={round} />
@@ -61,28 +63,21 @@ export function RoundResult({
         <div className="@min-tf-compu:sticky @min-tf-compu:top-[var(--jt-content-pad-top)] @min-tf-compu:rounded-[20px] @min-tf-compu:border @min-tf-compu:border-play-card-border @min-tf-compu:bg-play-surface @min-tf-compu:p-[18px]">
           <div className={SECTION_LABEL}>Tabla</div>
           <StandingsBoard before={table.before} after={table.after} meId={meId} counting startDelayMs={700 + chips.length * 90}>
-            {isHost ? (
-              round.isFinalRound ? (
-                <PrimaryButton
-                  weight="bold"
-                  onClick={() => {
-                    send({ type: "show_final_standings" });
-                    onShowFinal();
-                  }}
-                >
+            {round.isFinalRound ? (
+              // Votación como el "Ver podio" de Rayado: se abren cuando todos los conectados lo pidieron.
+              votedFinal ? (
+                <p className="text-center text-sm text-play-muted">{`Listo — esperando a los demás (${finalVotes}/${onlinePlayers.length})`}</p>
+              ) : (
+                <PrimaryButton weight="bold" onClick={() => send({ type: "show_final_standings" })}>
                   Ver resultados finales
                 </PrimaryButton>
-              ) : (
-                <PrimaryButton weight="bold" onClick={() => send({ type: "start_round" })}>
-                  Otra ronda
-                </PrimaryButton>
               )
+            ) : isHost ? (
+              <PrimaryButton weight="bold" onClick={() => send({ type: "start_round" })}>
+                Otra ronda
+              </PrimaryButton>
             ) : (
-              <p className="text-center text-sm text-play-muted">
-                {round.isFinalRound
-                  ? "Se jugaron todas las rondas configuradas — esperando al anfitrión."
-                  : "Esperando a que el anfitrión inicie una nueva ronda..."}
-              </p>
+              <p className="text-center text-sm text-play-muted">Esperando a que el anfitrión inicie una nueva ronda...</p>
             )}
           </StandingsBoard>
         </div>

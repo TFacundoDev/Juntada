@@ -87,6 +87,8 @@ interface TutifrutiRound {
   breakdown: Record<string, Record<string, AnswerBreakdown>> | null;
   reviewConfirmed?: Record<string, boolean>;
   showFinalStandings?: boolean;
+  // Who already asked for the final standings (last round's result screen).
+  finalVotes?: Record<string, boolean>;
   // Who was actually in the room when this round started — scoring and
   // duplicate detection stay pinned to this list for the whole round, not
   // the live room.players, so a player leaving mid-round can't quietly drop
@@ -274,6 +276,10 @@ function finishRound(room: Room): void {
 // everyone sit through the rest of the clock, so that also advances early.
 // Review ends once every online player has confirmed the scores, not just
 // the host — see the "confirm_review" action below.
+function isFinalRound(room: Room): boolean {
+  return room.roundHistory.length >= cfg(room).rounds;
+}
+
 function maybeAdvance(room: Room): void {
   if (!room?.round) return;
   const online = room.players.filter(p => p.online);
@@ -282,6 +288,8 @@ function maybeAdvance(room: Room): void {
     enterReview(room);
   } else if (room.phase === "review" && online.every(p => round(room).reviewConfirmed?.[p.id])) {
     finishRound(room);
+  } else if (room.phase === "result" && isFinalRound(room) && online.every(p => round(room).finalVotes?.[p.id])) {
+    round(room).showFinalStandings = true;
   }
 }
 
@@ -431,12 +439,14 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       return { handled: true };
     }
 
+    // Like Rayado's "Ver podio": every player has to ask for the final
+    // standings, and they open once every online player did (maybeAdvance).
     case "show_final_standings": {
-      if (room.phase !== "result") return { handled: false };
-      if (room.hostId !== playerId) return { handled: false };
-      const isFinalRound = room.roundHistory.length >= cfg(room).rounds;
-      if (!isFinalRound) return { handled: false };
-      r.showFinalStandings = true;
+      if (room.phase !== "result" || !isFinalRound(room)) return { handled: false };
+      if (!room.players.some(p => p.id === playerId)) return { handled: false };
+      if (!r.finalVotes) r.finalVotes = {};
+      r.finalVotes[playerId] = true;
+      maybeAdvance(room);
       return { handled: true };
     }
 
@@ -490,6 +500,7 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
       pointsByPlayer: r.pointsByPlayer,
       breakdown: r.breakdown,
       showFinalStandings: Boolean(r.showFinalStandings),
+      finalVotes: r.finalVotes ?? {},
     };
   }
   return base;

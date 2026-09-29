@@ -78,15 +78,23 @@ describe("Tutifrutti results — round", () => {
 });
 
 describe("Tutifrutti results — final", () => {
-  test("the last round leads to the final standings with 'Jugar de nuevo'", async () => {
+  test("everyone (not just the host) gets 'Ver resultados finales' on the last round and votes with it", async () => {
     const user = userEvent.setup();
-    const send = renderResult({ isFinalRound: true });
+    const send = renderResult({ isFinalRound: true }, false);
     expect(screen.queryByRole("button", { name: "Otra ronda" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Ver resultados finales" }));
     expect(send).toHaveBeenCalledWith({ type: "show_final_standings" });
+  });
 
-    // The curtain shows a loading message while it covers the screen, then lifts on the standings.
-    expect(await screen.findByText("Cargando resultados finales...", {}, { timeout: 1000 })).toBeInTheDocument();
+  test("after voting it shows how many are still missing", () => {
+    renderResult({ isFinalRound: true, finalVotes: { p1: true } });
+    expect(screen.queryByRole("button", { name: "Ver resultados finales" })).not.toBeInTheDocument();
+    expect(screen.getByText(/Listo — esperando a los demás \(1\/2\)/)).toBeInTheDocument();
+  });
+
+  test("the final standings show 'Jugar de nuevo' for the host once the server opens them", async () => {
+    const user = userEvent.setup();
+    const send = renderResult({ isFinalRound: true, showFinalStandings: true });
     expect(await screen.findByRole("heading", { name: "Fin del juego" }, { timeout: 3000 })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Jugar de nuevo" }));
     expect(send).toHaveBeenCalledWith({ type: "new_game" });

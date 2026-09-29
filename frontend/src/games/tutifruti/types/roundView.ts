@@ -36,6 +36,8 @@ export interface TutifrutiRoundState {
   pointsByPlayer?: Record<string, number> | null;
   breakdown?: Record<string, Record<string, TutifrutiAnswerBreakdown>> | null;
   showFinalStandings?: boolean;
+  /** Quiénes ya pidieron ver los resultados finales (última ronda). */
+  finalVotes?: Record<string, boolean>;
 }
 
 export interface TutifrutiPrivateRole {
