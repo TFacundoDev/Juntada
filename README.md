@@ -251,6 +251,10 @@ pnpm test:e2e
 cuenta, y sube el límite de registros del backend (`AUTH_RATE_LIMIT_MAX`) solo
 para esa corrida. Para usar otra base: `E2E_DATABASE_URL=postgres://...`.
 
+Los e2e **no corren en el CI** (suman varios minutos a cada push), así que
+conviene correrlos en local antes de mergear cambios de auth, navegación,
+salas o grupos: es lo único que prueba esos flujos de punta a punta.
+
 ## Integración continua
 
 `.github/workflows/ci.yml` corre lint, typecheck y los tests de backend y
