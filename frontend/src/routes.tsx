@@ -10,6 +10,7 @@ import { LocalGamePage } from "./pages/game/LocalGamePage";
 import { RoomPage } from "./pages/game/RoomPage";
 import { GroupPage } from "./pages/game/GroupPage";
 import { ResetPasswordPage } from "./features/auth/ResetPasswordPage";
+import { PASSWORD_RESET_ENABLED } from "./features/auth/config";
 
 // Route tree derived from ROUTES (routing/appRoutes.ts) — the single source of
 // truth for the app's path scheme. App itself stays a single, non-remounting
@@ -71,11 +72,9 @@ export const routes: RouteObject[] = [
         path: ROUTES.join,
         element: <JoinRedirect />,
       },
-      {
-        id: "resetPassword",
-        path: ROUTES.resetPassword,
-        element: <ResetPasswordPage />,
-      },
+      // Apagada junto con el link "Olvidé mi contraseña": sin esto /reset/:token
+      // seguiría abierta y cae en el NotFound como cualquier ruta inexistente.
+      ...(PASSWORD_RESET_ENABLED ? [{ id: "resetPassword", path: ROUTES.resetPassword, element: <ResetPasswordPage /> }] : []),
       {
         path: "*",
         element: <NotFoundScreen />,
