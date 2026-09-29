@@ -58,16 +58,21 @@ describe("Tutifrutti review — votes", () => {
 
   test("a word with the wrong letter is stamped NO VALE from the start", () => {
     renderReview({ answers: { p2: { nombre: "Beto" } } });
-    expect(screen.getByText("no empieza con A")).toBeInTheDocument();
     expect(screen.getByText("NO VALE")).toHaveAttribute("aria-hidden", "false");
+  });
+
+  test("no muestra etiquetas de 'tuya' ni de 'no empieza con la letra'", () => {
+    renderReview({ answers: { p1: { nombre: "Ana" }, p2: { nombre: "Beto" } } });
+    expect(screen.queryByText("tuya")).not.toBeInTheDocument();
+    expect(screen.queryByText(/no empieza con/)).not.toBeInTheDocument();
   });
 });
 
 describe("Tutifrutti review — bar", () => {
-  test("warns about unvoted words (singular/plural) and confirms", async () => {
+  test("confirma la revisión y no muestra el aviso de palabras sin votos", async () => {
     const user = userEvent.setup();
     const send = renderReview({ answers, marks: { p2: { nombre: { p1: true } } } });
-    expect(screen.getByText("1 palabra sin votos: cuentan como válidas")).toBeInTheDocument();
+    expect(screen.queryByText(/sin votos/)).not.toBeInTheDocument();
     expect(screen.getByText(/Confirmaron:/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Confirmar revisión" }));
     expect(send).toHaveBeenCalledWith({ type: "confirm_review" });

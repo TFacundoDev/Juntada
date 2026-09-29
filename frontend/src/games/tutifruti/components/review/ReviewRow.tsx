@@ -15,7 +15,6 @@ const VOTE_BUTTON =
  */
 export function ReviewRow({
   row,
-  letter,
   author,
   nameOf,
   locked,
@@ -25,7 +24,6 @@ export function ReviewRow({
   onVote,
 }: {
   row: ReviewRowModel;
-  letter: string;
   /** Solo con config.showAuthor. */
   author: string | null;
   nameOf: (id: string) => string;
@@ -54,14 +52,7 @@ export function ReviewRow({
           {row.word}
         </span>
         {author !== null && <span className="ml-1.5 text-xs text-play-muted">{author}</span>}
-        <ReviewTags
-          mine={row.mine}
-          duplicate={row.duplicate}
-          wrongLetter={row.wrongLetter}
-          unique={row.unique}
-          letter={letter}
-          animate={onScreen && !reduced}
-        />
+        <ReviewTags duplicate={row.duplicate} unique={row.unique} animate={onScreen && !reduced} />
         <VoterDots votes={row.votes} nameOf={nameOf} animate={onScreen && !reduced} />
       </div>
       <VerdictStamp valid={row.valid} visible={row.stampVisible} onScreen={onScreen} reduced={reduced} />

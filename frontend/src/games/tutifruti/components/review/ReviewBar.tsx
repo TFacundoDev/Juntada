@@ -4,7 +4,6 @@ import { StickyActionBar } from "../../../../components/setup/StickyActionBar";
 import { PrimaryButton } from "../../../../components/game-kit/PrimaryButton";
 import { avatarBgClass } from "../../utils/avatarColorClass";
 import { useTutifrutiSfxContext } from "../../hooks/tutifrutiSfxContext";
-import { unvotedNote } from "../../utils/review";
 
 export interface ConfirmDot {
   id: string;
@@ -14,17 +13,14 @@ export interface ConfirmDot {
 
 /**
  * Barra de abajo de la revisión (.rev-bar de la referencia), sticky como
- * último elemento del flujo: el aviso de palabras sin votos, quiénes ya
- * confirmaron y el botón de confirmar.
+ * último elemento del flujo: quiénes ya confirmaron y el botón de confirmar.
  */
 export function ReviewBar({
-  unvoted,
   players,
   iConfirmed,
   animate,
   onConfirm,
 }: {
-  unvoted: number;
   players: readonly ConfirmDot[];
   iConfirmed: boolean;
   animate: boolean;
@@ -35,9 +31,6 @@ export function ReviewBar({
       placement="flow"
       className="-mx-4 bg-[linear-gradient(transparent,var(--jt-bg)_30%)] px-4 pt-2.5 pb-[calc(14px+env(safe-area-inset-bottom))] @min-tf-tablet:px-[max(16px,calc(50%-264px))] landscape-short:m-0 landscape-short:mt-auto landscape-short:flex landscape-short:items-center landscape-short:gap-2.5 landscape-short:self-end landscape-short:bg-none landscape-short:px-0 landscape-short:pt-1.5 landscape-short:pb-2.5"
     >
-      <p aria-live="polite" className="mb-1.5 min-h-4 text-center text-xs font-semibold text-play-warn landscape-short:hidden">
-        {iConfirmed ? "" : unvotedNote(unvoted)}
-      </p>
       <div className="mb-2 flex items-center justify-center gap-1.5 text-xs font-bold text-play-muted landscape-short:m-0 landscape-short:rounded-full landscape-short:bg-[rgba(23,19,41,0.95)] landscape-short:px-2.5 landscape-short:py-1">
         Confirmaron:
         {players.map(p => (

@@ -42,7 +42,7 @@ export function ReviewCard({
         <button type="button" className={PAGE_BUTTON} onClick={onPrev} disabled={index === 0} aria-label="Categoría anterior">
           ‹
         </button>
-        <span className="flex-1 font-unbounded text-base font-extrabold">
+        <span className="flex-1 font-unbounded text-[13px] font-extrabold @min-tf-tablet:text-base">
           {category.icon ? `${category.icon} ` : ""}
           {category.label}
         </span>
