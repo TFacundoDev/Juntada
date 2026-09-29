@@ -170,7 +170,7 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
     vi.useRealTimers();
   });
 
-  test("the host sees 'Siguiente ronda' before the round limit, or 'Nueva partida' once it's reached", async () => {
+  test("the host sees 'Siguiente ronda' before the round limit; after the last one, the final offers 'Nueva partida'", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { rerender } = render(
       <RoundView
@@ -186,6 +186,7 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
     await act(() => vi.advanceTimersByTimeAsync(6000)); // the whole reveal
     expect(screen.getByRole("button", { name: "Siguiente ronda" })).toBeInTheDocument();
 
+    const send = vi.fn();
     rerender(
       <RoundView
         room={makeRoom("result", { playMode: "rounds", roundLimit: 3, roundsPlayed: 3 }, { playMode: "rounds", roundLimit: 3 }, 1)}
@@ -194,10 +195,12 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
         myRole={null}
         wordReveal={{ target: "#336699" }}
         isHost={true}
-        send={vi.fn()}
+        send={send}
       />,
     );
-    expect(screen.getByRole("button", { name: "Nueva partida" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ver cómo terminó" }));
+    await userEvent.click(screen.getByRole("button", { name: "Nueva partida" }));
+    expect(send).toHaveBeenCalledWith({ type: "new_game" });
     vi.useRealTimers();
   });
 

@@ -9,7 +9,7 @@ import { ResultActions } from "../result/ResultActions";
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 /** El resultado online: arma los datos de la sala para ResultScreen y sus acciones. */
-export function OnlineResult({ room, me, wordReveal, isHost, send }: RoundViewProps) {
+export function OnlineResult({ room, me, wordReveal, isHost, send, onShowFinal }: RoundViewProps & { onShowFinal: () => void }) {
   const round = room.round as ColorCorrectoRoundView;
   const target = (wordReveal as ColorCorrectoReveal | null)?.target ?? round.target ?? "#808080";
   const gameOver = round.playMode === "rounds" && (round.roundsPlayed ?? 0) >= (round.roundLimit ?? Infinity);
@@ -35,11 +35,12 @@ export function OnlineResult({ room, me, wordReveal, isHost, send }: RoundViewPr
           shown={shown}
           animate={animate}
           next={
-            isHost
-              ? gameOver
-                ? { label: "Nueva partida", onClick: () => send({ type: "new_game" }) }
-                : { label: "Siguiente ronda", onClick: () => send({ type: "start_round" }) }
-              : null
+            // En la última ronda todos pueden pasar a ver el final.
+            gameOver
+              ? { label: "Ver cómo terminó", onClick: onShowFinal }
+              : isHost
+                ? { label: "Siguiente ronda", onClick: () => send({ type: "start_round" }) }
+                : null
           }
           waiting="Esperando que el anfitrión inicie otra ronda"
         >

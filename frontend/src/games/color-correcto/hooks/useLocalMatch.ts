@@ -3,6 +3,7 @@ import { INTRO_MS, randomTargetColor, scoreGuess, SHOW_SECONDS } from "@juntada/
 import { usePrefersReducedMotion } from "../../../components/game-kit/hooks/usePrefersReducedMotion";
 import { NEUTRAL_HSL, hexFromHsl } from "../components/ColorPicker";
 import type { Phase } from "../types/localGame";
+import type { PlayedRound } from "../utils/final";
 
 const SHOW_DURATION_MS = SHOW_SECONDS * 1000;
 // Lo que dura el rebote del panel al confirmar antes de pasar el celular.
@@ -27,6 +28,8 @@ export function useLocalMatch() {
   const [locked, setLocked] = useState(false);
   const [roundGuesses, setRoundGuesses] = useState<string[]>([]);
   const [totals, setTotals] = useState<number[][]>([]);
+  // Cada ronda jugada, para la paleta del final (ids = posición del jugador).
+  const [history, setHistory] = useState<PlayedRound[]>([]);
   const [showEndsAt, setShowEndsAt] = useState(0);
   const [guessEndsAt, setGuessEndsAt] = useState<number | null>(null);
 
@@ -105,10 +108,12 @@ export function useLocalMatch() {
     roundGuesses,
     roundScores,
     totals,
+    history,
     showEndsAt,
     guessEndsAt,
     startGame: () => {
       setTotals(names.map(() => []));
+      setHistory([]);
       startNewRound(1);
     },
     beginTurn: () => {
@@ -122,13 +127,19 @@ export function useLocalMatch() {
     },
     nextAfterRoundResult: () => {
       setTotals(t => t.map((row, i) => [...row, roundScores[i]]));
+      setHistory(h => [
+        ...h,
+        {
+          target,
+          guesses: Object.fromEntries(roundGuesses.map((g, i) => [String(i), g])),
+          scores: Object.fromEntries(roundScores.map((sc, i) => [String(i), sc])),
+        },
+      ]);
       if (roundNumber >= rounds) setPhase("final");
       else startNewRound(roundNumber + 1);
     },
-    playAgain: () => {
-      setTotals(names.map(() => []));
-      startNewRound(1);
-    },
+    /** "Nueva partida": vuelve a armar jugadores y configuración, como el lobby online. */
+    newGame: () => setPhase("setup"),
   };
 }
 

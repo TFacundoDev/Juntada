@@ -28,7 +28,7 @@ export function LocalRoundResult({ match }: { match: LocalMatch }) {
         <ResultActions
           shown={shown}
           animate={animate}
-          next={{ label: roundNumber >= rounds ? "Ver resultados" : "Siguiente ronda", onClick: match.nextAfterRoundResult }}
+          next={{ label: roundNumber >= rounds ? "Ver cómo terminó" : "Siguiente ronda", onClick: match.nextAfterRoundResult }}
         />
       )}
     />

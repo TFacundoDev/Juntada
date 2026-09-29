@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { T } from "../../theme/styles/classes";
 import { StartButton } from "../../components/setup/StartButton";
-import { ConfirmBackButton } from "../../components/game-kit/ConfirmBackButton";
 import { SetupTabs, type SetupTab } from "../../components/setup/SetupTabs";
 import { StickyActionBar } from "../../components/setup/StickyActionBar";
 import { useColorCorrectoSfx } from "./hooks/useColorCorrectoSfx";
@@ -12,7 +11,7 @@ import { hexFromHsl } from "./components/ColorPicker";
 import { LocalRoundResult } from "./components/local/LocalRoundResult";
 import { PlayersConfig } from "./components/PlayersConfig";
 import { GuessTimerConfig } from "./components/GuessTimerConfig";
-import { Leaderboard } from "./components/Leaderboard";
+import { LocalFinal } from "./components/local/LocalFinal";
 import { GameStage } from "./components/GameStage";
 import { RoundIntro } from "./components/intro/RoundIntro";
 import { ShowScreen } from "./components/show/ShowScreen";
@@ -103,34 +102,5 @@ function LocalRound({ match }: { match: LocalMatch }) {
     <GameStage wash={wash} dim={dim} round={phase === "final" ? null : info} screenKey={key}>
       {node}
     </GameStage>
-  );
-}
-
-// El final (paleta de la partida) lo reemplaza la fase 4.
-function LocalFinal({ match }: { match: LocalMatch }) {
-  const standings = match.names
-    .map((name, i) => {
-      const playerScores = match.totals[i] ?? [];
-      const total = playerScores.reduce((a, b) => a + b, 0);
-      const avg = playerScores.length ? Math.round((total / playerScores.length) * 100) / 100 : 0;
-      return { id: name, name, score: avg };
-    })
-    .sort((a, b) => b.score - a.score);
-
-  return (
-    <div>
-      <Leaderboard standings={standings} finished />
-      <div className="mt-3.5">
-        <StartButton onClick={match.playAgain}>Jugar de nuevo</StartButton>
-      </div>
-      <ConfirmBackButton
-        title="¿Volver a jugadores?"
-        message="Se pierde el resultado de esta partida."
-        confirmLabel="Volver"
-        onConfirm={() => match.setPhase("setup")}
-      >
-        Volver a jugadores
-      </ConfirmBackButton>
-    </div>
   );
 }

@@ -11,6 +11,7 @@ import { ShowScreen } from "./components/show/ShowScreen";
 import { GuessScreen } from "./components/guess/GuessScreen";
 import { ReconnectNotice } from "./components/guess/ReconnectNotice";
 import { OnlineResult } from "./components/online/OnlineResult";
+import { OnlineFinal } from "./components/online/OnlineFinal";
 import { NEUTRAL_HSL, hexFromHsl } from "./components/ColorPicker";
 import type { RoundInfo } from "./utils/roundText";
 
@@ -31,6 +32,8 @@ function OnlineRound(props: RoundViewProps) {
   const role = myRole as ColorCorrectoPrivateRole | null;
   const [guessValue, setGuessValue] = useState(NEUTRAL_HSL);
   const [guessSubmitted, setGuessSubmitted] = useState(false);
+  // En qué resultado se pidió ver el final (el de la última ronda).
+  const [finalOf, setFinalOf] = useState<number | null>(null);
 
   // Un private_role nuevo llega en cada ronda: el selector vuelve al gris.
   // Si al reconectar en plena elección ya había un intento guardado, se ve
@@ -93,14 +96,16 @@ function OnlineRound(props: RoundViewProps) {
           />
         ),
       };
+    const resultOf = room.roundHistory?.length ?? 0;
+    if (finalOf === resultOf) return { key: "final", wash: null, node: <OnlineFinal {...props} /> };
     // Una clave por ronda: la revelación corre una vez por resultado, aunque
     // lleguen actualizaciones de la sala mientras se muestra.
-    return { key: `result-${room.roundHistory?.length ?? 0}`, wash: null, node: <OnlineResult {...props} /> };
+    return { key: `result-${resultOf}`, wash: null, node: <OnlineResult {...props} onShowFinal={() => setFinalOf(resultOf)} /> };
   };
 
   const { key, wash, dim, node } = screen();
   return (
-    <GameStage wash={wash} dim={dim} round={info} screenKey={key}>
+    <GameStage wash={wash} dim={dim} round={key === "final" ? null : info} screenKey={key}>
       {node}
     </GameStage>
   );

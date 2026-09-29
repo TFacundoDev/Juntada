@@ -44,11 +44,11 @@ export function Confetti({ colors }: { colors: string[] }) {
               "--cr": `${p.rot}deg`,
               "--piece": p.color,
               "--left": `${p.left}vw`,
-              animationDuration: `${p.ms}ms`,
-              animationDelay: `${p.delay}ms`,
+              "--ms": `${p.ms}ms`,
+              "--d": `${p.delay}ms`,
             } as CSSProperties
           }
-          className="pointer-events-none fixed top-[-20px] left-(--left) z-40 h-3.5 w-[9px] rounded-[2px] bg-(--piece) animate-cc-confetti [animation-fill-mode:both]"
+          className="pointer-events-none fixed top-[-20px] left-(--left) z-40 h-3.5 w-[9px] rounded-[2px] bg-(--piece) animate-cc-confetti [animation-delay:var(--d)] [animation-duration:var(--ms)] [animation-fill-mode:both]"
         />
       ))}
     </div>

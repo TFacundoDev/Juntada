@@ -71,12 +71,17 @@ describe("Encuentra el Color Correcto LocalGame", () => {
       await playColorGuess(user);
       await advanceRevealCountdown();
       const isLast = round === 2;
-      await user.click(screen.getByRole("button", { name: isLast ? "Ver resultados" : "Siguiente ronda" }));
+      await user.click(screen.getByRole("button", { name: isLast ? "Ver cómo terminó" : "Siguiente ronda" }));
     }
 
-    expect(screen.getByText("Ganador")).toBeInTheDocument();
-    expect(screen.getByText("Tabla de puntuación")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Jugar de nuevo" })).toBeInTheDocument();
+    // The final: who won and the palette with one row per round.
+    expect(screen.getByRole("heading", { name: "Ganó Jugador 1" })).toBeInTheDocument();
+    expect(screen.getByText(/en 3 rondas · la paleta de la partida:/)).toBeInTheDocument();
+    expect(screen.getByText("R3")).toBeInTheDocument();
+
+    // "Nueva partida" goes back to setting up players, like the online lobby.
+    await user.click(screen.getByRole("button", { name: "Nueva partida" }));
+    expect(screen.getByRole("button", { name: "Empezar a jugar" })).toBeInTheDocument();
     vi.useRealTimers();
   });
 
