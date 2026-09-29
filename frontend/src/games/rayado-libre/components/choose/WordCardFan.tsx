@@ -13,6 +13,7 @@ import {
   fanTransform,
   stripeColor,
 } from "../../utils/wordFan";
+import { usePrefersReducedMotion } from "../../../../components/game-kit/hooks/usePrefersReducedMotion";
 import { useRayadoSfxContext } from "../../hooks/rayadoSfxContext";
 
 interface WordCardFanProps {
@@ -39,6 +40,8 @@ export function WordCardFan({ words, onChoose }: WordCardFanProps) {
   const baseId = useId();
   // Movimiento reducido / sin Web Animations / recién vuelto de otra app: sin animaciones.
   const animated = useMountMotion();
+  // El levantar con el mouse es una acción del usuario, no una novedad: no depende de la ventana de "recién vuelto de otra app" que decide `animated`.
+  const reducedMotion = usePrefersReducedMotion();
 
   // Entrada: una tras otra desde abajo, cada una con su "tac".
   useEffect(() => {
@@ -73,7 +76,7 @@ export function WordCardFan({ words, onChoose }: WordCardFanProps) {
   }, [chosen]);
 
   const lift = (i: number, up: boolean) => {
-    if (chosen !== null || !animated) return;
+    if (chosen !== null || reducedMotion) return;
     cards.current[i]?.animate?.(cardLift(fanTransform(i), up), { duration: 160, fill: "forwards" });
   };
 
