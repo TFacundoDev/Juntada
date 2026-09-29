@@ -4,6 +4,7 @@ import { usePrefersReducedMotion } from "../../../../components/game-kit/hooks/u
 import { useTutifrutiSfxContext } from "../../hooks/tutifrutiSfxContext";
 import { letterVerdict, type LetterVerdict } from "../../utils/writing";
 import type { TutifrutiCategory } from "../../types/roundView";
+import { TUTIFRUTI_MAX_ANSWER_LENGTH } from "@juntada/shared-types";
 
 // El chequeo de letra espera a que se deje de tipear (checkInput de la referencia).
 const CHECK_DELAY_MS = 450;
@@ -106,7 +107,7 @@ export function CategoryField({
           disabled={locked}
           aria-labelledby={nameId}
           aria-invalid={verdict === "bad"}
-          maxLength={60}
+          maxLength={TUTIFRUTI_MAX_ANSWER_LENGTH}
           autoComplete="off"
           autoCapitalize="words"
           spellCheck={false}

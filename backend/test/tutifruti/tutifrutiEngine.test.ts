@@ -1,6 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const engine = require("../../src/games/tutifruti/engine");
+const { TUTIFRUTI_MAX_ANSWER_LENGTH } = require("@juntada/shared-types");
 
 interface TestPlayer {
   id: string;
@@ -142,7 +143,7 @@ test("confirm_letter without reroll moves to writing and starts the timer", () =
   assert.ok(room.round.timerEnd);
 });
 
-test("submit_answers stores only known category ids, trimmed to 60 chars", () => {
+test("submit_answers stores only known category ids, trimmed to the max answer length", () => {
   const room = makeRoom();
   startAndConfirmLetter(room);
   const catId = room.round.categories[0].id;
@@ -150,7 +151,7 @@ test("submit_answers stores only known category ids, trimmed to 60 chars", () =>
 
   const res = engine.handleAction(room, "p1", "submit_answers", { answers: { [catId]: longWord, bogus_cat: "y" } });
   assert.equal(res.handled, true);
-  assert.equal(room.round.answers.p1[catId].length, 60);
+  assert.equal(room.round.answers.p1[catId].length, TUTIFRUTI_MAX_ANSWER_LENGTH);
   assert.equal(room.round.answers.p1.bogus_cat, undefined);
 });
 
