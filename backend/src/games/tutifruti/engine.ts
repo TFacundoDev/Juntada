@@ -8,7 +8,7 @@
 // categories, ends by timer or "basta") -> review (mark valid/invalid) ->
 // result (points for the round + running standings).
 
-import type { Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import type { AnswerBreakdown } from "@juntada/tutifruti-scoring";
 
@@ -329,7 +329,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       if (playerId !== room.hostId) return { handled: false };
       resetProgress(room);
       room.round = null;
-      room.phase = "lobby";
+      room.phase = ROOM_PHASE.LOBBY;
       room.players.forEach(p => {
         p.ready = false;
       });

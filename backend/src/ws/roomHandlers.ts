@@ -4,7 +4,7 @@
 // roomService/the room's engine — no game rules live here. Group-anchored
 // concerns (create_group, join_instance, ...) live in groupHandlers.ts.
 
-import type { Room, ClientMessage } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room, type ClientMessage } from "@juntada/shared-types";
 import type { ClientInfo } from "../state/roomStore";
 import type { GameEngine } from "../games/engineTypes";
 import { logger } from "../logger";
@@ -135,7 +135,7 @@ function updateConfig(ws: WS, msg: Extract<ClientMessage, { type: "update_config
   // message (or a modified client) from editing config the round already
   // committed to (e.g. Ruleta's entries/mode) out from under an in-progress
   // round, desyncing what each client shows.
-  if (room.phase !== "lobby") return;
+  if (room.phase !== ROOM_PHASE.LOBBY) return;
   roomService.updateConfig(room, msg.config);
   broadcastState(room);
 }
@@ -148,7 +148,7 @@ function startRoundHandler(ws: WS, msg: ClientMessage, info: ClientInfo): void {
   // stale/duplicate/replayed message arrived mid-round — letting it through
   // would make the engine rebuild round state on top of an in-progress one
   // (wiping a bracket's reported results, a Ruleta spin, a board mid-move).
-  if (room.phase !== "lobby" && room.phase !== "result") return;
+  if (room.phase !== ROOM_PHASE.LOBBY && room.phase !== ROOM_PHASE.RESULT) return;
   const engine = getEngine(room.gameType);
   if (!engine) return;
   const minPlayers = engine.minPlayers ?? 2;
@@ -216,7 +216,7 @@ function backToLobby(ws: WS, msg: ClientMessage, info: ClientInfo): void {
   const room = rooms.get(info.roomCode ?? "");
   if (!room || !room.players.some(p => p.id === info.playerId)) return;
   stopTimer(room.code);
-  room.phase = "lobby";
+  room.phase = ROOM_PHASE.LOBBY;
   room.round = null;
   // "Volver al lobby" interrupts the match entirely, not just the current
   // round — the next "Iniciar ronda" from the lobby is a brand-new match, so

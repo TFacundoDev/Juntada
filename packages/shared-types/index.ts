@@ -373,6 +373,16 @@ export interface PublicPlayer extends Player {
   hasVoted: boolean;
 }
 
+// Fases genéricas de una sala: las que conocen roomService y los handlers de ws,
+// comunes a todos los juegos. Cada juego suma las suyas ("writing", "guess"...),
+// por eso `Room.phase` sigue siendo string; esto solo evita repetir "lobby" como
+// literal, donde un typo no falla al compilar.
+export const ROOM_PHASE = {
+  LOBBY: "lobby",
+  RESULT: "result",
+} as const;
+export type RoomPhase = (typeof ROOM_PHASE)[keyof typeof ROOM_PHASE];
+
 export interface Room {
   code: string;
   name: string;

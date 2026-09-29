@@ -6,7 +6,7 @@
 // agree: rematch reuses the generic "player_ready" action (checked off once
 // each, same as Impostor's ready-up), and reset uses its own vote list.
 
-import type { Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
 import type { GameEngine } from "../engineTypes";
 
 const { checkWinner } = require("@juntada/tateti-board") as typeof import("@juntada/tateti-board");
@@ -89,7 +89,7 @@ function maybeAdvance(room: Room): void {
       // actually join — roomService.joinRoom only allows joining while
       // phase is "lobby".
       room.round = null;
-      room.phase = "lobby";
+      room.phase = ROOM_PHASE.LOBBY;
       cfg(room).resetVotes = [];
       room.players.forEach(p => {
         p.ready = false;

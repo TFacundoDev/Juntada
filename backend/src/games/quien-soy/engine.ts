@@ -36,7 +36,7 @@
 // persists across matches until "new_game" resets it, same as Ta-Te-Ti's
 // local scoreboard brought online.
 
-import type { Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
 import type { GameEngine } from "../engineTypes";
 import {
   CATEGORIES,
@@ -535,7 +535,7 @@ function newGame(room: Room, playerId: string): { handled: boolean } {
   if (playerId !== room.hostId) return { handled: false };
   resetProgress(room);
   room.round = null;
-  room.phase = "lobby";
+  room.phase = ROOM_PHASE.LOBBY;
   room.players.forEach(p => {
     p.ready = false;
   });

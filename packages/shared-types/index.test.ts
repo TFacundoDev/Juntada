@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SCHEMAS } from "./index";
+import { ROOM_PHASE, SCHEMAS } from "./index";
 
 describe("SCHEMAS.join_room", () => {
   it("accepts a valid room code and name", () => {
@@ -89,5 +89,12 @@ describe("SCHEMAS.show_final_standings", () => {
 
   it("rejects invalid type or extra fields if strictly parsed", () => {
     expect(SCHEMAS.show_final_standings.safeParse({ type: "other" }).success).toBe(false);
+  });
+});
+
+describe("ROOM_PHASE", () => {
+  it("expone las fases genéricas con los mismos valores que viajan por la red", () => {
+    expect(ROOM_PHASE.LOBBY).toBe("lobby");
+    expect(ROOM_PHASE.RESULT).toBe("result");
   });
 });
