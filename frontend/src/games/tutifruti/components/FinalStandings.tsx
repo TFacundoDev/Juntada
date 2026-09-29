@@ -19,13 +19,13 @@ export function FinalStandings({
   isHost: boolean;
   send: RoundViewProps["send"];
 }) {
-  const score = (room.config.score as Record<string, number>) || {};
+  const score = room.config.score as Record<string, number> | undefined;
   const entries: ScoreboardEntry[] = useMemo(
     () =>
       room.players.map(p => ({
         id: p.id,
         name: p.name,
-        score: score[p.id] ?? 0,
+        score: score?.[p.id] ?? 0,
         isMe: p.id === meId,
       })),
     [room.players, score, meId],

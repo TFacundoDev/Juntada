@@ -85,14 +85,14 @@ export function PodiumBoard({ entries, colors = DEFAULT_COLORS }: { entries: Sco
           return (
             <div key={entry.id} className="flex flex-col items-center gap-2">
               <Avatar name={entry.name} size={36} />
-              <p className="m-0 max-w-[84px] overflow-hidden text-ellipsis whitespace-nowrap text-center text-xs font-bold @min-[1024px]:max-w-[110px] @min-[1024px]:text-sm">
+              <p className="m-0 max-w-[84px] overflow-hidden text-ellipsis whitespace-nowrap text-center text-xs font-bold min-[1024px]:max-w-[110px] min-[1024px]:text-sm">
                 {entry.name}
                 {entry.isMe && " (vos)"}
               </p>
-              <div className="gk-podium-bar min-h-[56px] @min-[1024px]:min-h-[75px]" style={barStyle}>
+              <div className="gk-podium-bar min-h-[56px] min-[1024px]:min-h-[75px]" style={barStyle}>
                 {rank + 1}
               </div>
-              <p className="m-0 text-xs font-extrabold @min-[1024px]:text-sm" style={{ color: colors[rank] }}>
+              <p className="m-0 text-xs font-extrabold min-[1024px]:text-sm" style={{ color: colors[rank] }}>
                 {entry.score} pts
               </p>
             </div>

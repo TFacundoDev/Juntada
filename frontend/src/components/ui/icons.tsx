@@ -262,6 +262,7 @@ export function SoundOffIcon({ size = 16, color = "currentColor", strokeWidth = 
       viewBox="0 0 24 24"
       fill="none"
       stroke={color}
+      strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
       style={{ display: "block" }}
