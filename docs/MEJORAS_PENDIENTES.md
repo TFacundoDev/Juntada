@@ -30,9 +30,11 @@ Mientras se use una sola instancia (que es el caso hoy) está bien; si algún d�
 
 `backend/src/app.ts` usa `express-rate-limit` con el store por defecto (en memoria del proceso). Funciona bien con una sola instancia (el caso hoy), pero si algún día se escala a más de una instancia detrás de un load balancer, cada una lleva su propio conteo — un atacante podría esquivar el límite repartiendo pedidos entre instancias. Solución cuando haga falta: un store compartido (Redis, ya soportado opcionalmente en el proyecto) en vez de memoria.
 
-## Content-Security-Policy — deliberadamente no configurada
+## ✅ Content-Security-Policy — resuelto
 
-`helmet` está activo (`backend/src/app.ts`) con `contentSecurityPolicy: false` a propósito: la CSP por defecto bloquea el atributo `style="..."` sin `'unsafe-inline'`, y este proyecto usa `style={{...}}` inline en React por todos lados — activarla tal cual rompería visualmente toda la app. Armar una CSP real es su propio trabajo (nonces para `<script>`, decidir qué hacer con `style-src`), no algo para colar de paso. Si en algún momento se migra el styling a Tailwind (className en vez de atributos `style` inline), ese problema desaparece solo como efecto secundario — pero no es motivo suficiente por sí solo para justificar esa migración.
+`helmet` corre en `backend/src/app.ts` con una CSP propia: `script-src 'self'` (la app no tiene scripts inline ni de terceros), `connect-src` con `ws:`/`wss:` para el socket, Google Fonts como único origen externo y `object-src 'none'`. La única concesión es `style-src 'unsafe-inline'`, necesaria por los `style={{...}}` de React; no permite ejecutar scripts. Si el styling migra por completo a Tailwind, se puede quitar.
+
+**Pendiente de verificar:** probar una partida online de Recámara (usa `dangerouslySetInnerHTML`) y confirmar en staging que Google Fonts carga bajo la política.
 
 ## Imágenes de juegos — evaluar un servicio externo (Cloudinary o similar)
 
@@ -56,3 +58,27 @@ Este es un proyecto propio, no una mejora incremental — planificarlo aparte cu
 - **Dominio propio** (ej. `juntada.com` vía Cloudflare) — puramente cosmético, no afecta rendimiento. Costo aproximado: 10-15 USD/año.
 - **Plan pago de Render** — mejora rendimiento real (no se duerme, más RAM/CPU). Costo aproximado: 7-25 USD/mes según el tier. Independiente de comprar un dominio.
 - **Docker** — no resuelve ningún problema funcional hoy (Render ya buildea el proyecto Node sin él), pero es una inversión de aprendizaje/portabilidad válida si en algún momento interesa como ejercicio.
+
+## Seguridad — auditoría del 2026-09-29
+
+### ✅ Resuelto
+
+- **IP real del cliente:** `trust proxy = 1` en `app.ts`, y en el WebSocket la IP sale de la última entrada de `x-forwarded-for` (la primera la puede escribir el cliente).
+- **CORS** apagado en producción sin `CORS_ORIGIN`.
+- **Validación de env en producción:** exige `DATABASE_URL` y dos secretos JWT distintos de 32+ caracteres.
+- **Login** sin filtración por timing (hash dummy si el usuario no existe).
+- **Refresh token** consumido de forma atómica, con detección de reuso (revoca todas las sesiones, con 10s de gracia para dos pestañas).
+- **JWT** fijado en HS256, códigos de sala con `crypto.randomInt` y límites de entrada en registro y login.
+
+### Pendiente
+
+- **Sin subir a GitHub** (2 commits locales en `develop`, rechazados por falta del permiso `workflow` del token):
+  - `9a20e6e` `ci: agrega audit de dependencias y análisis codeql`
+  - `1022495` `docs: agrega política de seguridad y codeowners`
+  - Se destraba subiéndolos con credenciales que tengan permiso para workflows.
+- Los mensajes `username_taken` y `email_taken` del registro permiten enumerar cuentas; ocultarlos requiere verificación de email.
+- Chequeo de contraseñas comunes o filtradas.
+- Fijar las GitHub Actions por SHA en vez de por tag.
+- Correr los e2e en CI (hoy no corren).
+- Activar Code scanning y la protección de ramas (`main`, `staging`, `develop`) en GitHub.
+- Antes de deployar: `JWT_ACCESS_SECRET` y `JWT_REFRESH_SECRET` cargados en Render, de 32+ caracteres y distintos entre sí.
