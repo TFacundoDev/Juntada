@@ -2,7 +2,8 @@
 
 ## Cómo reportar una vulnerabilidad
 
-**No abras un issue público.** Usá el reporte privado de GitHub:
+**No abras un issue público.** Usá el reporte privado de GitHub (si el enlace no funciona todavía, contactá por
+privado al responsable del repositorio):
 [Security → Report a vulnerability](https://github.com/TFacund0/Juntada/security/advisories/new).
 
 Incluí, si podés:
@@ -33,4 +34,13 @@ Solo la última versión desplegada desde `main`.
 - Validación con zod de todo mensaje WebSocket, límites de tamaño y de
   frecuencia por IP.
 - Content-Security-Policy, Helmet y CORS restringido en producción.
-- Dependabot, `pnpm audit` y CodeQL en CI.
+- Dependabot para las actualizaciones de dependencias (`.github/dependabot.yml`).
+
+## Todavía no implementado
+
+- Escaneo automático con CodeQL y `pnpm audit` en el CI.
+- Recuperación de contraseña por email (desactivada a propósito hasta contar
+  con un dominio propio para los mails).
+
+El detalle y el orden en que se van a encarar están en
+[`docs/MEJORAS_PENDIENTES.md`](docs/MEJORAS_PENDIENTES.md).
