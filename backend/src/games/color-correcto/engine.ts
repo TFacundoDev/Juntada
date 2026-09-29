@@ -24,7 +24,7 @@ import {
   type ColorCorrectoRoundView,
 } from "@juntada/color-correcto-scoring";
 
-interface ColorCorrectoConfig {
+export interface ColorCorrectoConfig {
   score: Record<string, number>;
   playMode: "endless" | "rounds";
   roundLimit: number;
@@ -33,7 +33,7 @@ interface ColorCorrectoConfig {
   [key: string]: unknown;
 }
 
-interface ColorCorrectoRound {
+export interface ColorCorrectoRound {
   target: string;
   // Missing in rounds restored from a snapshot taken before the intro
   // existed — read as "no intro".
