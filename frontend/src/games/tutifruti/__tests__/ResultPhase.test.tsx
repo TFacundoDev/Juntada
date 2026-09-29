@@ -83,11 +83,17 @@ describe("Tutifrutti results — final", () => {
     const send = renderResult({ isFinalRound: true });
     expect(screen.queryByRole("button", { name: "Otra ronda" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Ver resultados finales" }));
+    expect(send).toHaveBeenCalledWith({ type: "show_final_standings" });
 
     // The curtain shows a loading message while it covers the screen, then lifts on the standings.
     expect(await screen.findByText("Cargando resultados finales...", {}, { timeout: 1000 })).toBeInTheDocument();
     expect(await screen.findByRole("heading", { name: "Fin del juego" }, { timeout: 3000 })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Nueva partida" }));
     expect(send).toHaveBeenCalledWith({ type: "new_game" });
+  });
+
+  test("guests transition to final standings when showFinalStandings arrives from server", async () => {
+    renderResult({ isFinalRound: true, showFinalStandings: true }, false);
+    expect(await screen.findByRole("heading", { name: "Fin del juego" }, { timeout: 3000 })).toBeInTheDocument();
   });
 });

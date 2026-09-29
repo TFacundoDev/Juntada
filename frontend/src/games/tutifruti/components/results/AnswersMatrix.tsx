@@ -54,7 +54,7 @@ export function AnswersMatrix({
       <summary className="flex cursor-pointer list-none items-center gap-2 px-3.5 py-3 text-sm font-bold after:ml-auto after:transition-transform after:duration-200 after:content-['▾'] group-open:after:rotate-180 [&::-webkit-details-marker]:hidden @min-tf-compu:pointer-events-none @min-tf-compu:px-0 @min-tf-compu:pt-0 @min-tf-compu:pb-2 @min-tf-compu:text-xs @min-tf-compu:tracking-[0.05em] @min-tf-compu:text-play-accent @min-tf-compu:uppercase @min-tf-compu:after:hidden">
         Todas las respuestas
       </summary>
-      <div className="overflow-x-auto px-2 pb-2.5 @min-tf-compu:p-0">
+      <div className="tf-scrollbar overflow-x-auto px-2 pb-2.5 @min-tf-compu:p-0">
         <table className="w-full min-w-[560px] border-separate border-spacing-x-0 border-spacing-y-1.5 text-[13px]">
           <thead>
             <tr>

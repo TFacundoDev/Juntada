@@ -87,10 +87,7 @@ export function ReviewPhase({ room, me, send }: Pick<RoundViewProps, "room" | "m
     <div ref={rootRef} className="flex min-h-[calc(100dvh-140px)] flex-col">
       <RoundBadge round={round} />
       <ReviewHeader reviewEnd={round.reviewEnd ?? null} showAuthor={showAuthor} />
-      <div
-        className="grid grid-cols-1 gap-3 pb-3 [perspective:800px] @min-tf-tablet:grid-cols-2 @min-tf-compu:grid-cols-3 @min-tf-compu:gap-3.5"
-        {...swipeHandlers}
-      >
+      <div className="grid grid-cols-1 gap-3 pb-3 [perspective:800px] @min-tf-tablet:grid-cols-2 @min-tf-compu:gap-3.5" {...swipeHandlers}>
         {categories.map(({ category, rows }, i) => {
           const active = !paged || i === page;
           const onScreen = active && canAnimate();

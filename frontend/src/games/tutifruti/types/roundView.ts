@@ -35,6 +35,7 @@ export interface TutifrutiRoundState {
   reviewEnd?: number | null;
   pointsByPlayer?: Record<string, number> | null;
   breakdown?: Record<string, Record<string, TutifrutiAnswerBreakdown>> | null;
+  showFinalStandings?: boolean;
 }
 
 export interface TutifrutiPrivateRole {

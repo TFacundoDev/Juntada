@@ -86,6 +86,7 @@ interface TutifrutiRound {
   pointsByPlayer: Record<string, number> | null;
   breakdown: Record<string, Record<string, AnswerBreakdown>> | null;
   reviewConfirmed?: Record<string, boolean>;
+  showFinalStandings?: boolean;
   // Who was actually in the room when this round started — scoring and
   // duplicate detection stay pinned to this list for the whole round, not
   // the live room.players, so a player leaving mid-round can't quietly drop
@@ -430,6 +431,15 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       return { handled: true };
     }
 
+    case "show_final_standings": {
+      if (room.phase !== "result") return { handled: false };
+      if (room.hostId !== playerId) return { handled: false };
+      const isFinalRound = room.roundHistory.length >= cfg(room).rounds;
+      if (!isFinalRound) return { handled: false };
+      r.showFinalStandings = true;
+      return { handled: true };
+    }
+
     default:
       return { handled: false };
   }
@@ -479,6 +489,7 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
       reviewEnd: r.reviewEnd,
       pointsByPlayer: r.pointsByPlayer,
       breakdown: r.breakdown,
+      showFinalStandings: Boolean(r.showFinalStandings),
     };
   }
   return base;

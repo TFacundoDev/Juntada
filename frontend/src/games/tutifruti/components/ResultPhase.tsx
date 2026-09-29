@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { PhaseTransition } from "../../../components/game-kit/PhaseTransition";
 import { Spinner } from "../../../components/ui/Spinner";
@@ -28,7 +28,8 @@ function prefersReducedMotion(): boolean {
 
 export function ResultPhase({ room, me, isHost, send }: Pick<RoundViewProps, "room" | "me" | "isHost" | "send">) {
   const round = room.round as TutifrutiRoundState;
-  const [showFinal, setShowFinal] = useState(false);
+  const isRevealedByServer = Boolean(round.showFinalStandings);
+  const [showFinal, setShowFinal] = useState(isRevealedByServer);
   const [curtain, setCurtain] = useState<"none" | "in" | "out">("none");
 
   const revealFinal = () => {
@@ -45,6 +46,12 @@ export function ResultPhase({ room, me, isHost, send }: Pick<RoundViewProps, "ro
       }, CURTAIN_HOLD_MS);
     }, CURTAIN_IN_MS);
   };
+
+  useEffect(() => {
+    if (isRevealedByServer && !showFinal && curtain === "none") {
+      revealFinal();
+    }
+  }, [isRevealedByServer, showFinal, curtain]);
 
   return (
     <>

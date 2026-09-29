@@ -156,6 +156,7 @@ const HANDLERS: Record<ClientMessageType, Handler> = {
   call_basta: roomHandlers.gameAction("call_basta"),
   mark_word: roomHandlers.gameAction("mark_word"),
   confirm_review: roomHandlers.gameAction("confirm_review"),
+  show_final_standings: roomHandlers.gameAction("show_final_standings"),
   reveal: roomHandlers.gameAction("reveal"),
   assign: roomHandlers.gameAction("assign"),
   vote_end: roomHandlers.gameAction("vote_end"),

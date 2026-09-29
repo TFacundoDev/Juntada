@@ -406,3 +406,41 @@ test("mark_word rejects a vote that isn't true, false or null", () => {
   const res = engine.handleAction(room, "p1", "mark_word", { targetPlayerId: "p2", categoryId: catId, valid: "yes" });
   assert.equal(res.handled, false);
 });
+
+test("show_final_standings is accepted only for the host on the final round in result phase", () => {
+  const room = makeRoom();
+  room.config.rounds = 1;
+  startAndConfirmLetter(room);
+  fillAll(room, "p1");
+  fillAll(room, "p2");
+  engine.handleAction(room, "p1", "call_basta", {});
+  engine.handleAction(room, "p1", "confirm_review", {});
+  engine.handleAction(room, "p2", "confirm_review", {});
+  assert.equal(room.phase, "result");
+
+  // Non-host is rejected
+  const guestRes = engine.handleAction(room, "p2", "show_final_standings", {});
+  assert.equal(guestRes.handled, false);
+  assert.equal(engine.getPublicRoundView(room).showFinalStandings, false);
+
+  // Host is accepted
+  const hostRes = engine.handleAction(room, "p1", "show_final_standings", {});
+  assert.equal(hostRes.handled, true);
+  assert.equal(room.round.showFinalStandings, true);
+  assert.equal(engine.getPublicRoundView(room).showFinalStandings, true);
+});
+
+test("show_final_standings is rejected if it is not the final round", () => {
+  const room = makeRoom();
+  room.config.rounds = 3;
+  startAndConfirmLetter(room);
+  fillAll(room, "p1");
+  fillAll(room, "p2");
+  engine.handleAction(room, "p1", "call_basta", {});
+  engine.handleAction(room, "p1", "confirm_review", {});
+  engine.handleAction(room, "p2", "confirm_review", {});
+  assert.equal(room.phase, "result");
+
+  const hostRes = engine.handleAction(room, "p1", "show_final_standings", {});
+  assert.equal(hostRes.handled, false);
+});

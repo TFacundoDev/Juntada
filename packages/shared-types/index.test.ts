@@ -81,3 +81,13 @@ describe("SCHEMAS.mark_word", () => {
     expect(SCHEMAS.mark_word.safeParse(base).success).toBe(false);
   });
 });
+
+describe("SCHEMAS.show_final_standings", () => {
+  it("accepts valid show_final_standings message", () => {
+    expect(SCHEMAS.show_final_standings.safeParse({ type: "show_final_standings" }).success).toBe(true);
+  });
+
+  it("rejects invalid type or extra fields if strictly parsed", () => {
+    expect(SCHEMAS.show_final_standings.safeParse({ type: "other" }).success).toBe(false);
+  });
+});

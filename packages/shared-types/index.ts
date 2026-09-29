@@ -237,6 +237,9 @@ export const SCHEMAS = {
   confirm_review: z.object({
     type: z.literal("confirm_review"),
   }),
+  show_final_standings: z.object({
+    type: z.literal("show_final_standings"),
+  }),
   spin: z.object({
     type: z.literal("spin"),
   }),

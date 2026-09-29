@@ -63,7 +63,13 @@ export function RoundResult({
           <StandingsBoard before={table.before} after={table.after} meId={meId} counting startDelayMs={700 + chips.length * 90}>
             {isHost ? (
               round.isFinalRound ? (
-                <PrimaryButton weight="bold" onClick={onShowFinal}>
+                <PrimaryButton
+                  weight="bold"
+                  onClick={() => {
+                    send({ type: "show_final_standings" });
+                    onShowFinal();
+                  }}
+                >
                   Ver resultados finales
                 </PrimaryButton>
               ) : (

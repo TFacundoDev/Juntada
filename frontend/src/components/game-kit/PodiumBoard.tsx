@@ -52,18 +52,22 @@ export function PodiumBoard({ entries, colors = DEFAULT_COLORS }: { entries: Sco
   return (
     <div className="relative">
       <style>{`
-        .gk-podium-row { display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding: 28px 10px 0; position: relative; }
+        .gk-podium-row { display: flex; align-items: flex-end; justify-content: center; gap: 14px; padding: 28px 10px 16px; position: relative; }
         .gk-podium-bar { border-radius: 12px 12px 4px 4px; width: 84px; display: flex; align-items: flex-start; justify-content: center; padding-top: 8px; color: #fff; font-weight: 800; font-size: 20px; box-shadow: 0 10px 24px -10px rgba(0,0,0,0.5); }
         .gk-podium-confetti { position: absolute; width: 7px; height: 7px; border-radius: 50%; opacity: 0.85; }
         @media (prefers-reduced-motion: no-preference) {
           .gk-podium-bar { animation: gk-podium-rise 0.5s cubic-bezier(0.22,1,0.36,1) both; }
         }
         @keyframes gk-podium-rise { from { transform: scaleY(0); transform-origin: bottom; opacity: 0; } to { transform: scaleY(1); opacity: 1; } }
-        /* Sobra ancho en desktop en juegos con RoundView ancho (ver
-           jt-round-wrap-wide) — el podio escala 40% en vez de quedar del
-           mismo tamaño chico pensado para mobile. */
         @media (min-width: 1024px) {
-          .gk-podium-row { transform: scale(1.4); transform-origin: center top; margin-bottom: 48px; }
+          .gk-podium-row {
+            gap: 24px;
+            padding: 40px 10px 24px;
+            --podium-h-0: 145px;
+            --podium-h-1: 106px;
+            --podium-h-2: 78px;
+          }
+          .gk-podium-bar { width: 110px; font-size: 24px; }
         }
       `}</style>
       {confetti.map((c, i) => (
@@ -74,21 +78,21 @@ export function PodiumBoard({ entries, colors = DEFAULT_COLORS }: { entries: Sco
           const entry = top3[rank];
           if (!entry) return null;
           const barStyle = {
-            height: PODIUM_HEIGHTS[rank],
+            height: `var(--podium-h-${rank}, ${PODIUM_HEIGHTS[rank]}px)`,
             background: `linear-gradient(180deg, ${colors[rank]}, color-mix(in srgb, ${colors[rank]} 70%, black))`,
             animationDelay: `${rank * 0.08}s`,
           } as CSSProperties;
           return (
             <div key={entry.id} className="flex flex-col items-center gap-2">
               <Avatar name={entry.name} size={36} />
-              <p className="m-0 max-w-[84px] overflow-hidden text-ellipsis whitespace-nowrap text-center text-xs font-bold">
+              <p className="m-0 max-w-[84px] overflow-hidden text-ellipsis whitespace-nowrap text-center text-xs font-bold @min-[1024px]:max-w-[110px] @min-[1024px]:text-sm">
                 {entry.name}
                 {entry.isMe && " (vos)"}
               </p>
-              <div className="gk-podium-bar" style={barStyle}>
+              <div className="gk-podium-bar min-h-[56px] @min-[1024px]:min-h-[75px]" style={barStyle}>
                 {rank + 1}
               </div>
-              <p className="m-0 text-xs font-extrabold" style={{ color: colors[rank] }}>
+              <p className="m-0 text-xs font-extrabold @min-[1024px]:text-sm" style={{ color: colors[rank] }}>
                 {entry.score} pts
               </p>
             </div>
