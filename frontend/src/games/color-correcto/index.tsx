@@ -1,5 +1,7 @@
 import { lazy } from "react";
 import type { GameDef } from "../gameTypes";
+import logo from "./assets/logo.webp";
+import backgroundImage from "./assets/background.webp";
 
 // Aparece un color en pantalla, desaparece, y hay que elegir el más
 // parecido posible con el selector de color. El puntaje de cada ronda es
@@ -14,6 +16,9 @@ export const colorCorrectoGame: GameDef = {
   id: "color-correcto",
   label: "Color Correcto",
   icon: "🟪",
+  logo,
+  backgroundImage,
+  gameTheme: "color-correcto",
   description:
     "Aparece un color en pantalla y después desaparece. Hay que elegir con el selector el color más parecido posible a lo que viste — cuanto más cerca, más puntos.",
   minPlayers: 2,
