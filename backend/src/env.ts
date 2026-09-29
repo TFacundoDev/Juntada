@@ -57,6 +57,11 @@ const schema = z.object({
   // link embedded in the email (e.g. `${APP_URL}/reset/${token}`). Falls
   // back to localhost so local dev needs no extra config.
   APP_URL: z.string().url().default("http://localhost:5173"),
+  // Max register/login/reset requests per IP every 15 minutes (see
+  // auth/http/authRoutes.ts). 10 is the production budget against credential
+  // guessing; only the e2e suite raises it, since each spec registers its own
+  // accounts from the same IP. Never raise it in a deployed environment.
+  AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(10),
 });
 
 const parsed = schema.safeParse(process.env);

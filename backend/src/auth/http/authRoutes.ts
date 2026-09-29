@@ -7,6 +7,7 @@
 import type { Router, Request, Response, NextFunction } from "express";
 import { z } from "zod";
 import type { AuthService } from "../service/authService";
+import { env } from "../../env";
 
 const {
   UsernameTakenError,
@@ -127,7 +128,7 @@ function registerAuthRoutes(router: Router, deps: { authService: AuthService }):
   // express-rate-limit instance").
   const authRateLimiter = rateLimit({
     windowMs: 15 * 60_000,
-    limit: 10,
+    limit: env.AUTH_RATE_LIMIT_MAX,
     standardHeaders: true,
     legacyHeaders: false,
   });
