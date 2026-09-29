@@ -4,52 +4,17 @@
 // fin de escritura en las dos pantallas. Fase 4: votar, retirar un voto y
 // confirmar. Fase 5: la tabla de posiciones y "Otra ronda".
 //
-// Necesita dos cuentas reales (el login es obligatorio y el e2e por defecto
-// no tiene base de datos), así que corre contra servidores ya levantados y
-// se saltea solo si faltan las credenciales — la corrida normal de CI no se
-// entera. Con `pnpm dev` (backend + frontend) ya andando:
-//
-//   E2E_EXTERNAL=1 E2E_BASE_URL=http://localhost:5173 \
-//   E2E_USER_A=usuario_a E2E_PASS_A=... E2E_USER_B=usuario_b E2E_PASS_B=... \
-//   pnpm test:e2e e2e/flujo-tutifruti-online.spec.ts
-//
-// Cada corrida hace un login por cuenta: el backend limita los logins (10
-// cada 15 minutos), así que no conviene repetirlo en loop.
+// Cada jugador se registra con su propia cuenta (ver e2e/fixtures.ts), así que
+// corre en la corrida normal y en CI sin credenciales ni servidores aparte.
 
 import { test, expect } from "@playwright/test";
-import type { Browser, Page } from "@playwright/test";
-import { DEV_NOTICE_SEEN_KEY } from "./fixtures";
-
-const accountA = { user: process.env.E2E_USER_A, pass: process.env.E2E_PASS_A };
-const accountB = { user: process.env.E2E_USER_B, pass: process.env.E2E_PASS_B };
-const hasAccounts = !!(accountA.user && accountA.pass && accountB.user && accountB.pass);
-
-async function loggedInPage(browser: Browser, user: string, pass: string): Promise<Page> {
-  const context = await browser.newContext();
-  await context.addInitScript(key => {
-    try {
-      localStorage.setItem(key, "1");
-    } catch {
-      // best-effort, igual que seedPlayerContext
-    }
-  }, DEV_NOTICE_SEEN_KEY);
-  const page = await context.newPage();
-  await page.goto("/");
-  await page.getByPlaceholder("ej. nacho_23 o tu@email.com").fill(user);
-  await page.locator('input[type="password"]').fill(pass);
-  await page.getByRole("button", { name: "Ingresar" }).click();
-  // Esperar la home ya logueada: navegar antes de que llegue la cookie de sesión la pierde.
-  await page.getByRole("button", { name: "Crear grupo" }).first().waitFor({ timeout: 15_000 });
-  return page;
-}
+import { newLoggedInPage } from "./fixtures";
 
 test.describe("Tutifruti — ronda online con dos jugadores", () => {
-  test.skip(!hasAccounts, "Necesita E2E_USER_A/E2E_PASS_A/E2E_USER_B/E2E_PASS_B (cuentas reales) y E2E_EXTERNAL=1");
-
   test("escribir, ¡Basta! solo con todo completo, el golpe, votar, retirar un voto, confirmar y los resultados", async ({ browser }) => {
     test.setTimeout(120_000);
-    const a = await loggedInPage(browser, accountA.user!, accountA.pass!);
-    const b = await loggedInPage(browser, accountB.user!, accountB.pass!);
+    const a = await newLoggedInPage(browser, "Ana");
+    const b = await newLoggedInPage(browser, "Beto");
 
     try {
       // A crea la sala con dos categorías (modo ¡Basta!, el de por defecto).
