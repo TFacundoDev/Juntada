@@ -159,7 +159,7 @@ export function RoundView({ room, me, myPlayer, myRole, wordReveal, isHost, send
   useEffect(() => {
     setClueText("");
     setClueSubmitted(false);
-    const myGuess = role?.myGuess;
+    const myGuess = (myRole as SintoniaPrivateRole | null)?.myGuess;
     setGuessValue(myGuess ?? 50);
     setGuessSubmitted(myGuess != null);
   }, [myRole]);
@@ -178,6 +178,10 @@ export function RoundView({ room, me, myPlayer, myRole, wordReveal, isHost, send
       setSpectrumRight("");
       setRandomPreview(pickRandomSpectrum(roundSetup?.usedSpectrums || []));
     }
+    // `roundSetup` se lee pero se excluye a propósito de las deps: llega un
+    // objeto nuevo en cada broadcast, y con eso el espectro aleatorio que ve
+    // quien elige se volvería a sortear en medio de la elección.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [room.phase]);
 
   if (room.phase === "setup") {

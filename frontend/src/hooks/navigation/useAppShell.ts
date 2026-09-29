@@ -25,6 +25,14 @@ export function useAppShell(
   withCurtain: (action: () => void, themed: boolean) => void,
   leaveRoomRef: { current: () => void },
 ) {
+  // Los setters se desestructuran una vez y se usan sueltos (no como
+  // `session.setMode(...)`): llamados como método del objeto, react-hooks pide
+  // `session` entero como dependencia, y ese objeto cambia en cada render — se
+  // perdería la estabilidad de estos callbacks (ver useAppShell.memoStability.test).
+  const { setGameId, setMode, setRoomCode, setGroupFlow, setGroupCode, setGroupAttached, setGroupIntent } = session;
+  const { setShowBackConfirm, setShowExitConfirm } = dialogs;
+  const { setShowRules, setShowProfileMenu } = headerUI;
+
   // Whether a themed game's reskin (see gameTheme on GameDef) is actually
   // live right now — used below to decide whether leaving needs the
   // fade-to-black curtain or can just happen instantly.
@@ -42,24 +50,24 @@ export function useAppShell(
         leaveRoomRef.current();
         clearMultiplayerSession();
       }
-      session.setMode(null);
-      session.setRoomCode(null);
+      setMode(null);
+      setRoomCode(null);
       // Group flow jumps straight from home into multi mode with no "pick
       // mode" step in between, so going back from it goes straight home too.
       if (session.groupFlow) {
-        session.setGroupFlow(false);
-        session.setGroupCode(null);
+        setGroupFlow(false);
+        setGroupCode(null);
       }
-      dialogs.setShowBackConfirm(false);
+      setShowBackConfirm(false);
     }, themeIsLive);
   }, [
     session.mode,
     session.groupFlow,
-    session.setMode,
-    session.setRoomCode,
-    session.setGroupFlow,
-    session.setGroupCode,
-    dialogs.setShowBackConfirm,
+    setMode,
+    setRoomCode,
+    setGroupFlow,
+    setGroupCode,
+    setShowBackConfirm,
     withCurtain,
     themeIsLive,
     leaveRoomRef,
@@ -68,25 +76,25 @@ export function useAppShell(
   const goHome = useCallback(() => {
     withCurtain(() => {
       if (session.mode === "multi") clearMultiplayerSession();
-      session.setGameId(null);
-      session.setMode(null);
-      session.setGroupFlow(false);
-      session.setRoomCode(null);
-      session.setGroupCode(null);
-      headerUI.setShowRules(false);
-      dialogs.setShowExitConfirm(false);
-      session.setGroupAttached(false);
+      setGameId(null);
+      setMode(null);
+      setGroupFlow(false);
+      setRoomCode(null);
+      setGroupCode(null);
+      setShowRules(false);
+      setShowExitConfirm(false);
+      setGroupAttached(false);
     }, themeIsLive);
   }, [
     session.mode,
-    session.setGameId,
-    session.setMode,
-    session.setGroupFlow,
-    session.setRoomCode,
-    session.setGroupCode,
-    session.setGroupAttached,
-    headerUI.setShowRules,
-    dialogs.setShowExitConfirm,
+    setGameId,
+    setMode,
+    setGroupFlow,
+    setRoomCode,
+    setGroupCode,
+    setGroupAttached,
+    setShowRules,
+    setShowExitConfirm,
     withCurtain,
     themeIsLive,
   ]);
@@ -95,33 +103,25 @@ export function useAppShell(
     (id: string) => {
       // No curtain here either — picking a game from the list only sets
       // gameId, well before "Modo local"/an actual room turns its theme on.
-      session.setGameId(id);
-      session.setMode(null);
-      session.setRoomCode(null);
-      headerUI.setShowRules(false);
+      setGameId(id);
+      setMode(null);
+      setRoomCode(null);
+      setShowRules(false);
     },
-    [session.setGameId, session.setMode, session.setRoomCode, headerUI.setShowRules],
+    [setGameId, setMode, setRoomCode, setShowRules],
   );
 
   const startGroupFlow = useCallback(
     (intent: "create" | "join") => {
-      session.setGameId(null);
-      session.setGroupIntent(intent);
-      session.setGroupFlow(true);
-      session.setGroupCode(null);
-      session.setMode("multi");
-      headerUI.setShowRules(false);
-      headerUI.setShowProfileMenu(false);
+      setGameId(null);
+      setGroupIntent(intent);
+      setGroupFlow(true);
+      setGroupCode(null);
+      setMode("multi");
+      setShowRules(false);
+      setShowProfileMenu(false);
     },
-    [
-      session.setGameId,
-      session.setGroupIntent,
-      session.setGroupFlow,
-      session.setGroupCode,
-      session.setMode,
-      headerUI.setShowRules,
-      headerUI.setShowProfileMenu,
-    ],
+    [setGameId, setGroupIntent, setGroupFlow, setGroupCode, setMode, setShowRules, setShowProfileMenu],
   );
 
   return {
