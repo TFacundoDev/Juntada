@@ -143,6 +143,11 @@ export const SCHEMAS = {
     type: z.literal("submit_guess"),
     value: z.union([z.number().int().min(0).max(100), z.string().max(20)]),
   }),
+  // Color Correcto: el color que está eligiendo sin confirmar todavía.
+  draft_guess: z.object({
+    type: z.literal("draft_guess"),
+    value: z.string().max(20),
+  }),
   confirm_round_setup: z.object({
     type: z.literal("confirm_round_setup"),
     psychicId: z.union([uuid, z.literal("random")]).optional(),

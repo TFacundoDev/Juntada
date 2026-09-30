@@ -44,6 +44,9 @@ export interface ColorCorrectoRound {
   showEndsAt: number;
   guessEndsAt: number | null;
   guesses: Record<string, string>;
+  // Lo último que cada uno dejó en el selector sin confirmar: si se acaba el
+  // tiempo (o el anfitrión cierra la ronda) cuenta como su intento.
+  drafts?: Record<string, string>;
   scores: Record<string, number> | null;
   // Quiénes votaron pasar a la siguiente ronda desde el resultado.
   nextVotes?: string[];
@@ -76,6 +79,7 @@ function startRound(room: Room): { success?: true; error?: string } {
     showEndsAt: introEndsAt + SHOW_SECONDS * 1000,
     guessEndsAt: null,
     guesses: {},
+    drafts: {},
     scores: null,
   } satisfies ColorCorrectoRound;
   room.phase = "show";
@@ -94,6 +98,10 @@ function startGuessPhase(room: Room): void {
 
 function finishRound(room: Room): void {
   const r = round(room);
+  Object.entries(r.drafts ?? {}).forEach(([pid, draft]) => {
+    if (r.guesses[pid] == null && room.players.some(p => p.id === pid)) r.guesses[pid] = draft;
+  });
+  r.drafts = {};
   const scores: Record<string, number> = {};
   Object.entries(r.guesses).forEach(([pid, guess]) => {
     scores[pid] = scoreGuess(r.target, guess);
@@ -184,7 +192,7 @@ function handleAction(
   playerId: string,
   action: string,
   payload: Record<string, unknown>,
-): { handled: boolean; rerolled?: boolean } {
+): { handled: boolean; rerolled?: boolean; unchanged?: boolean } {
   switch (action) {
     case "new_game":
       return newGame(room, playerId);
@@ -199,6 +207,17 @@ function handleAction(
       round(room).guesses[playerId] = value;
       maybeAdvance(room);
       return { handled: true };
+    }
+
+    // Sin confirmar: se guarda aparte y solo cuenta si la ronda se cierra
+    // antes de que lo confirme (ver finishRound).
+    case "draft_guess": {
+      if (!room.round || room.phase !== "guess") return { handled: false };
+      if (round(room).guesses[playerId] != null) return { handled: false };
+      const value = payload?.value;
+      if (typeof value !== "string" || !HEX_RE.test(value)) return { handled: false };
+      round(room).drafts = { ...(round(room).drafts ?? {}), [playerId]: value };
+      return { handled: true, unchanged: true };
     }
 
     // Host-only escape hatch mirroring Sintonía's force_finish_round: scores

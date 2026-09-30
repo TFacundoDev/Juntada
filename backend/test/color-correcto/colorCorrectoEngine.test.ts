@@ -392,3 +392,32 @@ test("the next-round vote is refused outside the result and once the match is ov
   assert.equal(engine.handleAction(ended, "p2", "vote_next_round", {}).handled, false);
   assert.equal(ended.phase, "result");
 });
+
+test("when the guess timer runs out, an unconfirmed draft counts as that player's guess", () => {
+  const room = makeRoom({ config: { ...engine.createConfig(), guessSeconds: 5 } });
+  engine.startRound(room);
+  engine.forceReadyAndAdvance(room);
+
+  engine.handleAction(room, "p1", "submit_guess", { value: "#123456" });
+  engine.handleAction(room, "p2", "draft_guess", { value: "#abcdef" });
+  engine.forceReadyAndAdvance(room);
+
+  assert.equal(room.phase, "result");
+  assert.equal(roundOf(room).guesses.p2, "#abcdef");
+  assert.ok(scoresOf(room).p2 != null);
+});
+
+test("a draft never overrides a confirmed guess nor counts while the round is still open", () => {
+  const room = makeRoom();
+  engine.startRound(room);
+  engine.forceReadyAndAdvance(room);
+
+  engine.handleAction(room, "p1", "submit_guess", { value: "#123456" });
+  assert.equal(engine.handleAction(room, "p1", "draft_guess", { value: "#000000" }).handled, false);
+  engine.handleAction(room, "p2", "draft_guess", { value: "#abcdef" });
+
+  assert.equal(room.phase, "guess", "a draft isn't a confirmation");
+  engine.handleAction(room, "p1", "force_finish_round", {});
+  assert.equal(roundOf(room).guesses.p1, "#123456");
+  assert.equal(roundOf(room).guesses.p2, "#abcdef");
+});

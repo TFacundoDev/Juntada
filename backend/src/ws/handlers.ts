@@ -143,6 +143,7 @@ const HANDLERS: Record<ClientMessageType, Handler> = {
   send_room_chat: roomHandlers.sendRoomChat,
   send_group_chat: groupHandlers.sendGroupChat,
   submit_guess: roomHandlers.gameAction("submit_guess"),
+  draft_guess: roomHandlers.gameAction("draft_guess"),
   confirm_round_setup: roomHandlers.gameAction("confirm_round_setup"),
   submit_spectrum: roomHandlers.gameAction("submit_spectrum"),
   new_game: roomHandlers.gameAction("new_game"),
