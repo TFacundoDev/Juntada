@@ -173,6 +173,19 @@ function nextAliveTurnPos(fromPos: number, dir: 1 | -1, order: number[], players
   return fromPos;
 }
 
+// A seat whose player left the match (walked out with "Volver", or got
+// removed from the room): out of the duel like an elimination, so the turn
+// never lands on them again. If it was their turn it passes to the next one
+// alive; with a single survivor left, that one wins.
+export function dropPlayer(state: GameState, playerId: number): { state: GameState; winner: Player | null } {
+  const players = state.players.map(p => (p.id === playerId ? { ...p, lives: 0, items: [], cuffed: false } : p));
+  const alive = players.filter(p => p.lives > 0);
+  const wasTurn = state.order[state.turnPos] === playerId;
+  const turnPos = wasTurn ? nextAliveTurnPos(state.turnPos, state.direction, state.order, players) : state.turnPos;
+  const next = { ...state, players, turnPos, stealUsedThisTurn: wasTurn ? false : state.stealUsedThisTurn };
+  return { state: next, winner: alive.length === 1 ? alive[0] : null };
+}
+
 // Bumps the oldest items off the front once the total would exceed
 // MAX_ITEMS — whatever was just added (appended at the end by the caller)
 // survives as long as it fits.

@@ -31,6 +31,7 @@ import type { GameEngine } from "../engineTypes";
 import {
   canUseItem,
   createInitialState,
+  dropPlayer,
   describeFireResult,
   describeItemResult,
   describeSkippedTurn,
@@ -136,9 +137,34 @@ function startRound(room: Room): { success?: true; error?: string } {
   return { success: true };
 }
 
-// No timed phases and every action resolves synchronously — nothing to
-// auto-advance on a tick. Kept only to satisfy the GameEngine contract.
-function maybeAdvance(_room: Room): void {}
+// No timed phases — the only thing to settle here is a seat whose player is
+// no longer in room.players (stepped out with "Volver", or was removed).
+// Merely offline doesn't count: that's the usual reconnect grace period.
+// Without this the duel would wait forever on their shot or on their
+// ready_for_duel.
+function maybeAdvance(room: Room): void {
+  if (!room?.round || room.phase !== "playing") return;
+  const r = round(room);
+  r.seatOrder.forEach((roomId, engineId) => {
+    if (room.players.some(p => p.id === roomId)) return;
+    if ((r.state.players.find(p => p.id === engineId)?.lives ?? 0) <= 0) return;
+    const name = r.state.players.find(p => p.id === engineId)?.name ?? "?";
+    const { state, winner } = dropPlayer(r.state, engineId);
+    r.state = state;
+    r.readyForDuel = r.readyForDuel.filter(id => id !== roomId);
+    addLog(r, { text: `<b>${escapeHtml(name)}</b> salió de la partida.` });
+    if (winner && room.phase === "playing") {
+      r.winnerRoomId = roomIdFor(r, winner.id);
+      room.phase = "result";
+    }
+  });
+  if (room.phase !== "playing" || r.subPhase !== "reveal") return;
+  const aliveRoomIds = r.state.players.filter(p => p.lives > 0).map(p => r.seatOrder[p.id]);
+  if (aliveRoomIds.length > 0 && aliveRoomIds.every(id => r.readyForDuel.includes(id))) {
+    r.subPhase = "duel";
+    r.readyForDuel = [];
+  }
+}
 
 function fire(room: Room, playerId: string, payload: Record<string, unknown>): { handled: boolean } {
   const r = round(room);
