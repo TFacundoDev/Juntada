@@ -37,6 +37,10 @@ export function CategoriesTab({
   const toggleCategory = (id: string) =>
     updateConfig({ activeCategories: { ...config.activeCategories, [id]: !config.activeCategories?.[id] } });
 
+  const anyActive = Object.values(config.activeCategories ?? {}).some(Boolean);
+  const clearCategories = () =>
+    updateConfig({ activeCategories: Object.fromEntries(Object.keys(config.activeCategories ?? {}).map(id => [id, false])) });
+
   const addCustomCategory = () => {
     const label = newCat.trim();
     if (!label) return;
@@ -133,7 +137,12 @@ export function CategoriesTab({
       {!randomMode && (
         <>
           <div className={T.divider} />
-          <span className={T.label}>Categorías</span>
+          <div className="flex items-center justify-between gap-2">
+            <span className={clsx(T.label, "mb-0")}>Categorías</span>
+            <Btn variant="ghost" onClick={clearCategories} disabled={!anyActive} className="w-auto px-3.5 py-2 text-sm">
+              Quitar todas
+            </Btn>
+          </div>
           <p className={clsx(T.muted, "mt-1 mb-3.5 leading-[1.4]")}>Tocá una categoría para activarla o desactivarla en la partida.</p>
           {pageCount > 1 && <PageNumbers pageCount={pageCount} currentPage={currentPage} onChange={setPage} />}
           <div className="flex flex-wrap gap-2.5">

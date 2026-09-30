@@ -116,4 +116,23 @@ describe("Tutifrutti ConfigPanel", () => {
     await user.click(screen.getByRole("button", { name: "Ver cuáles" }));
     expect(screen.getByText(/Nombre/)).toBeInTheDocument();
   });
+
+  test("'Quitar todas' turns every active category off in one go", async () => {
+    const user = userEvent.setup();
+    const updateConfig = vi.fn();
+    const [a, b] = DEFAULT_CATEGORIES;
+    render(<ConfigPanel room={makeRoom({ activeCategories: { [a.id]: true, [b.id]: true } })} updateConfig={updateConfig} />);
+
+    await user.click(screen.getByRole("button", { name: "Categorías" }));
+    await user.click(screen.getByRole("button", { name: "Quitar todas" }));
+
+    expect(updateConfig).toHaveBeenCalledWith({ activeCategories: { [a.id]: false, [b.id]: false } });
+  });
+
+  test("'Quitar todas' is disabled when nothing is active", async () => {
+    const user = userEvent.setup();
+    render(<ConfigPanel room={makeRoom()} updateConfig={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "Categorías" }));
+    expect(screen.getByRole("button", { name: "Quitar todas" })).toBeDisabled();
+  });
 });
