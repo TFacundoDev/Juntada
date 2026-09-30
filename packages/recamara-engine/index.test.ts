@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  dropPlayer,
   buildShells,
   canUseItem,
   createInitialState,
@@ -178,5 +179,22 @@ describe("log line HTML escaping", () => {
     expect(stolen.text).not.toContain("<img");
     const cuffed = describeItemResult({ playerId: 1, item: "🔒", cuffedId: 0 }, nameOf);
     expect(cuffed.text).not.toContain("<img");
+  });
+});
+
+describe("dropPlayer", () => {
+  it("takes the seat out and passes the turn if it was theirs", () => {
+    const state = createInitialState(["Ana", "Beto", "Caro"]);
+    const leaving = state.order[state.turnPos];
+    const { state: next, winner } = dropPlayer(state, leaving);
+    expect(next.players.find(p => p.id === leaving)?.lives).toBe(0);
+    expect(next.order[next.turnPos]).not.toBe(leaving);
+    expect(winner).toBeNull();
+  });
+
+  it("names the last one standing as the winner", () => {
+    const state = createInitialState(["Ana", "Beto"]);
+    const { winner } = dropPlayer(state, 1);
+    expect(winner?.id).toBe(0);
   });
 });

@@ -33,6 +33,8 @@ export const PICKER_META: Record<string, { tagline: string; minutes: string; pla
   "termina-historia": { tagline: "Sigan la historia, uno por uno.", minutes: "10 min", players: "2-16 jugadores" },
   "tiempo-exacto": { tagline: "Parala justo en el segundo exacto.", minutes: "5 min", players: "1-16 jugadores" },
   trivia: { tagline: "Preguntas rápidas, respuestas más rápidas.", minutes: "10 min", players: "2-16 jugadores" },
+  "pelota-rebote": { tagline: "Que no se te pase la pelota.", minutes: "5 min", players: "2 jugadores" },
+  cabezones: { tagline: "Goles, cabezazos e ítems del cielo.", minutes: "5 min", players: "2 jugadores" },
   "ultimo-en-tocar": { tagline: "El último en tocar, pierde.", minutes: "5 min", players: "2-16 jugadores" },
   "verdad-o-reto": { tagline: "Verdad incómoda o reto sin salida.", minutes: "15 min", players: "2-16 jugadores" },
   "yo-nunca": { tagline: "Confesá lo que nunca hiciste... o sí.", minutes: "10 min", players: "2-16 jugadores" },

@@ -261,3 +261,66 @@ test("getPrivateView has nothing to send — items are public knowledge same as 
   engine.startRound(room);
   assert.equal(engine.getPrivateView(room, "p1"), null);
 });
+
+// ─── maybeAdvance: a seat whose player left the match ───────────────────────
+// "Volver" mid-match (roomHandlers.leaveRound) or a removal takes the player
+// out of room.players — the duel must not wait on their shot or confirmation.
+
+function threeSeatDuel(): TestRoom {
+  const room = makeRoom({
+    players: [
+      { id: "p1", name: "Ana", ready: false, online: true },
+      { id: "p2", name: "Beto", ready: false, online: true },
+      { id: "p3", name: "Caro", ready: false, online: true },
+    ],
+  });
+  engine.startRound(room);
+  room.round.subPhase = "duel";
+  return room;
+}
+
+test("maybeAdvance passes the turn on when whoever had it left the match", () => {
+  const room = threeSeatDuel();
+  const current = room.round.seatOrder[room.round.state.order[room.round.state.turnPos]];
+  room.players = room.players.filter(p => p.id !== current);
+
+  engine.maybeAdvance(room);
+
+  assert.equal(room.phase, "playing");
+  const now = room.round.seatOrder[room.round.state.order[room.round.state.turnPos]];
+  assert.notEqual(now, current, "the turn moved to someone still playing");
+  assert.equal(room.round.state.players[room.round.seatOrder.indexOf(current)].lives, 0);
+});
+
+test("maybeAdvance ends the duel when the player who left leaves a single survivor", () => {
+  const room = makeRoom();
+  engine.startRound(room);
+  room.round.subPhase = "duel";
+  room.players = room.players.filter(p => p.id !== "p2");
+
+  engine.maybeAdvance(room);
+
+  assert.equal(room.phase, "result");
+  assert.equal(room.round.winnerRoomId, "p1");
+});
+
+test("maybeAdvance stops the reveal waiting on a player who left", () => {
+  const room = threeSeatDuel();
+  room.round.subPhase = "reveal";
+  engine.handleAction(room, "p1", "ready_for_duel", {});
+  engine.handleAction(room, "p2", "ready_for_duel", {});
+  room.players = room.players.filter(p => p.id !== "p3");
+
+  engine.maybeAdvance(room);
+
+  assert.equal(room.round.subPhase, "duel");
+});
+
+test("maybeAdvance leaves a merely offline player's seat alone", () => {
+  const room = threeSeatDuel();
+  room.players[2].online = false;
+
+  engine.maybeAdvance(room);
+
+  assert.ok(room.round.state.players.every((p: any) => p.lives > 0));
+});

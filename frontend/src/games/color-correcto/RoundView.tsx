@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { hexToHsl, type ColorCorrectoPrivateRole, type ColorCorrectoRoundView } from "@juntada/color-correcto-scoring";
 import type { RoundViewProps } from "../gameTypes";
 import { useColorCorrectoSfx } from "./hooks/useColorCorrectoSfx";
@@ -32,6 +32,15 @@ function OnlineRound(props: RoundViewProps) {
   const role = myRole as ColorCorrectoPrivateRole | null;
   const [guessValue, setGuessValue] = useState(NEUTRAL_HSL);
   const [guessSubmitted, setGuessSubmitted] = useState(false);
+  const draftTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => clearTimeout(draftTimer.current ?? undefined), []);
+  // Lo que va eligiendo se manda como borrador: si se acaba el tiempo sin
+  // tocar "Listo", el servidor toma ese color como su intento.
+  const changeGuess = (hsl: typeof guessValue) => {
+    setGuessValue(hsl);
+    clearTimeout(draftTimer.current ?? undefined);
+    draftTimer.current = setTimeout(() => send({ type: "draft_guess", value: hexFromHsl(hsl) }), 250);
+  };
   // En qué resultado se pidió ver el final (el de la última ronda).
   const [finalOf, setFinalOf] = useState<number | null>(null);
 
@@ -83,10 +92,11 @@ function OnlineRound(props: RoundViewProps) {
         node: (
           <GuessScreen
             value={guessValue}
-            onChange={setGuessValue}
+            onChange={changeGuess}
             submitted={guessSubmitted}
             lockedHex={guessSubmitted ? role?.myGuess : null}
             onConfirm={() => {
+              clearTimeout(draftTimer.current ?? undefined);
               send({ type: "submit_guess", value: hexFromHsl(guessValue) });
               setGuessSubmitted(true);
             }}

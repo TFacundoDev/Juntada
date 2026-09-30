@@ -130,7 +130,7 @@ export function WritingPhase({
             onDone={markDone}
           />
         </aside>
-        <div className="grid grid-cols-1 gap-[9px] @min-tf-tablet:grid-cols-2 @min-tf-compu:gap-3">
+        <div className="grid grid-cols-1 gap-[9px] @min-tf-compu:gap-3">
           {round.categories.map((cat, i) => (
             <CategoryField
               key={cat.id}
