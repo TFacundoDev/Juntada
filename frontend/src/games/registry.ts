@@ -57,6 +57,8 @@ import { bombaGame } from "./bomba";
 import { tiempoExactoGame } from "./tiempo-exacto";
 import { recamaraGame } from "./recamara";
 import { rielSalvajeGame } from "./riel-salvaje";
+import { pelotaReboteGame } from "./pelota-rebote";
+import { cabezonesGame } from "./cabezones";
 
 export const GAMES: Record<string, GameDef> = {
   [impostorGame.id]: impostorGame,
@@ -87,6 +89,8 @@ export const GAMES: Record<string, GameDef> = {
   [tiempoExactoGame.id]: tiempoExactoGame,
   [recamaraGame.id]: recamaraGame,
   [rielSalvajeGame.id]: rielSalvajeGame,
+  [pelotaReboteGame.id]: pelotaReboteGame,
+  [cabezonesGame.id]: cabezonesGame,
 };
 
 export const GAME_LIST = Object.values(GAMES);
