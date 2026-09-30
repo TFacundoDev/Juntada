@@ -162,6 +162,12 @@ export const SCHEMAS = {
   force_finish_round: z.object({
     type: z.literal("force_finish_round"),
   }),
+  vote_next_round: z.object({
+    type: z.literal("vote_next_round"),
+  }),
+  end_match: z.object({
+    type: z.literal("end_match"),
+  }),
   report_result: z.object({
     type: z.literal("report_result"),
     roundIdx: z.number().int().min(0),
@@ -182,6 +188,11 @@ export const SCHEMAS = {
   }),
   back_to_lobby: z.object({
     type: z.literal("back_to_lobby"),
+  }),
+  // "Volver" mid-match in a standalone room: a guest steps out to wait in the
+  // room while the rest keep playing; the host ends the match for everyone.
+  leave_round: z.object({
+    type: z.literal("leave_round"),
   }),
   // A player choosing to leave a standalone (groupless) room mid-match on
   // their own — same idea as leave_instance for a group's instance, but with

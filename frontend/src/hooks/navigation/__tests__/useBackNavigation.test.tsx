@@ -30,7 +30,7 @@ function baseArgs(overrides: Partial<Args> = {}): Args {
     setShowExitConfirm: vi.fn(),
     setShowBackConfirm: vi.fn(),
     setShowLocalResetConfirm: vi.fn(),
-    setShowReturnToGroupConfirm: vi.fn(),
+    setReturnConfirm: vi.fn(),
     ...overrides,
   };
 }
@@ -102,7 +102,7 @@ describe("useBackNavigation goBack", () => {
     const args = baseArgs({ groupAttached: true, gameId: "impostor", roomPhase: "round" });
     const holder = renderBackNavigation(args);
     act(() => holder.current?.goBack());
-    expect(args.setShowReturnToGroupConfirm).toHaveBeenCalledWith(true);
+    expect(args.setReturnConfirm).toHaveBeenCalledWith("group");
     expect(args.returnToGroupRef.current).not.toHaveBeenCalled();
   });
 
@@ -111,7 +111,7 @@ describe("useBackNavigation goBack", () => {
     const holder = renderBackNavigation(args);
     act(() => holder.current?.goBack());
     expect(args.returnToGroupRef.current).toHaveBeenCalledTimes(1);
-    expect(args.setShowReturnToGroupConfirm).not.toHaveBeenCalled();
+    expect(args.setReturnConfirm).not.toHaveBeenCalled();
   });
 
   test("groupAttached + no gameId asks to confirm exiting the group", () => {
@@ -140,6 +140,14 @@ describe("useBackNavigation goBack", () => {
     const holder = renderBackNavigation(args);
     act(() => holder.current?.goBack());
     expect(args.setShowBackConfirm).toHaveBeenCalledWith(true);
+  });
+
+  test("multi mode mid-match in a standalone room asks to go back to the room, not to exit", () => {
+    const args = baseArgs({ mode: "multi", inRoom: true, roomPhase: "result" });
+    const holder = renderBackNavigation(args);
+    act(() => holder.current!.goBack());
+    expect(args.setReturnConfirm).toHaveBeenCalledWith("room");
+    expect(args.setShowBackConfirm).not.toHaveBeenCalled();
   });
 
   test("multi mode not yet in a room goes straight back to mode picker, no confirm", () => {

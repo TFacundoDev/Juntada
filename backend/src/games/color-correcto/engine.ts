@@ -12,9 +12,10 @@
 // reached — "new_game" resets score/history and starts fresh.
 
 import { ROOM_PHASE, type Room } from "@juntada/shared-types";
-import type { GameEngine } from "../engineTypes";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import {
   HEX_RE,
+  INTRO_MS,
   randomTargetColor,
   scoreGuess,
   SHOW_SECONDS,
@@ -23,21 +24,29 @@ import {
   type ColorCorrectoRoundView,
 } from "@juntada/color-correcto-scoring";
 
-interface ColorCorrectoConfig {
+export interface ColorCorrectoConfig {
   score: Record<string, number>;
   playMode: "endless" | "rounds";
   roundLimit: number;
   // 0 = sin límite — the guess phase then only advances once everyone's submitted.
   guessSeconds: number;
+  // El anfitrión cortó la partida (modo libre): no se juegan más rondas hasta
+  // "Nueva partida", que la vuelve a abrir.
+  ended?: boolean;
   [key: string]: unknown;
 }
 
-interface ColorCorrectoRound {
+export interface ColorCorrectoRound {
   target: string;
+  // Missing in rounds restored from a snapshot taken before the intro
+  // existed — read as "no intro".
+  introEndsAt?: number;
   showEndsAt: number;
   guessEndsAt: number | null;
   guesses: Record<string, string>;
   scores: Record<string, number> | null;
+  // Quiénes votaron pasar a la siguiente ronda desde el resultado.
+  nextVotes?: string[];
 }
 
 function cfg(room: Room): ColorCorrectoConfig {
@@ -55,14 +64,16 @@ function createConfig(): ColorCorrectoConfig {
 }
 
 function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Se necesitan al menos ${MIN_PLAYERS} jugadores` };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
   const c = cfg(room);
-  if (c.playMode === "rounds" && room.roundHistory.length >= c.roundLimit) {
-    return { error: "Ya se jugaron todas las rondas configuradas" };
+  if (c.ended || (c.playMode === "rounds" && room.roundHistory.length >= c.roundLimit)) {
+    return { error: ENGINE_ERRORS.allRoundsPlayed };
   }
+  const introEndsAt = Date.now() + INTRO_MS;
   room.round = {
     target: randomTargetColor(),
-    showEndsAt: Date.now() + SHOW_SECONDS * 1000,
+    introEndsAt,
+    showEndsAt: introEndsAt + SHOW_SECONDS * 1000,
     guessEndsAt: null,
     guesses: {},
     scores: null,
@@ -93,6 +104,33 @@ function finishRound(room: Room): void {
   r.scores = scores;
   room.phase = "result";
   room.roundHistory.push({ target: r.target, guesses: r.guesses, scores });
+}
+
+// La siguiente ronda arranca cuando la vota la mitad de los conectados
+// (redondeando para arriba): nadie queda esperando a uno que se colgó, y
+// tampoco la dispara uno solo en una mesa grande.
+function nextVotesNeeded(room: Room): number {
+  return Math.max(1, Math.ceil(room.players.filter(p => p.online).length / 2));
+}
+
+function countNextVotes(room: Room): number {
+  const votes = round(room).nextVotes ?? [];
+  return room.players.filter(p => p.online && votes.includes(p.id)).length;
+}
+
+function voteNextRound(room: Room, playerId: string): { handled: boolean; rerolled?: boolean; unchanged?: boolean } {
+  if (!room.round || room.phase !== "result") return { handled: false };
+  if (!room.players.some(p => p.id === playerId)) return { handled: false };
+  const r = round(room);
+  const votes = r.nextVotes ?? [];
+  const isNew = !votes.includes(playerId);
+  if (isNew) r.nextVotes = [...votes, playerId];
+  // Se vuelve a contar aunque el voto ya estuviera: si alguien se fue, el
+  // mismo toque puede alcanzar el mínimo nuevo.
+  if (countNextVotes(room) < nextVotesNeeded(room)) return isNew ? { handled: true } : { handled: true, unchanged: true };
+  // startRound rechaza si la partida ya terminó (límite o end_match).
+  if (startRound(room).error) return { handled: false };
+  return { handled: true, rerolled: true };
 }
 
 function maybeAdvance(room: Room): void {
@@ -126,6 +164,7 @@ function getPhaseTimerEnd(room: Room): number | null {
 
 function resetProgress(room: Room): void {
   cfg(room).score = {};
+  cfg(room).ended = false;
   room.roundHistory.length = 0;
 }
 
@@ -172,6 +211,18 @@ function handleAction(
       return { handled: true };
     }
 
+    case "vote_next_round":
+      return voteNextRound(room, playerId);
+
+    // Sin límite de rondas la partida no termina sola: el anfitrión la cierra
+    // desde un resultado y todos pasan al final, desde donde sale "Nueva partida".
+    case "end_match": {
+      if (playerId !== room.hostId) return { handled: false };
+      if (room.phase !== "result" || cfg(room).ended) return { handled: false };
+      cfg(room).ended = true;
+      return { handled: true };
+    }
+
     default:
       return { handled: false };
   }
@@ -179,17 +230,23 @@ function handleAction(
 
 function getPublicRoundView(room: Room): ColorCorrectoRoundView | null {
   const c = cfg(room);
-  const gameProgress = { playMode: c.playMode, roundLimit: c.roundLimit, roundsPlayed: room.roundHistory.length };
+  const gameProgress = { playMode: c.playMode, roundLimit: c.roundLimit, roundsPlayed: room.roundHistory.length, ended: c.ended === true };
   if (!room.round) return { ...gameProgress };
   const r = round(room);
   const onlineIds = room.players.filter(p => p.online).map(p => p.id);
   return {
+    // Only who already confirmed, never what they picked: during "guess" the
+    // colors themselves stay private until the reveal.
+    submittedIds: room.phase === "guess" ? Object.keys(r.guesses) : [],
     target: room.phase === "show" || room.phase === "result" ? r.target : null,
+    introEndsAt: room.phase === "show" ? (r.introEndsAt ?? null) : null,
     showEndsAt: room.phase === "show" ? r.showEndsAt : null,
     guessEndsAt: room.phase === "guess" ? r.guessEndsAt : null,
     submittedCount: onlineIds.filter(id => r.guesses[id] != null).length,
     guessersOnline: onlineIds.length,
     guesses: room.phase === "result" ? r.guesses : null,
+    nextVotes: room.phase === "result" ? (r.nextVotes ?? []) : [],
+    nextVotesNeeded: nextVotesNeeded(room),
     scores: room.phase === "result" ? r.scores : null,
     ...gameProgress,
   };

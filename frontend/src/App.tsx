@@ -49,8 +49,8 @@ export default function App() {
     setShowBackConfirm,
     showLocalResetConfirm,
     setShowLocalResetConfirm,
-    showReturnToGroupConfirm,
-    setShowReturnToGroupConfirm,
+    returnConfirm,
+    setReturnConfirm,
     showWelcome,
     dismissWelcome,
     kickedNotice,
@@ -90,9 +90,11 @@ export default function App() {
         groupAttached={groupAttached}
         goHome={goHome}
         setShowExitConfirm={setShowExitConfirm}
-        showReturnToGroupConfirm={showReturnToGroupConfirm}
-        setShowReturnToGroupConfirm={setShowReturnToGroupConfirm}
+        returnConfirm={returnConfirm}
+        setReturnConfirm={setReturnConfirm}
         returnToGroupRef={returnToGroupRef}
+        roomActionRef={roomActionRef}
+        isRoomHost={roomRoster != null && roomRoster.room.hostId === roomRoster.myPlayerId}
       />
       <AppMainContent
         gameId={gameId}

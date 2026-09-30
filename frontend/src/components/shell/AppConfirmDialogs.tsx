@@ -1,5 +1,10 @@
 import { ConfirmDialog } from "../dialogs/ConfirmDialog";
-import { RETURN_TO_GROUP_CONFIRM } from "../../features/multiplayer/utils/returnToGroup";
+import {
+  RETURN_TO_GROUP_CONFIRM,
+  RETURN_TO_ROOM_CONFIRM,
+  RETURN_TO_ROOM_HOST_CONFIRM,
+  type ReturnTarget,
+} from "../../features/multiplayer/utils/returnToGroup";
 
 /**
  * Los cuatro `ConfirmDialog` de nivel-app (volver/resetear/salir/volver-al-
@@ -20,9 +25,10 @@ export function AppConfirmDialogs({
   groupAttached,
   onConfirmExit,
   onCancelExitConfirm,
-  showReturnToGroupConfirm,
-  onConfirmReturnToGroup,
-  onCancelReturnToGroupConfirm,
+  returnConfirm,
+  isRoomHost,
+  onConfirmReturn,
+  onCancelReturnConfirm,
 }: {
   showBackConfirm: boolean;
   isOnlineRoom: boolean;
@@ -35,9 +41,10 @@ export function AppConfirmDialogs({
   groupAttached: boolean;
   onConfirmExit: () => void;
   onCancelExitConfirm: () => void;
-  showReturnToGroupConfirm: boolean;
-  onConfirmReturnToGroup: () => void;
-  onCancelReturnToGroupConfirm: () => void;
+  returnConfirm: ReturnTarget | null;
+  isRoomHost: boolean;
+  onConfirmReturn: () => void;
+  onCancelReturnConfirm: () => void;
 }) {
   return (
     <>
@@ -84,11 +91,11 @@ export function AppConfirmDialogs({
         />
       )}
 
-      {showReturnToGroupConfirm && (
+      {returnConfirm && (
         <ConfirmDialog
-          {...RETURN_TO_GROUP_CONFIRM}
-          onConfirm={onConfirmReturnToGroup}
-          onCancel={onCancelReturnToGroupConfirm}
+          {...(returnConfirm === "group" ? RETURN_TO_GROUP_CONFIRM : isRoomHost ? RETURN_TO_ROOM_HOST_CONFIRM : RETURN_TO_ROOM_CONFIRM)}
+          onConfirm={onConfirmReturn}
+          onCancel={onCancelReturnConfirm}
           tone="back"
         />
       )}

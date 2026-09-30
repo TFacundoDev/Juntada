@@ -78,3 +78,52 @@ test("leaveRoom closes the room once the last player leaves", () => {
 
   assert.equal(rooms.has(room.code), false);
 });
+
+// ─── ws/roomHandlers.ts: leaveRound ──────────────────────────────────────────
+// The navbar's "Volver" mid-match in a standalone room: a guest steps out to
+// wait in the room while the rest keep playing; the host ends it for everyone.
+
+function roomMidMatch() {
+  const hostWs = fakeSocket();
+  const { room, playerId: hostId } = roomService.createRoom(hostWs, { accountId: "acc-ana", username: "Ana", gameType: "color-correcto" });
+  const betoWs = fakeSocket();
+  const { playerId: betoId } = roomService.joinRoom(betoWs, { code: room.code, accountId: "acc-beto", username: "Beto" });
+  const caroWs = fakeSocket();
+  roomService.joinRoom(caroWs, { code: room.code, accountId: "acc-caro", username: "Caro" });
+  room.phase = "result";
+  return { room, hostWs, hostId, betoWs, betoId };
+}
+
+test("leaveRound benches only the guest who pressed it and the match goes on", () => {
+  const { room, betoWs, betoId } = roomMidMatch();
+
+  roomHandlers.leaveRound(betoWs, { type: "leave_round" }, clients.get(betoWs));
+
+  assert.equal(room.phase, "result", "the rest keep playing");
+  assert.equal(room.players.length, 2);
+  assert.ok(
+    room.waitingPlayers.some((p: any) => p.id === betoId),
+    "Beto waits in the room",
+  );
+  assert.equal(clients.get(betoWs).roomCode, room.code, "still connected to the room");
+});
+
+test("leaveRound from the host sends the whole room back to the lobby, benched guests included", () => {
+  const { room, hostWs, betoWs } = roomMidMatch();
+  roomHandlers.leaveRound(betoWs, { type: "leave_round" }, clients.get(betoWs));
+
+  roomHandlers.leaveRound(hostWs, { type: "leave_round" }, clients.get(hostWs));
+
+  assert.equal(room.phase, "lobby");
+  assert.equal(room.players.length, 3, "whoever was waiting is seated again");
+  assert.equal(room.waitingPlayers.length, 0);
+});
+
+test("leaveRound does nothing from the lobby", () => {
+  const { room, betoWs } = roomMidMatch();
+  room.phase = "lobby";
+
+  roomHandlers.leaveRound(betoWs, { type: "leave_round" }, clients.get(betoWs));
+
+  assert.equal(room.players.length, 3);
+});

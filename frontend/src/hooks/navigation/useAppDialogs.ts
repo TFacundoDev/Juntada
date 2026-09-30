@@ -1,3 +1,4 @@
+import type { ReturnTarget } from "../../features/multiplayer/utils/returnToGroup";
 import { useState } from "react";
 
 /**
@@ -17,7 +18,7 @@ export function useAppDialogs() {
   // separate from showBackConfirm above since confirming here resets the
   // local game back to its players screen instead of exiting local mode.
   const [showLocalResetConfirm, setShowLocalResetConfirm] = useState(false);
-  const [showReturnToGroupConfirm, setShowReturnToGroupConfirm] = useState(false);
+  const [returnConfirm, setReturnConfirm] = useState<ReturnTarget | null>(null);
   // Centered "fuiste expulsado del grupo" dialog — lives here (App-level,
   // outside the <Outlet> page tree GroupPage/MultiplayerGame unmount from)
   // instead of inside useMultiplayerSocket, so it can still be shown after
@@ -33,8 +34,8 @@ export function useAppDialogs() {
     setShowBackConfirm,
     showLocalResetConfirm,
     setShowLocalResetConfirm,
-    showReturnToGroupConfirm,
-    setShowReturnToGroupConfirm,
+    returnConfirm,
+    setReturnConfirm,
     kickedNotice,
     setKickedNotice,
   };

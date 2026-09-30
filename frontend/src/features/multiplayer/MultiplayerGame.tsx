@@ -13,6 +13,7 @@ import { RoundScreen } from "./screens/RoundScreen";
 import { SessionRecoveryOverlay } from "./screens/SessionRecoveryOverlay";
 import { FloatingChat } from "./components/FloatingChat";
 import { ScreenFade } from "../../components/ui/ScreenFade";
+import { LeaveRoundFade } from "./components/LeaveRoundFade";
 import { AlertDialog } from "../../components/dialogs/AlertDialog";
 import { useMultiplayerGameShell, playableGames } from "./hooks/useMultiplayerGameShell";
 import { useMemberActions } from "./hooks/useMemberActions";
@@ -180,6 +181,9 @@ export interface MultiplayerGameProps {
   // goBack/goHome — this covers the entry side of that same bug.
   curtain?: "none" | "in" | "out";
 }
+
+// Fases que dibuja este shell; cualquier otra es propia del juego en curso.
+const IN_SHELL_PHASES: string[] = ["menu", "create", "join", "lobby", "group", "waiting"];
 
 export function MultiplayerGame(props: MultiplayerGameProps) {
   const {
@@ -473,7 +477,7 @@ export function MultiplayerGame(props: MultiplayerGameProps) {
     // cada RoundView) porque una acción rechazada por el servidor (turno
     // equivocado, jugada inválida, etc.) es un caso genérico común a cualquier
     // juego.
-    if (!["menu", "create", "join", "lobby", "group", "waiting"].includes(connectionPhase) && room && activeGame) {
+    if (!IN_SHELL_PHASES.includes(connectionPhase) && room && activeGame) {
       return (
         <>
           <ScreenFade transitionKey="round" skipAnimation={skipFade}>
@@ -506,7 +510,7 @@ export function MultiplayerGame(props: MultiplayerGameProps) {
 
   return (
     <>
-      {renderContent()}
+      <LeaveRoundFade screenKey={IN_SHELL_PHASES.includes(connectionPhase) ? connectionPhase : "round"}>{renderContent()}</LeaveRoundFade>
       {kickedNotice && <AlertDialog title="Expulsado" message={kickedNotice} onClose={dismissKickedNotice} />}
     </>
   );

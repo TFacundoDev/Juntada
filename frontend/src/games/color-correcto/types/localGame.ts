@@ -1,1 +1,1 @@
-export type Phase = "setup" | "handoff" | "show" | "guess" | "roundResult" | "final";
+export type Phase = "setup" | "intro" | "handoff" | "show" | "guess" | "roundResult" | "final";

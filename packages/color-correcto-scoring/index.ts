@@ -4,35 +4,21 @@
 // light → hex conversion, and the score formula can never drift apart
 // between the three.
 
-function hslToRgb(h: number, s: number, l: number): [number, number, number] {
-  const c = (1 - Math.abs(2 * l - 1)) * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = l - c / 2;
-  const [r0, g0, b0] =
-    h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
-  return [Math.round((r0 + m) * 255), Math.round((g0 + m) * 255), Math.round((b0 + m) * 255)];
-}
+import { hexToRgb, hslToHex } from "./color";
 
-function toHex(r: number, g: number, b: number): string {
-  return `#${[r, g, b].map(v => v.toString(16).padStart(2, "0")).join("")}`;
-}
-
-// h: 0-360, s/l: 0-100 — the ranges the picker sliders use directly.
-export function hslToHex(h: number, s: number, l: number): string {
-  return toHex(...hslToRgb(h, s / 100, l / 100));
-}
-
-export function hexToRgb(hex: string): [number, number, number] {
-  return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
-}
-
-export const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+export { HEX_RE, INK_DARK, INK_LIGHT, hexToHsl, hexToRgb, hslToHex, inkOn, type Hsl } from "./color";
+export { colorName } from "./names";
 
 // How long the target color stays visible before it's hidden and guessing
 // starts — shared by the backend engine (drives showEndsAt) and both
 // frontend modes (drives their own Timer/setTimeout), so all three can never
 // silently drift to different durations.
 export const SHOW_SECONDS = 5;
+
+// The "Ronda N" intro that plays before the target appears. The backend
+// pushes showEndsAt back by this much so the intro never eats into the time
+// the color is on screen, and everyone sees it in sync (introEndsAt).
+export const INTRO_MS = 1400;
 
 // Keeps targets away from near-black/near-white, which are trivial to guess.
 export function randomTargetColor(): string {
@@ -94,15 +80,25 @@ export function scoreGuess(target: string, guess: string): number {
 // that could silently drift apart on a field rename.
 export interface ColorCorrectoRoundView {
   target?: string | null;
+  /** While "show" is still in its round intro; the target appears after it. */
+  introEndsAt?: number | null;
   showEndsAt?: number | null;
   guessEndsAt?: number | null;
   submittedCount?: number;
+  /** Ids of the players who already confirmed in "guess" — never their colors. */
+  submittedIds?: string[];
   guessersOnline?: number;
   guesses?: Record<string, string> | null;
   scores?: Record<string, number> | null;
   playMode?: "endless" | "rounds";
   roundLimit?: number;
   roundsPlayed?: number;
+  /** Quiénes votaron pasar a la siguiente ronda (solo en el resultado). */
+  nextVotes?: string[];
+  /** Votos que hacen falta para arrancarla: la mitad de los conectados. */
+  nextVotesNeeded?: number;
+  /** El anfitrión terminó la partida (modo libre): toca ver el final. */
+  ended?: boolean;
 }
 
 export interface ColorCorrectoPrivateRole {

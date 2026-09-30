@@ -47,7 +47,7 @@ function makeRoom(
 }
 
 describe("Encuentra el Color Correcto RoundView — show phase", () => {
-  test("shows the target color swatch", () => {
+  test("shows the target color to memorize", () => {
     render(
       <RoundView
         room={makeRoom("show")}
@@ -59,7 +59,8 @@ describe("Encuentra el Color Correcto RoundView — show phase", () => {
         send={vi.fn()}
       />,
     );
-    expect(screen.getByTestId("target-swatch")).toBeInTheDocument();
+    expect(screen.getByTestId("target-orb")).toBeInTheDocument();
+    expect(screen.getByText("Memorizalo")).toBeInTheDocument();
   });
 });
 
@@ -79,9 +80,10 @@ describe("Encuentra el Color Correcto RoundView — guess phase", () => {
       />,
     );
 
-    await user.click(screen.getByRole("button", { name: "Confirmar" }));
+    await user.click(screen.getByRole("button", { name: "Es este" }));
     expect(send).toHaveBeenCalledWith({ type: "submit_guess", value: expect.stringMatching(/^#[0-9a-f]{6}$/) });
-    expect(screen.getByText("Elección enviada")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Listo · esperando al resto" })).toBeDisabled();
+    expect(screen.getByRole("slider", { name: /Tono/ })).toBeDisabled();
   });
 
   test("a guess already on file (reconnect mid-round) skips straight to the submitted view", () => {
@@ -97,8 +99,10 @@ describe("Encuentra el Color Correcto RoundView — guess phase", () => {
       />,
     );
 
-    expect(screen.getByText("Elección enviada")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Confirmar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Listo · esperando al resto" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Es este" })).not.toBeInTheDocument();
+    // Los deslizadores muestran el intento ya enviado, no el gris del arranque.
+    expect(screen.getByText("#ABCDEF")).toBeInTheDocument();
   });
 
   test("shows a force-finish banner (host only) when someone's offline", async () => {
@@ -166,7 +170,7 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
     vi.useRealTimers();
   });
 
-  test("the host sees 'Nueva ronda' before the round limit, or 'Nueva partida' once it's reached", async () => {
+  test("the host sees 'Siguiente ronda' before the round limit; after the last one, the final offers 'Nueva partida'", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { rerender } = render(
       <RoundView
@@ -179,9 +183,10 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
         send={vi.fn()}
       />,
     );
-    await act(() => vi.advanceTimersByTimeAsync(3000));
-    expect(screen.getByRole("button", { name: "Nueva ronda" })).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(6000)); // the whole reveal
+    expect(screen.getByRole("button", { name: /^Siguiente ronda/ })).toBeInTheDocument();
 
+    const send = vi.fn();
     rerender(
       <RoundView
         room={makeRoom("result", { playMode: "rounds", roundLimit: 3, roundsPlayed: 3 }, { playMode: "rounds", roundLimit: 3 }, 1)}
@@ -190,30 +195,85 @@ describe("Encuentra el Color Correcto RoundView — result phase", () => {
         myRole={null}
         wordReveal={{ target: "#336699" }}
         isHost={true}
-        send={vi.fn()}
+        send={send}
       />,
     );
-    expect(screen.getByRole("button", { name: "Nueva partida" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Ver cómo terminó" }));
+    await userEvent.click(screen.getByRole("button", { name: "Nueva partida" }));
+    expect(send).toHaveBeenCalledWith({ type: "new_game" });
     vi.useRealTimers();
   });
 
-  test("a non-host sees a waiting message instead of the next-round button", async () => {
+  test("anyone can vote for the next round, and the button shows the tally until it starts", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    render(
+    const send = vi.fn();
+    const view = (round: Record<string, unknown>) => (
       <RoundView
-        room={makeRoom("result", {}, {}, 1)}
+        room={makeRoom("result", { nextVotesNeeded: 2, ...round }, {}, 1)}
         me={{ playerId: "p2", roomCode: "TEST1" }}
         myPlayer={makePlayers()[1]}
         myRole={null}
         wordReveal={{ target: "#336699" }}
         isHost={false}
+        send={send}
+      />
+    );
+    const { rerender } = render(view({ nextVotes: ["p1"] }));
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+
+    await userEvent.click(screen.getByRole("button", { name: "Siguiente ronda · 1/2" }));
+    expect(send).toHaveBeenCalledWith({ type: "vote_next_round" });
+
+    rerender(view({ nextVotes: ["p1", "p2"] }));
+    expect(screen.getByRole("button", { name: "Esperando votos · 2/2" })).toBeDisabled();
+    vi.useRealTimers();
+  });
+
+  test("in endless mode the host can end the match, and then everyone goes straight to the final", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const send = vi.fn();
+    const view = (round: Record<string, unknown>, host: boolean) => (
+      <RoundView
+        room={makeRoom("result", { playMode: "endless", ...round }, {}, 1)}
+        me={{ playerId: host ? "p1" : "p2", roomCode: "TEST1" }}
+        myPlayer={makePlayers()[host ? 0 : 1]}
+        myRole={null}
+        wordReveal={{ target: "#336699" }}
+        isHost={host}
+        send={send}
+      />
+    );
+    const { rerender } = render(view({}, true));
+    await act(() => vi.advanceTimersByTimeAsync(6000));
+
+    await userEvent.click(screen.getByRole("button", { name: "Terminar" }));
+    expect(send).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Terminar partida" }));
+    expect(send).toHaveBeenCalledWith({ type: "end_match" });
+
+    // Terminada, todos van directo al final, sin pasar por "Ver cómo terminó".
+    rerender(view({ ended: true }, false));
+    expect(await screen.findByText("Esperando que el anfitrión empiece otra partida")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Ver cómo terminó" })).not.toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  test("with a round limit there's no early 'Terminar'", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    render(
+      <RoundView
+        room={makeRoom("result", { playMode: "rounds", roundLimit: 3, roundsPlayed: 1 }, {}, 1)}
+        me={{ playerId: "p1", roomCode: "TEST1" }}
+        myPlayer={makePlayers()[0]}
+        myRole={null}
+        wordReveal={{ target: "#336699" }}
+        isHost={true}
         send={vi.fn()}
       />,
     );
-    await act(() => vi.advanceTimersByTimeAsync(3000));
-
-    expect(screen.queryByRole("button", { name: /Nueva/ })).not.toBeInTheDocument();
-    expect(screen.getByText("Esperando que el anfitrión inicie otra ronda")).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(6000));
+    expect(screen.getByRole("button", { name: /^Siguiente ronda/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Terminar" })).not.toBeInTheDocument();
     vi.useRealTimers();
   });
 });

@@ -228,6 +228,22 @@ function backToLobby(ws: WS, msg: ClientMessage, info: ClientInfo): void {
   broadcastState(room);
 }
 
+// "Volver" from the navbar mid-match in a standalone room: the host ends the
+// match for everyone (same as back_to_lobby, the room can't go on without
+// who runs it), anyone else just steps out and waits in the room while the
+// rest keep playing — they're seated again once it's back in the lobby.
+function leaveRound(ws: WS, msg: ClientMessage, info: ClientInfo): void {
+  const room = rooms.get(info.roomCode ?? "");
+  if (!room || !info.playerId || room.phase === ROOM_PHASE.LOBBY) return;
+  if (room.hostId === info.playerId) {
+    backToLobby(ws, msg, info);
+    return;
+  }
+  if (!roomService.benchPlayer(room, info.playerId)) return;
+  getEngine(room.gameType)?.maybeAdvance(room);
+  broadcastState(room);
+}
+
 // A player choosing to leave a standalone room on their own, mid-match — the
 // no-group counterpart of groupHandlers.leaveInstance. Removes them right
 // away (reassigning host if needed) instead of leaving the rest of the room
@@ -333,6 +349,7 @@ module.exports = {
   gameAction,
   sendRoomChat,
   backToLobby,
+  leaveRound,
   leaveRoom,
   kickPlayer,
   schedulePlayerKick,

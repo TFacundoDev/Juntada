@@ -8,7 +8,7 @@ describe("useAppDialogs", () => {
     expect(result.current.showExitConfirm).toBe(false);
     expect(result.current.showBackConfirm).toBe(false);
     expect(result.current.showLocalResetConfirm).toBe(false);
-    expect(result.current.showReturnToGroupConfirm).toBe(false);
+    expect(result.current.returnConfirm).toBeNull();
     expect(result.current.kickedNotice).toBeNull();
   });
 
@@ -24,12 +24,20 @@ describe("useAppDialogs", () => {
     ["showExitConfirm", "setShowExitConfirm"],
     ["showBackConfirm", "setShowBackConfirm"],
     ["showLocalResetConfirm", "setShowLocalResetConfirm"],
-    ["showReturnToGroupConfirm", "setShowReturnToGroupConfirm"],
   ] as const)("%s toggles independently via %s", (flag, setter) => {
     const { result } = renderHook(() => useAppDialogs());
     act(() => result.current[setter](true));
     expect(result.current[flag]).toBe(true);
     act(() => result.current[setter](false));
     expect(result.current[flag]).toBe(false);
+  });
+
+  test("returnConfirm remembers where 'Volver' leads: the group or the room", () => {
+    const { result } = renderHook(() => useAppDialogs());
+    expect(result.current.returnConfirm).toBeNull();
+    act(() => result.current.setReturnConfirm("room"));
+    expect(result.current.returnConfirm).toBe("room");
+    act(() => result.current.setReturnConfirm(null));
+    expect(result.current.returnConfirm).toBeNull();
   });
 });

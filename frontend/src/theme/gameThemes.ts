@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import colorCorrectoLogo from "../games/color-correcto/assets/logo.webp";
 
 /**
  * Reskins de toda la app para juegos cuya identidad visual es lo bastante
@@ -63,6 +64,21 @@ export interface GameTheme {
 }
 
 export const GAME_THEMES: Record<string, GameTheme> = {
+  // Tomado del propio logo: el círculo partido magenta | violeta con el
+  // anillo arcoíris, sobre el mismo fondo casi negro violáceo del juego.
+  // El logo va de marca de agua: es arte sobre fondo oscuro.
+  "color-correcto": {
+    app: {
+      background: "#0f0c1d",
+      color: "#eeeaff",
+      fontFamily: "'Figtree', system-ui, sans-serif",
+    },
+    accent: "#a855f7",
+    accentStrong: "#ec4899",
+    surface: "#171329",
+    muted: "#8a82b4",
+    backdropImage: colorCorrectoLogo,
+  },
   recamara: {
     app: {
       background: "#171310",

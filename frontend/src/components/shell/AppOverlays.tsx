@@ -1,3 +1,4 @@
+import type { ReturnTarget } from "../../features/multiplayer/utils/returnToGroup";
 import type { RefObject } from "react";
 import type { GameTheme } from "../../theme/gameThemes";
 import { AppBackdrop } from "./AppBackdrop";
@@ -30,9 +31,11 @@ interface AppOverlaysProps {
   groupAttached: boolean;
   goHome: () => void;
   setShowExitConfirm: (show: boolean) => void;
-  showReturnToGroupConfirm: boolean;
-  setShowReturnToGroupConfirm: (show: boolean) => void;
+  returnConfirm: ReturnTarget | null;
+  isRoomHost: boolean;
+  setReturnConfirm: (target: ReturnTarget | null) => void;
   returnToGroupRef: RefObject<() => void>;
+  roomActionRef: RefObject<(msg: Record<string, unknown>) => void>;
 }
 
 /**
@@ -61,9 +64,11 @@ export function AppOverlays({
   groupAttached,
   goHome,
   setShowExitConfirm,
-  showReturnToGroupConfirm,
-  setShowReturnToGroupConfirm,
+  returnConfirm,
+  setReturnConfirm,
   returnToGroupRef,
+  roomActionRef,
+  isRoomHost,
 }: AppOverlaysProps) {
   return (
     <>
@@ -88,12 +93,14 @@ export function AppOverlays({
         groupAttached={groupAttached}
         onConfirmExit={goHome}
         onCancelExitConfirm={() => setShowExitConfirm(false)}
-        showReturnToGroupConfirm={showReturnToGroupConfirm}
-        onConfirmReturnToGroup={() => {
-          setShowReturnToGroupConfirm(false);
-          returnToGroupRef.current?.();
+        returnConfirm={returnConfirm}
+        isRoomHost={isRoomHost}
+        onConfirmReturn={() => {
+          setReturnConfirm(null);
+          if (returnConfirm === "group") returnToGroupRef.current?.();
+          else roomActionRef.current?.({ type: "leave_round" });
         }}
-        onCancelReturnToGroupConfirm={() => setShowReturnToGroupConfirm(false)}
+        onCancelReturnConfirm={() => setReturnConfirm(null)}
       />
     </>
   );

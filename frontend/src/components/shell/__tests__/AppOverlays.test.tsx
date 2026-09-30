@@ -25,9 +25,11 @@ function renderAppOverlays(overrides: Partial<React.ComponentProps<typeof AppOve
     groupAttached: false,
     goHome: vi.fn(),
     setShowExitConfirm: vi.fn(),
-    showReturnToGroupConfirm: false,
-    setShowReturnToGroupConfirm: vi.fn(),
+    returnConfirm: null,
+    setReturnConfirm: vi.fn(),
     returnToGroupRef: createRef<() => void>(),
+    roomActionRef: createRef<(msg: Record<string, unknown>) => void>(),
+    isRoomHost: false,
     ...overrides,
   };
 
@@ -158,33 +160,53 @@ describe("AppOverlays", () => {
     expect(setShowExitConfirm).toHaveBeenCalledWith(false);
   });
 
-  test("showReturnToGroupConfirm=true shows the return-to-group confirm dialog", () => {
-    renderAppOverlays({ showReturnToGroupConfirm: true });
+  test('returnConfirm="group" shows the return-to-group confirm dialog', () => {
+    renderAppOverlays({ returnConfirm: "group" });
     expect(screen.getByText("¿Volver al grupo?")).toBeTruthy();
   });
 
-  test("showReturnToGroupConfirm=false renders no confirm dialogs at all", () => {
-    const { container } = renderAppOverlays({ showReturnToGroupConfirm: false });
+  test("returnConfirm=null renders no confirm dialogs at all", () => {
+    const { container } = renderAppOverlays({ returnConfirm: null });
     expect(container.querySelectorAll(".jt-dialog-overlay").length).toBe(0);
   });
 
   test("confirming the return-to-group dialog hides it and invokes returnToGroupRef", () => {
-    const setShowReturnToGroupConfirm = vi.fn();
+    const setReturnConfirm = vi.fn();
     const returnToGroupRef = { current: vi.fn() };
     renderAppOverlays({
-      showReturnToGroupConfirm: true,
-      setShowReturnToGroupConfirm,
+      returnConfirm: "group",
+      setReturnConfirm,
       returnToGroupRef,
     });
     fireEvent.click(screen.getByText("Sí, volver"));
-    expect(setShowReturnToGroupConfirm).toHaveBeenCalledWith(false);
+    expect(setReturnConfirm).toHaveBeenCalledWith(null);
     expect(returnToGroupRef.current).toHaveBeenCalledTimes(1);
   });
 
-  test("cancelling the return-to-group dialog calls setShowReturnToGroupConfirm(false)", () => {
-    const setShowReturnToGroupConfirm = vi.fn();
-    renderAppOverlays({ showReturnToGroupConfirm: true, setShowReturnToGroupConfirm });
+  test("cancelling the return-to-group dialog calls setReturnConfirm(null)", () => {
+    const setReturnConfirm = vi.fn();
+    renderAppOverlays({ returnConfirm: "group", setReturnConfirm });
     fireEvent.click(screen.getByText("Cancelar"));
-    expect(setShowReturnToGroupConfirm).toHaveBeenCalledWith(false);
+    expect(setReturnConfirm).toHaveBeenCalledWith(null);
+  });
+
+  test("a guest confirming the return-to-room dialog steps out of the match alone", () => {
+    const setReturnConfirm = vi.fn();
+    const returnToGroupRef = { current: vi.fn() };
+    const roomActionRef = { current: vi.fn() };
+    renderAppOverlays({ returnConfirm: "room", setReturnConfirm, returnToGroupRef, roomActionRef });
+    expect(screen.getByText("¿Salir de la partida?")).toBeTruthy();
+    fireEvent.click(screen.getByText("Sí, salir"));
+    expect(setReturnConfirm).toHaveBeenCalledWith(null);
+    expect(roomActionRef.current).toHaveBeenCalledWith({ type: "leave_round" });
+    expect(returnToGroupRef.current).not.toHaveBeenCalled();
+  });
+
+  test("the host is warned that going back to the room ends the match for everyone", () => {
+    const roomActionRef = { current: vi.fn() };
+    renderAppOverlays({ returnConfirm: "room", isRoomHost: true, roomActionRef });
+    expect(screen.getByText("¿Volver a la sala?")).toBeTruthy();
+    fireEvent.click(screen.getByText("Sí, volver"));
+    expect(roomActionRef.current).toHaveBeenCalledWith({ type: "leave_round" });
   });
 });
