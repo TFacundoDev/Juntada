@@ -395,7 +395,7 @@ export interface PublicPlayer extends Player {
 // literal, donde un typo no falla al compilar.
 // Largo máximo de una palabra de Tutifrutti: el input del frontend y el recorte del
 // servidor usan el mismo número, y una frase más larga no entra en la revisión.
-export const TUTIFRUTI_MAX_ANSWER_LENGTH = 30;
+export const TUTIFRUTI_MAX_ANSWER_LENGTH = 50;
 
 export const ROOM_PHASE = {
   LOBBY: "lobby",

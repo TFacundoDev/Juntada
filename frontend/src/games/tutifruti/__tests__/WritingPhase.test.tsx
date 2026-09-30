@@ -26,7 +26,7 @@ describe("Tutifrutti writing — answers", () => {
     renderWriting(makeRoom("writing"));
     const nombre = field("Nombre");
     expect(nombre).toHaveAttribute("placeholder", "Con A…");
-    expect(nombre).toHaveAttribute("maxlength", "30");
+    expect(nombre).toHaveAttribute("maxlength", "50");
     expect(nombre).toHaveAttribute("autocomplete", "off");
     expect(nombre).toHaveAttribute("autocapitalize", "words");
     expect(nombre).toHaveAttribute("spellcheck", "false");
