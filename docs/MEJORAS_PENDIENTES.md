@@ -18,7 +18,7 @@ Probado de punta a punta en local y en un ambiente real de Render (staging): sal
 
 ## ✅ Testing — resuelto (actualizado)
 
-446 tests backend, 1150 tests frontend y 16 tests E2E con Playwright (`e2e/`, raíz del monorepo) que cubren flujos reales de punta a punta: registro e inicio de sesión por pantalla, dos jugadores reales en el mismo grupo, una ronda completa de Rayado Libre, Tutifrutti y Recámara, la reconexión por WebSocket y el "atrás" del navegador en medio de una partida.
+497 tests backend, 1263 tests frontend y 16 tests E2E con Playwright (`e2e/`, raíz del monorepo) que cubren flujos reales de punta a punta: registro e inicio de sesión por pantalla, dos jugadores reales en el mismo grupo, una ronda completa de Rayado Libre, Tutifrutti y Recámara, la reconexión por WebSocket y el "atrás" del navegador en medio de una partida.
 
 El CI corre lint (con tope de 0 warnings), formato, typecheck, build y los tests unitarios. **Los E2E no corren en el CI**: necesitan Postgres y suman varios minutos a cada push, y se decidió dejarlos afuera. Se corren en local antes de mergear cambios de auth, navegación, salas o grupos (ver "Tests E2E" en el `README.md`).
 
@@ -119,6 +119,7 @@ Nada de esto es necesario para que la app funcione: son mejoras y orden. Están 
 
 ### Otros
 
-- [ ] **Copias locales:** después de las reescrituras de historial cambiaron los hashes de `develop` y `staging`. En cada copia: `git fetch origin && git checkout develop && git reset --hard origin/develop` (hacer `git stash` antes si hay cambios sin commitear).
+- [ ] **Copias locales:** después de las reescrituras de historial cambiaron los hashes de `develop` (la última el 2026-10-03, al corregir autor y mensaje de 3 commits) y `staging`. En cada copia: `git fetch origin && git checkout develop && git reset --hard origin/develop` (hacer `git stash` antes si hay cambios sin commitear).
 - [ ] **Podio (`PodiumBoard`):** se verificó en celular y en desktop como componente aislado, no dentro de una partida completa de Tutifrutti (es el único juego que lo usa).
 - [ ] **Dependabot (desactivado):** se quitó `.github/dependabot.yml` porque generaba demasiadas ramas y PRs. Para retomarlo: recuperar el archivo del historial (`git show 2294936:.github/dependabot.yml`), agrupar también las GitHub Actions, ignorar los saltos mayores de `react` y `vite`, bajar `open-pull-requests-limit`, y llevarlo a `main` (Dependabot solo lee la rama por defecto). Para que deje de actuar del todo, el cambio también tiene que llegar a `main`.
+- [ ] **Commits firmados ("Verified"), opcional:** hoy ningún commit propio está firmado (solo los merges hechos desde la web de GitHub salen "Verified"). Si algún día importa: subir una clave SSH de firma en GitHub (Settings → SSH and GPG keys → Signing Key) y activar `commit.gpgsign true` con `gpg.format ssh` en la máquina local. Decidido el 2026-10-03 dejarlo como está.
