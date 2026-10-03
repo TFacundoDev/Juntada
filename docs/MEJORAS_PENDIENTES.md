@@ -80,7 +80,7 @@ Este es un proyecto propio, no una mejora incremental — planificarlo aparte cu
 
 - Los mensajes `username_taken` y `email_taken` del registro permiten enumerar cuentas; ocultarlos requiere verificación de email.
 - Chequeo de contraseñas comunes o filtradas. **Postergado a futuro (2026-10-03):** hoy la app no guarda datos lo bastante sensibles como para justificarlo. Cuando se retome, empezar con una lista local de contraseñas comunes (un `Set` cargado al arrancar, error `password_too_common` en el registro y en el cambio de contraseña); sumar HaveIBeenPwned (k-anonymity) solo si hace falta más cobertura.
-- Fijar las GitHub Actions por SHA en vez de por tag.
+- Fijar las GitHub Actions por SHA en vez de por tag. **Postergado a futuro (2026-10-03):** la seguridad no es la prioridad actual (la app no guarda información confidencial). Qué es: reemplazar `uses: actions/checkout@v4` por el hash del commit (`@<sha> # v4`) para que nadie pueda mover el tag a código malicioso. Requiere editar workflows desde la web de GitHub (permiso `workflow`); Dependabot ayuda a actualizar los SHA.
 - Lo que depende de GitHub, del permiso `workflow` y de la recuperación de contraseña está en "Pendientes para retomar", más abajo.
 
 ## Pendientes para retomar (anotado el 2026-09-29)
