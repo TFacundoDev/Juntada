@@ -79,7 +79,7 @@ Este es un proyecto propio, no una mejora incremental — planificarlo aparte cu
 ### Pendiente
 
 - Los mensajes `username_taken` y `email_taken` del registro permiten enumerar cuentas; ocultarlos requiere verificación de email.
-- Chequeo de contraseñas comunes o filtradas.
+- Chequeo de contraseñas comunes o filtradas. **Postergado a futuro (2026-10-03):** hoy la app no guarda datos lo bastante sensibles como para justificarlo. Cuando se retome, empezar con una lista local de contraseñas comunes (un `Set` cargado al arrancar, error `password_too_common` en el registro y en el cambio de contraseña); sumar HaveIBeenPwned (k-anonymity) solo si hace falta más cobertura.
 - Fijar las GitHub Actions por SHA en vez de por tag.
 - Lo que depende de GitHub, del permiso `workflow` y de la recuperación de contraseña está en "Pendientes para retomar", más abajo.
 
