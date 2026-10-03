@@ -5,4 +5,17 @@ function fakeSocket() {
   return {};
 }
 
-module.exports = { fakeSocket };
+// Socket stand-in for tests that assert on what the server sent: reports
+// itself as OPEN (readyState 1) so sendTo/broadcast actually deliver, and
+// keeps every payload parsed in `sent`.
+function recordingSocket(readyState = 1) {
+  const sent: any[] = [];
+  return {
+    readyState,
+    sent,
+    send: (data: string) => sent.push(JSON.parse(data)),
+    close: () => {},
+  };
+}
+
+module.exports = { fakeSocket, recordingSocket };

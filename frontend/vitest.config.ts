@@ -11,6 +11,15 @@ export default mergeConfig(
       environment: "jsdom",
       globals: true,
       setupFiles: ["./src/test/setup.ts"],
+      // Solo aplica con `pnpm test:coverage` (el `test` normal no mide nada).
+      // Los umbrales quedan ~1.5 puntos por debajo de la línea base medida el
+      // 2026-10-03 (statements/lines 86.5, branches 84.7, functions 74.5):
+      // frenan una caída real sin fallar por ruido. Al subir la cobertura,
+      // subí también estos números.
+      coverage: {
+        provider: "v8",
+        thresholds: { statements: 85, branches: 83, functions: 73, lines: 85 },
+      },
     },
   }),
 );
