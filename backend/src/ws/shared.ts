@@ -104,6 +104,32 @@ const OFFLINE_REACTION_DELAY_MS = 20 * 1000;
 // scheduleGroupMemberKick.
 const PLAYER_OFFLINE_TIMEOUT_MS = 60 * 1000;
 
+// Shared skeleton of the disconnect auto-kick for a room player and a group
+// member: once the grace period is over, kick only if the container still
+// exists, the entry is still in it and still offline, and someone else is
+// online (with everyone offline — e.g. the server restarting — the
+// whole-room/whole-group cleanup takes over instead). Kept in one place so
+// those rules can't drift between rooms and groups.
+interface OfflineKick<C> {
+  timeoutMs: number;
+  // Looked up again when the timer fires: the room/group may be gone by then.
+  getContainer: () => C | undefined;
+  getEntry: (container: C) => { online: boolean } | undefined;
+  isFullyOffline: (container: C) => boolean;
+  kick: (container: C) => void;
+}
+
+function scheduleOfflineKick<C>({ timeoutMs, getContainer, getEntry, isFullyOffline, kick }: OfflineKick<C>): void {
+  setTimeout(() => {
+    const container = getContainer();
+    if (!container) return;
+    const entry = getEntry(container);
+    if (!entry || entry.online) return;
+    if (isFullyOffline(container)) return;
+    kick(container);
+  }, timeoutMs).unref();
+}
+
 // Keyed by "roomCode:playerId" — a flaky connection can disconnect and
 // reconnect several times within OFFLINE_REACTION_DELAY_MS while a round is
 // live, and unlike syncPhaseTimer's single `timers` slot per room, each call
@@ -210,5 +236,6 @@ module.exports = {
   cleanupRoomIfEmpty,
   releaseStaleIdentity,
   scheduleOfflineReaction,
+  scheduleOfflineKick,
   PLAYER_OFFLINE_TIMEOUT_MS,
 };

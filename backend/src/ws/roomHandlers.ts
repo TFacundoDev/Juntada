@@ -39,6 +39,7 @@ const {
   broadcastStateAndPrivateInfo,
   releaseStaleIdentity,
   cleanupRoomIfEmpty,
+  scheduleOfflineKick,
   PLAYER_OFFLINE_TIMEOUT_MS,
 } = require("./shared");
 
@@ -318,25 +319,24 @@ function kickPlayer(ws: WS, msg: Extract<ClientMessage, { type: "kick_player" }>
 function schedulePlayerKick(roomCode: string, playerId: string): void {
   const room = rooms.get(roomCode);
   const timeoutMs = getEngine(room?.gameType)?.offlineKickTimeoutMs?.(room!, playerId) ?? PLAYER_OFFLINE_TIMEOUT_MS;
-  setTimeout(() => {
-    const room = rooms.get(roomCode);
-    if (!room) return;
-    const player = roomService.findPlayer(room, playerId);
-    if (!player || player.online) return;
-    if (roomService.isRoomFullyOffline(room)) return;
-
-    roomService.kickPlayer(room, playerId);
-    logger.info({ roomCode, playerId }, "player auto-kicked after disconnect timeout");
-    const engine = getEngine(room.gameType);
-    engine?.maybeAdvance(room);
-    broadcastStateAndPrivateInfo(room);
-    if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
-    syncPhaseTimer(room);
-    if (room.groupCode) {
-      const group = groups.get(room.groupCode);
-      if (group) broadcastGroupState(group);
-    }
-  }, timeoutMs).unref();
+  scheduleOfflineKick({
+    timeoutMs,
+    getContainer: () => rooms.get(roomCode),
+    getEntry: (room: Room) => roomService.findPlayer(room, playerId),
+    isFullyOffline: (room: Room) => roomService.isRoomFullyOffline(room),
+    kick: (room: Room) => {
+      roomService.kickPlayer(room, playerId);
+      logger.info({ roomCode, playerId }, "player auto-kicked after disconnect timeout");
+      getEngine(room.gameType)?.maybeAdvance(room);
+      broadcastStateAndPrivateInfo(room);
+      if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
+      syncPhaseTimer(room);
+      if (room.groupCode) {
+        const group = groups.get(room.groupCode);
+        if (group) broadcastGroupState(group);
+      }
+    },
+  });
 }
 
 module.exports = {

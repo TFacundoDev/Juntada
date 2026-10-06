@@ -8,12 +8,17 @@ const { test, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
 const { rooms, clients } = require("../../src/state/roomStore");
 const roomService = require("../../src/rooms/roomService");
-const { scheduleOfflineReaction } = require("../../src/ws/shared");
+const { scheduleOfflineReaction, scheduleOfflineKick, PLAYER_OFFLINE_TIMEOUT_MS } = require("../../src/ws/shared");
+const groupService = require("../../src/rooms/groupService");
+const roomHandlers = require("../../src/ws/roomHandlers");
+const groupHandlers = require("../../src/ws/groupHandlers");
+const { groups } = require("../../src/state/roomStore");
 const rayadoEngine = require("../../src/games/rayado-libre/engine");
 const { fakeSocket } = require("../testUtils");
 
 beforeEach(() => {
   rooms.clear();
+  groups.clear();
   clients.clear();
 });
 
@@ -83,4 +88,90 @@ test("repeated disconnects within the grace period only ever end the turn once, 
   const phaseAfterFirstReaction = room.phase;
   t.mock.timers.tick(60_000);
   assert.equal(room.phase, phaseAfterFirstReaction, "no further stacked timer should still be pending to fire again");
+});
+
+// ─── scheduleOfflineKick: the shared auto-kick skeleton ─────────────────────
+
+function kickSetup(overrides: Record<string, unknown> = {}) {
+  const kicked: string[] = [];
+  const container = {
+    entries: [
+      { id: "a", online: false },
+      { id: "b", online: true },
+    ],
+  };
+  scheduleOfflineKick({
+    timeoutMs: 1000,
+    getContainer: () => container,
+    getEntry: (c: any) => c.entries.find((e: any) => e.id === "a"),
+    isFullyOffline: (c: any) => c.entries.every((e: any) => !e.online),
+    kick: () => kicked.push("a"),
+    ...overrides,
+  });
+  return { kicked, container };
+}
+
+test("scheduleOfflineKick kicks once the grace period is over and the entry is still offline", (t: any) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { kicked } = kickSetup();
+  t.mock.timers.tick(999);
+  assert.deepEqual(kicked, [], "not before the grace period ends");
+  t.mock.timers.tick(1);
+  assert.deepEqual(kicked, ["a"]);
+});
+
+test("scheduleOfflineKick does nothing if the entry came back online", (t: any) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { kicked, container } = kickSetup();
+  container.entries[0].online = true;
+  t.mock.timers.tick(1000);
+  assert.deepEqual(kicked, []);
+});
+
+test("scheduleOfflineKick does nothing if everyone is offline (whole-room cleanup handles that)", (t: any) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { kicked, container } = kickSetup();
+  container.entries[1].online = false;
+  t.mock.timers.tick(1000);
+  assert.deepEqual(kicked, []);
+});
+
+test("scheduleOfflineKick does nothing if the container or the entry is gone", (t: any) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const gone = kickSetup({ getContainer: () => undefined });
+  const left = kickSetup({ getEntry: () => undefined });
+  t.mock.timers.tick(1000);
+  assert.deepEqual(gone.kicked, []);
+  assert.deepEqual(left.kicked, []);
+});
+
+test("schedulePlayerKick removes a player who stays offline from a standalone room", (t: any) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { room } = roomService.createRoom(fakeSocket(), { accountId: "acc-ana", username: "Ana", gameType: "impostor" });
+  const { playerId: betoId } = roomService.joinRoom(fakeSocket(), { code: room.code, accountId: "acc-beto", username: "Beto" });
+  room.players.find((p: any) => p.id === betoId).online = false;
+
+  roomHandlers.schedulePlayerKick(room.code, betoId);
+  t.mock.timers.tick(PLAYER_OFFLINE_TIMEOUT_MS);
+
+  assert.equal(
+    room.players.some((p: any) => p.id === betoId),
+    false,
+  );
+});
+
+test("scheduleGroupMemberKick removes a member who stays offline from the group", (t: any) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { group } = groupService.createGroup(fakeSocket(), { accountId: "acc-ana", username: "Ana" });
+  const { playerId: betoId } = groupService.joinGroup(fakeSocket(), { code: group.code, accountId: "acc-beto", username: "Beto" });
+  group.members.find((m: any) => m.id === betoId).online = false;
+
+  groupHandlers.scheduleGroupMemberKick(group.code, betoId);
+  t.mock.timers.tick(PLAYER_OFFLINE_TIMEOUT_MS);
+
+  assert.equal(
+    group.members.some((m: any) => m.id === betoId),
+    false,
+  );
+  assert.equal(groups.has(group.code), true, "the group stays: Ana is still in it");
 });

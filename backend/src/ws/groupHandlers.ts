@@ -34,7 +34,7 @@ const {
   broadcastRoundReveal,
   appendChatMessage,
 } = require("./messaging");
-const { syncPhaseTimer, cleanupRoomIfEmpty, releaseStaleIdentity, PLAYER_OFFLINE_TIMEOUT_MS } = require("./shared");
+const { syncPhaseTimer, cleanupRoomIfEmpty, releaseStaleIdentity, scheduleOfflineKick, PLAYER_OFFLINE_TIMEOUT_MS } = require("./shared");
 
 async function createGroup(ws: WS, msg: Extract<ClientMessage, { type: "create_group" }>, info: ClientInfo): Promise<void> {
   if (!info.accountId) return;
@@ -250,18 +250,18 @@ function sendGroupChat(ws: WS, msg: Extract<ClientMessage, { type: "send_group_c
 }
 
 function scheduleGroupMemberKick(groupCode: string, playerId: string): void {
-  setTimeout(() => {
-    const group = groups.get(groupCode);
-    if (!group) return;
-    const member = group.members.find(m => m.id === playerId);
-    if (!member || member.online) return;
-    if (groupService.isGroupFullyOffline(group)) return;
-
-    groupService.leaveGroup(group, playerId);
-    logger.info({ groupCode, playerId }, "member auto-removed from group after disconnect timeout");
-    if (group.members.length === 0) groups.delete(group.code);
-    else broadcastGroupState(group);
-  }, PLAYER_OFFLINE_TIMEOUT_MS).unref();
+  scheduleOfflineKick({
+    timeoutMs: PLAYER_OFFLINE_TIMEOUT_MS,
+    getContainer: () => groups.get(groupCode),
+    getEntry: (group: Group) => group.members.find(m => m.id === playerId),
+    isFullyOffline: (group: Group) => groupService.isGroupFullyOffline(group),
+    kick: (group: Group) => {
+      groupService.leaveGroup(group, playerId);
+      logger.info({ groupCode, playerId }, "member auto-removed from group after disconnect timeout");
+      if (group.members.length === 0) groups.delete(group.code);
+      else broadcastGroupState(group);
+    },
+  });
 }
 
 module.exports = {
