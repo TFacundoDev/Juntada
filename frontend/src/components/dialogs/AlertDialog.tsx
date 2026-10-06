@@ -1,7 +1,7 @@
 import { Btn } from "../ui/Btn";
 import { AlertIcon } from "../ui/icons";
 import { DialogFrame } from "./DialogFrame";
-import "./ConfirmDialog.css";
+import { NoticeBody, noticeGlow } from "./NoticeBody";
 
 interface AlertDialogProps {
   title: string;
@@ -17,26 +17,22 @@ const TITLE_ID = "jt-alert-title-label";
  * hay nada que confirmar/cancelar, solo algo que ya pasó y que el jugador
  * necesita ver (ej. "Fuiste expulsado del grupo") en vez de perderse en un
  * banner que puede quedar tapado por la pantalla a la que se lo redirige
- * justo después. Reusa el mismo look rojo/alerta de ConfirmDialog.css.
+ * justo después. Reusa el mismo look rojo/alerta de ConfirmDialog (NoticeBody).
  */
 export function AlertDialog({ title, message, confirmLabel = "Entendido", onClose }: AlertDialogProps) {
   return (
-    <DialogFrame onClose={onClose} role="alertdialog" titleId={TITLE_ID} textAlign="center" cardClassName="jt-confirm-card jt-card-glow">
-      <div className="jt-confirm-badge-wrap">
-        <div className="jt-confirm-badge-ping jt-animate-ping" />
-        <div className="jt-confirm-badge">
-          <AlertIcon size={22} color="#F09595" />
-        </div>
-      </div>
-      <p id={TITLE_ID} className="jt-confirm-title">
-        {title}
-      </p>
-      <p className="jt-confirm-message">{message}</p>
-      <div className="jt-confirm-actions">
-        <Btn variant="danger" onClick={onClose} className="w-full text-[13px] py-[11px] px-5">
+    <DialogFrame
+      onClose={onClose}
+      role="alertdialog"
+      titleId={TITLE_ID}
+      textAlign="center"
+      cardClassName={`jt-card-glow ${noticeGlow.danger}`}
+    >
+      <NoticeBody tone="danger" icon={<AlertIcon size={22} color="#F09595" />} title={title} titleId={TITLE_ID} message={message}>
+        <Btn variant="danger" onClick={onClose} className="w-full px-5 py-[11px] text-[13px]">
           {confirmLabel}
         </Btn>
-      </div>
+      </NoticeBody>
     </DialogFrame>
   );
 }

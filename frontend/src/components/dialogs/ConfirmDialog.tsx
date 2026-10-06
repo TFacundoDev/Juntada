@@ -1,7 +1,7 @@
 import { Btn } from "../ui/Btn";
 import { BackArrowIcon, AlertIcon } from "../ui/icons";
 import { DialogFrame } from "./DialogFrame";
-import "./ConfirmDialog.css";
+import { NoticeBody, noticeGlow } from "./NoticeBody";
 
 interface ConfirmDialogProps {
   title: string;
@@ -42,33 +42,29 @@ export function ConfirmDialog({
   onCancel,
   tone = "exit",
 }: ConfirmDialogProps) {
-  const toneClass = tone === "back" ? "jt-confirm-card--back" : "";
+  const noticeTone = tone === "back" ? "warn" : "danger";
   return (
     <DialogFrame
       onClose={onCancel}
       role="alertdialog"
       titleId={TITLE_ID}
       textAlign="center"
-      cardClassName={`jt-confirm-card jt-card-glow ${toneClass}`.trim()}
+      cardClassName={`jt-card-glow ${noticeGlow[noticeTone]}`}
     >
-      <div className="jt-confirm-badge-wrap">
-        <div className="jt-confirm-badge-ping jt-animate-ping" />
-        <div className="jt-confirm-badge">
-          {tone === "back" ? <BackArrowIcon size={22} color="#E8C868" /> : <AlertIcon size={22} color="#F09595" />}
-        </div>
-      </div>
-      <p id={TITLE_ID} className="jt-confirm-title">
-        {title}
-      </p>
-      <p className="jt-confirm-message">{message}</p>
-      <div className="jt-confirm-actions">
-        <Btn variant="ghost" onClick={onCancel} style={{ fontSize: 13, padding: "11px 20px" }}>
+      <NoticeBody
+        tone={noticeTone}
+        icon={tone === "back" ? <BackArrowIcon size={22} color="#E8C868" /> : <AlertIcon size={22} color="#F09595" />}
+        title={title}
+        titleId={TITLE_ID}
+        message={message}
+      >
+        <Btn variant="ghost" onClick={onCancel} className="px-5 py-[11px] text-[13px]">
           {cancelLabel}
         </Btn>
-        <Btn variant="danger" onClick={onConfirm} style={{ fontSize: 13, padding: "11px 20px" }}>
+        <Btn variant="danger" onClick={onConfirm} className="px-5 py-[11px] text-[13px]">
           {confirmLabel}
         </Btn>
-      </div>
+      </NoticeBody>
     </DialogFrame>
   );
 }

@@ -30,6 +30,19 @@
   --color-jt-accent-soft: var(--jt-accent-soft);
   --color-jt-accent-border-soft: var(--jt-accent-border-soft);
   --color-jt-warn-text: var(--jt-warn-text);
+
+  /* Rojo y ámbar de aviso en tres intensidades (relleno suave, borde y anillo
+     pulsante), usados por los diálogos de confirmar/avisar y sus badges. */
+  --color-jt-danger-tint: rgba(226, 75, 74, 0.15);
+  --color-jt-danger-edge: rgba(226, 75, 74, 0.35);
+  --color-jt-danger-pulse: rgba(226, 75, 74, 0.4);
+  --color-jt-warn-tint: rgba(226, 196, 74, 0.15);
+  --color-jt-warn-edge: rgba(226, 196, 74, 0.35);
+  --color-jt-warn-pulse: rgba(226, 196, 74, 0.4);
+
+  /* Sombras del Toast: la de la pastilla y el halo de su punto de acento. */
+  --shadow-jt-toast: 0 12px 30px -10px rgba(0, 0, 0, 0.5), 0 0 0 1px color-mix(in srgb, var(--jt-accent, #7f77dd) 15%, transparent) inset;
+  --shadow-jt-toast-dot: 0 0 8px 1px color-mix(in srgb, var(--jt-accent, #7f77dd) 80%, transparent);
 }
 
 /* Recámara's palette. Its --rec-* variables live on the game's .recamara
@@ -729,4 +742,54 @@
 /* Textura de grano sobre el color de fondo (ruido SVG, tal cual la referencia). */
 @utility cc-grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Toast (components/ui/Toast) y ErrorBanner (components/ui/ErrorBanner): sus
+   animaciones de entrada, salida y destello. La salida del toast dura lo mismo
+   que EXIT_MS en Toast.tsx (200ms): el componente espera ese tiempo antes de
+   llamar a onExpire. */
+@theme {
+  --animate-jt-toast-in: jt-toast-drop-in 0.25s ease-out forwards;
+  --animate-jt-toast-out: jt-toast-fade-out 200ms ease-in forwards;
+  --animate-jt-error-flash: jt-error-flash 0.4s ease-out;
+
+  @keyframes jt-toast-drop-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -16px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  @keyframes jt-toast-fade-out {
+    from {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    to {
+      opacity: 0;
+      transform: translate(-50%, -10px);
+    }
+  }
+
+  @keyframes jt-error-flash {
+    0% {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    12% {
+      opacity: 1;
+      transform: scale(1.015);
+    }
+    25% {
+      transform: scale(1);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }

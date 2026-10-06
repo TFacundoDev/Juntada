@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import "./Toast.css";
+import clsx from "clsx";
 
 const EXIT_MS = 200;
 
@@ -41,10 +41,12 @@ export function Toast({ message, duration = 3000, onExpire }: { message: string 
 
   return createPortal(
     <div
-      className={phase === "out" ? "jt-toast jt-toast--out" : "jt-toast jt-toast--in"}
-      style={{ animationDuration: phase === "out" ? `${EXIT_MS}ms` : undefined }}
+      className={clsx(
+        "fixed top-4 left-1/2 z-[var(--jt-z-toast,2000)] flex max-w-[calc(100vw-32px)] items-center gap-2 rounded-full border border-jt-accent-border bg-jt-surface px-[18px] py-2.5 text-center text-[13px] font-semibold text-[#e8e4f0] shadow-jt-toast motion-reduce:animate-none",
+        phase === "out" ? "animate-jt-toast-out" : "animate-jt-toast-in",
+      )}
     >
-      <span aria-hidden className="jt-toast-dot" />
+      <span aria-hidden className="size-[7px] shrink-0 rounded-full bg-jt-accent-strong shadow-jt-toast-dot" />
       {shown}
     </div>,
     document.body,
