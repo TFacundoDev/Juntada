@@ -30,6 +30,7 @@
   --color-jt-accent-soft: var(--jt-accent-soft);
   --color-jt-accent-border-soft: var(--jt-accent-border-soft);
   --color-jt-warn-text: var(--jt-warn-text);
+  --color-jt-muted: var(--jt-muted);
 
   /* Rojo y ámbar de aviso en tres intensidades (relleno suave, borde y anillo
      pulsante), usados por los diálogos de confirmar/avisar y sus badges. */
@@ -790,6 +791,45 @@
     100% {
       opacity: 1;
       transform: scale(1);
+    }
+  }
+}
+
+/* Entrada de los diálogos (DialogFrame) y línea de escaneo del visor de QR
+   (QRScannerDialog). Sin versión "reduced motion" en los diálogos, igual que
+   antes; la línea del visor sí se queda quieta (motion-reduce:animate-none). */
+@theme {
+  --animate-jt-dialog-overlay-in: jt-dialog-overlay-in 150ms ease both;
+  --animate-jt-dialog-card-in: jt-dialog-card-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-jt-qr-sweep: jt-qr-scan-sweep 2.2s ease-in-out infinite;
+
+  @keyframes jt-dialog-overlay-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes jt-dialog-card-in {
+    from {
+      opacity: 0;
+      transform: scale(0.92) translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @keyframes jt-qr-scan-sweep {
+    0%,
+    100% {
+      top: 16px;
+    }
+    50% {
+      top: calc(100% - 18px);
     }
   }
 }

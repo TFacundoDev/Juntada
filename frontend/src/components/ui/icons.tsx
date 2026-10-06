@@ -31,7 +31,7 @@ export function CloseIcon({ size = 14, color = "currentColor", strokeWidth = 2 }
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <line x1="18" y1="6" x2="6" y2="18" />
       <line x1="6" y1="6" x2="18" y2="18" />
@@ -50,7 +50,7 @@ export function BackArrowIcon({ size = 18, color = "currentColor", strokeWidth =
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <line x1="19" y1="12" x2="5" y2="12" />
       <polyline points="12 19 5 12 12 5" />
@@ -70,7 +70,7 @@ export function ShareArrowIcon({ size = 16, color = "currentColor", strokeWidth 
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <line x1="7" y1="17" x2="17" y2="7" />
       <polyline points="7 7 17 7 17 17" />
@@ -90,7 +90,7 @@ export function PlusIcon({ size = 18, color = "currentColor", strokeWidth = 2.5 
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <line x1="12" y1="5" x2="12" y2="19" />
       <line x1="5" y1="12" x2="19" y2="12" />
@@ -110,7 +110,7 @@ export function CrownIcon({ size = 12, color = "currentColor", strokeWidth = 2 }
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       {/* El path original (pico más arriba que la base) deja más aire arriba
           que abajo dentro del viewBox de 24×24 — se nota en un badge chico
@@ -137,7 +137,7 @@ export function UserMinusIcon({ size = 14, color = "currentColor", strokeWidth =
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <path d="M13 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
       <circle cx="7" cy="7" r="4" />
@@ -158,7 +158,7 @@ export function AlertIcon({ size = 22, color = "currentColor", strokeWidth = 2 }
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
       <line x1="12" y1="9" x2="12" y2="13" />
@@ -179,7 +179,7 @@ export function SearchIcon({ size = 16, color = "currentColor", strokeWidth = 2 
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <circle cx="11" cy="11" r="7" />
       <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -199,7 +199,7 @@ export function QrIcon({ size = 16, color = "currentColor", strokeWidth = 2 }: I
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <rect x="3" y="3" width="7" height="7" rx="1" />
       <rect x="14" y="3" width="7" height="7" rx="1" />
@@ -226,7 +226,7 @@ export function ChevronDownIcon({ size = 14, color = "currentColor", strokeWidth
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <polyline points="6 9 12 15 18 9" />
     </svg>
@@ -245,7 +245,7 @@ export function SoundOnIcon({ size = 16, color = "currentColor", strokeWidth = 2
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
       <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
@@ -265,7 +265,7 @@ export function SoundOffIcon({ size = 16, color = "currentColor", strokeWidth = 
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
       <line x1="23" y1="9" x2="17" y2="15" />
@@ -286,7 +286,7 @@ export function ShuffleIcon({ size = 16, color = "currentColor", strokeWidth = 2
       strokeWidth={strokeWidth}
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ display: "block" }}
+      className="block"
     >
       <polyline points="16 3 21 3 21 8" />
       <line x1="4" y1="20" x2="21" y2="3" />

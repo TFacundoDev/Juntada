@@ -1,8 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import "./DialogFrame.css";
-import { DEFAULT_COLORS } from "../../theme/styles/colors";
+import clsx from "clsx";
 
 // `<video>`/`<canvas>` quedan deliberadamente afuera: ninguno es focusable
 // sin `controls`/`tabindex`, y el video de QRScannerDialog no tiene ninguno
@@ -33,8 +32,7 @@ interface DialogFrameProps {
   /**
    * Overrides puntuales para la card interna — ej. el `overflow: hidden` +
    * `position: relative` de `GameDetailDialog` para su propio botón de
-   * cerrar, o las variables con tema `--jt-surface`/`--jt-accent-border` de
-   * `QRDialog` en vez del look por defecto hardcodeado.
+   * cerrar.
    */
   cardStyle?: CSSProperties;
   /**
@@ -146,19 +144,13 @@ export function DialogFrame({
 
   return createPortal(
     <div
-      className="jt-dialog-overlay"
+      className="jt-dialog-overlay fixed inset-0 z-[var(--jt-z-dialog,1000)] flex animate-jt-dialog-overlay-in items-center justify-center p-5"
       onClick={closeOnOverlayClick ? onClose : undefined}
+      // Opacidad y desenfoque llegan por props: no son clases estáticas.
       style={{
-        position: "fixed",
-        inset: 0,
         background: `rgba(15,12,29,${overlayOpacity})`,
         backdropFilter: overlayBlur ? `blur(${overlayBlur}px)` : undefined,
         WebkitBackdropFilter: overlayBlur ? `blur(${overlayBlur}px)` : undefined,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 20,
-        zIndex: "var(--jt-z-dialog, 1000)",
       }}
     >
       <div
@@ -167,19 +159,17 @@ export function DialogFrame({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={cardClassName ? `jt-dialog-card ${cardClassName}` : "jt-dialog-card"}
+        // Los botones de acción responden al hover/press en vez de quedarse
+        // estáticos hasta el click (Btn ya trae su propia transition). El :not()
+        // repetido de "press" le da más especificidad que el hover: Tailwind
+        // las emite en orden alfabético y, igualadas, el hover taparía al press.
+        className={clsx(
+          "jt-dialog-card w-full animate-jt-dialog-card-in rounded-2xl border border-jt-accent-border bg-jt-surface shadow-[0_20px_60px_rgba(0,0,0,0.5)]",
+          "[&_button:not(:disabled):hover]:scale-[1.03] [&_button:not(:disabled):not(:disabled):active]:scale-[0.96]",
+          cardClassName,
+        )}
         onClick={e => e.stopPropagation()}
-        style={{
-          background: `var(--jt-surface, ${DEFAULT_COLORS.surface})`,
-          border: "1px solid var(--jt-accent-border, rgba(127,119,221,0.3))",
-          borderRadius: 16,
-          padding,
-          maxWidth,
-          width: "100%",
-          boxShadow: "0 20px 60px rgba(0,0,0,0.5)",
-          textAlign,
-          ...cardStyle,
-        }}
+        style={{ padding, maxWidth, textAlign, ...cardStyle }}
       >
         {children}
       </div>

@@ -46,5 +46,5 @@ export function QRCode({ value, size = 220 }: QRCodeProps) {
   }, [value, size]);
 
   if (error) return <ErrorBanner message={error} flashKey={errorKey} variant="inline" />;
-  return <canvas ref={canvasRef} width={size} height={size} style={{ borderRadius: 12, display: "block" }} />;
+  return <canvas ref={canvasRef} width={size} height={size} className="block rounded-xl" />;
 }

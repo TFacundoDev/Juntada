@@ -32,37 +32,21 @@ export function ShareLinkDialog({ title, subtitle, value, onClose }: ShareLinkDi
   };
 
   return (
-    <DialogFrame
-      onClose={onClose}
-      titleId={TITLE_ID}
-      maxWidth={360}
-      textAlign="center"
-      cardStyle={{ background: "var(--jt-surface)", border: "1px solid var(--jt-accent-border)" }}
-    >
-      <p id={TITLE_ID} style={{ fontWeight: 800, fontSize: 17, margin: "0 0 6px" }}>
+    <DialogFrame onClose={onClose} titleId={TITLE_ID} maxWidth={360} textAlign="center">
+      <p id={TITLE_ID} className="mb-1.5 text-[17px] font-extrabold">
         {title}
       </p>
-      {subtitle && <p style={{ color: "var(--jt-muted)", fontSize: 13, margin: "0 0 18px", lineHeight: 1.4 }}>{subtitle}</p>}
-      <div
+      {subtitle && <p className="mb-[18px] text-[13px] leading-[1.4] text-jt-muted">{subtitle}</p>}
+      <button
+        type="button"
         onClick={() => copyLink(value)}
-        style={{
-          cursor: "pointer",
-          padding: "14px 16px",
-          background: "var(--jt-accent-soft)",
-          borderRadius: 12,
-          border: "1.5px dashed var(--jt-accent-border-soft)",
-          wordBreak: "break-all",
-          fontSize: 13,
-          fontWeight: 700,
-          color: "var(--jt-accent-strong)",
-          marginBottom: 8,
-        }}
+        className="mb-2 block w-full cursor-pointer rounded-xl border-[1.5px] border-dashed border-jt-accent-border-soft bg-jt-accent-soft px-4 py-3.5 text-[13px] font-bold break-all text-jt-accent-strong"
       >
         {value}
-      </div>
-      <p style={{ fontSize: 12, color: "var(--jt-muted)", margin: "0 0 18px" }}>{copied ? "Copiado" : "Tocá para copiar"}</p>
+      </button>
+      <p className="mb-[18px] text-[12px] text-jt-muted">{copied ? "Copiado" : "Tocá para copiar"}</p>
       {canShare && (
-        <Btn variant="primary" onClick={share} style={{ marginBottom: 10 }}>
+        <Btn variant="primary" onClick={share} className="mb-2.5">
           Compartir
         </Btn>
       )}

@@ -44,22 +44,16 @@ export function QRDialog({ title, subtitle, value, onClose, showShare = true }: 
   };
 
   return (
-    <DialogFrame
-      onClose={onClose}
-      titleId={TITLE_ID}
-      maxWidth={340}
-      textAlign="center"
-      cardStyle={{ background: "var(--jt-surface)", border: "1px solid var(--jt-accent-border)" }}
-    >
-      <p id={TITLE_ID} style={{ fontWeight: 800, fontSize: 17, margin: "0 0 6px" }}>
+    <DialogFrame onClose={onClose} titleId={TITLE_ID} maxWidth={340} textAlign="center">
+      <p id={TITLE_ID} className="mb-1.5 text-[17px] font-extrabold">
         {title}
       </p>
-      {subtitle && <p style={{ color: "var(--jt-muted)", fontSize: 13, margin: "0 0 18px", lineHeight: 1.4 }}>{subtitle}</p>}
-      <div style={{ display: "flex", justifyContent: "center", padding: 12, background: "#f2f0fb", borderRadius: 14, marginBottom: 18 }}>
+      {subtitle && <p className="mb-[18px] text-[13px] leading-[1.4] text-jt-muted">{subtitle}</p>}
+      <div className="mb-[18px] flex justify-center rounded-[14px] bg-[#f2f0fb] p-3">
         <QRCode value={value} />
       </div>
       {showShare && (
-        <Btn variant="ghost" onClick={shareLink} style={{ marginBottom: 10 }}>
+        <Btn variant="ghost" onClick={shareLink} className="mb-2.5">
           {copied ? "Copiado" : canShare ? "Compartir enlace" : "Copiar enlace"}
         </Btn>
       )}
