@@ -14,7 +14,7 @@ describe("PodiumBoard", () => {
     render(<PodiumBoard entries={entries} />);
 
     // El "(vos)" va aparte del nombre: así se corta el nombre largo y no la marca.
-    expect(screen.getByText("Beto").parentElement).toHaveTextContent("Beto (vos)");
+    expect(screen.getByText("Beto").parentElement).toHaveTextContent(/^Beto\s*\(vos\)$/);
     expect(screen.getByText(/\(vos\)/)).toBeInTheDocument();
     expect(screen.getByText("50 pts")).toBeInTheDocument();
     expect(screen.getByText("30 pts")).toBeInTheDocument();

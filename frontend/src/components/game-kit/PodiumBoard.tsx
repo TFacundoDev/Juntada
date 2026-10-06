@@ -84,10 +84,11 @@ export function PodiumBoard({ entries, colors = DEFAULT_COLORS }: { entries: Sco
           return (
             <div key={entry.id} className="flex flex-col items-center gap-2">
               <Avatar name={entry.name} size={36} />
-              {/* Se corta el nombre, no el "(vos)": con un nombre largo seguía viéndose "Ana (v…". */}
-              <p className="m-0 flex max-w-[84px] justify-center text-center text-xs font-bold whitespace-nowrap lg:max-w-[110px] lg:text-sm">
-                <span className="min-w-0 truncate">{entry.name}</span>
-                {entry.isMe && <span className="shrink-0">&nbsp;(vos)</span>}
+              {/* Se corta el nombre, no el "(vos)": en celular la marca va en su propia línea
+                  (en una sola no entraban los dos), en escritorio al lado del nombre. */}
+              <p className="m-0 flex max-w-[100px] flex-col items-center text-center text-xs font-bold whitespace-nowrap lg:max-w-[150px] lg:flex-row lg:text-sm">
+                <span className="max-w-full min-w-0 truncate">{entry.name}</span>
+                {entry.isMe && <span className="shrink-0 lg:ml-1">(vos)</span>}
               </p>
               <div
                 className={clsx(
