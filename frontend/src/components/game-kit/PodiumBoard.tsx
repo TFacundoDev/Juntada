@@ -76,9 +76,10 @@ export function PodiumBoard({ entries, colors = DEFAULT_COLORS }: { entries: Sco
           return (
             <div key={entry.id} className="flex flex-col items-center gap-2">
               <Avatar name={entry.name} size={36} />
-              <p className="m-0 max-w-[84px] overflow-hidden text-ellipsis whitespace-nowrap text-center text-xs font-bold lg:max-w-[110px] lg:text-sm">
-                {entry.name}
-                {entry.isMe && " (vos)"}
+              {/* Se corta el nombre, no el "(vos)": con un nombre largo seguía viéndose "Ana (v…". */}
+              <p className="m-0 flex max-w-[84px] justify-center text-center text-xs font-bold whitespace-nowrap lg:max-w-[110px] lg:text-sm">
+                <span className="min-w-0 truncate">{entry.name}</span>
+                {entry.isMe && <span className="shrink-0">&nbsp;(vos)</span>}
               </p>
               <div
                 className={clsx(

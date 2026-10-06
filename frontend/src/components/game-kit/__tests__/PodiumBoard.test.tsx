@@ -13,7 +13,9 @@ describe("PodiumBoard", () => {
   test("ordena por puntaje y marca al propio jugador", () => {
     render(<PodiumBoard entries={entries} />);
 
-    expect(screen.getByText("Beto (vos)")).toBeInTheDocument();
+    // El "(vos)" va aparte del nombre: así se corta el nombre largo y no la marca.
+    expect(screen.getByText("Beto").parentElement).toHaveTextContent("Beto (vos)");
+    expect(screen.getByText(/\(vos\)/)).toBeInTheDocument();
     expect(screen.getByText("50 pts")).toBeInTheDocument();
     expect(screen.getByText("30 pts")).toBeInTheDocument();
     expect(screen.getByText("10 pts")).toBeInTheDocument();
