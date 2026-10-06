@@ -54,6 +54,8 @@ vez de clases — medilo antes de citar un número: `grep -rl "style={{" fronten
     token semántico en `@theme` de `theme/tailwind.css` (ej. `--color-jt-accent: var(--jt-accent,
 #7f77dd);`) y usá la clase corta resultante (`bg-jt-accent`) en vez de repetir
     `bg-[var(--jt-accent,...)]`.
+  - Mismo criterio para colores con transparencia o sombras que se repiten (rojo/ámbar de aviso, sombra del toast): tokens en `@theme` (`bg-jt-danger-tint`, `shadow-jt-toast`) en vez de `bg-[rgba(...)]` o `[box-shadow:...]` largos en el JSX.
+  - Migrá sin cambiar cómo se ve: generá la captura de referencia con `pnpm test:visual` **antes** de tocar el componente (ver `CLAUDE.md`, sección Tests).
   - No migres de golpe todos los `var(--jt-*)` del proyecto — igual que el resto de este gap, es
     gradual y atado a archivos que ya estás tocando por otro motivo.
 
