@@ -38,8 +38,13 @@ describe("PodiumBoard", () => {
   test("aplica la terna de colores recibida al puntaje de cada puesto", () => {
     render(<PodiumBoard entries={entries.slice(0, 3)} colors={["#ff0000", "#00ff00", "#0000ff"]} />);
 
-    expect(screen.getByText("50 pts")).toHaveStyle({ color: "#ff0000" });
-    expect(screen.getByText("30 pts")).toHaveStyle({ color: "#00ff00" });
+    // La terna se publica como variables CSS; cada puesto la lee con su clase.
+    const podium = screen.getByTestId("podium");
+    expect(podium.style.getPropertyValue("--podium-1")).toBe("#ff0000");
+    expect(podium.style.getPropertyValue("--podium-2")).toBe("#00ff00");
+    expect(podium.style.getPropertyValue("--podium-3")).toBe("#0000ff");
+    expect(screen.getByText("50 pts")).toHaveClass("text-[var(--podium-1)]");
+    expect(screen.getByText("30 pts")).toHaveClass("text-[var(--podium-2)]");
   });
 
   test("entre empatados en puntaje, primero quien ganó el desempate, con su leyenda", () => {

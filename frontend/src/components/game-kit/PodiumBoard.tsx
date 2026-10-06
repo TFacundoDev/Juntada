@@ -1,4 +1,5 @@
 import clsx from "clsx";
+import type { CSSProperties } from "react";
 import { Avatar } from "../ui/Avatar";
 import { T } from "../../theme/styles/classes";
 
@@ -39,6 +40,22 @@ const BAR_SIZE = ["h-[104px] lg:h-[145px]", "h-[76px] lg:h-[106px]", "h-[56px] l
 const BAR_DELAY = ["[animation-delay:0s]", "[animation-delay:0.08s]", "[animation-delay:0.16s]"];
 // Orden visual clásico de podio (2°-1°-3°), no el orden de ranking.
 const PODIUM_SLOTS = [1, 0, 2];
+// La terna llega por prop en runtime: se publica como variables CSS en el
+// contenedor y las clases (literales, para que Tailwind las genere) la leen.
+const BAR_BG = [
+  "bg-[linear-gradient(180deg,var(--podium-1),color-mix(in_srgb,var(--podium-1)_70%,black))]",
+  "bg-[linear-gradient(180deg,var(--podium-2),color-mix(in_srgb,var(--podium-2)_70%,black))]",
+  "bg-[linear-gradient(180deg,var(--podium-3),color-mix(in_srgb,var(--podium-3)_70%,black))]",
+];
+const SCORE_TEXT = ["text-[var(--podium-1)]", "text-[var(--podium-2)]", "text-[var(--podium-3)]"];
+// Puntitos decorativos alrededor del podio: color de la terna y posición fija.
+const CONFETTI = [
+  "bg-[var(--podium-1)] left-[8%] top-[4%]",
+  "bg-[var(--podium-2)] left-[88%] top-[10%]",
+  "bg-[var(--podium-3)] left-[20%] top-[70%]",
+  "bg-[var(--podium-2)] left-[78%] top-[2%]",
+  "bg-[var(--podium-1)] left-[50%] top-0",
+];
 
 /**
  * Tratamiento especial para el cierre de partida: el podio con los primeros
@@ -51,23 +68,14 @@ export function PodiumBoard({ entries, colors = DEFAULT_COLORS }: { entries: Sco
   const ranked = rankEntries(entries);
   const top3 = ranked.slice(0, 3);
   const rest = ranked.slice(3);
-  const confetti = [
-    { color: colors[0], left: "8%", top: "4%" },
-    { color: colors[1], left: "88%", top: "10%" },
-    { color: colors[2], left: "20%", top: "70%" },
-    { color: colors[1], left: "78%", top: "2%" },
-    { color: colors[0], left: "50%", top: "0%" },
-  ];
+  // Único estilo inline: la terna como variables CSS (un valor de runtime que
+  // Tailwind no puede generar); todo lo demás son clases.
+  const palette = { "--podium-1": colors[0], "--podium-2": colors[1], "--podium-3": colors[2] } as CSSProperties;
 
   return (
-    <div className="relative">
-      {confetti.map((c, i) => (
-        <span
-          key={i}
-          aria-hidden="true"
-          className="absolute size-[7px] rounded-full opacity-85"
-          style={{ background: c.color, left: c.left, top: c.top }}
-        />
+    <div className="relative" style={palette} data-testid="podium">
+      {CONFETTI.map((cls, i) => (
+        <span key={i} aria-hidden="true" className={clsx("absolute size-[7px] rounded-full opacity-85", cls)} />
       ))}
       <div className="relative flex items-end justify-center gap-3.5 px-2.5 pt-7 pb-4 lg:gap-6 lg:pt-10 lg:pb-6">
         {PODIUM_SLOTS.map(rank => {
@@ -86,14 +94,12 @@ export function PodiumBoard({ entries, colors = DEFAULT_COLORS }: { entries: Sco
                   "flex min-h-[56px] w-[84px] items-start justify-center rounded-t-xl rounded-b-sm pt-2 text-xl font-extrabold text-white shadow-[0_10px_24px_-10px_rgba(0,0,0,0.5)] lg:min-h-[75px] lg:w-[110px] lg:text-2xl motion-safe:animate-[gk-podium-rise_0.5s_cubic-bezier(0.22,1,0.36,1)_both]",
                   BAR_SIZE[rank],
                   BAR_DELAY[rank],
+                  BAR_BG[rank],
                 )}
-                style={{ background: `linear-gradient(180deg, ${colors[rank]}, color-mix(in srgb, ${colors[rank]} 70%, black))` }}
               >
                 {rank + 1}
               </div>
-              <p className="m-0 text-xs font-extrabold lg:text-sm" style={{ color: colors[rank] }}>
-                {entry.score} pts
-              </p>
+              <p className={clsx("m-0 text-xs font-extrabold lg:text-sm", SCORE_TEXT[rank])}>{entry.score} pts</p>
               {entry.tiebreakWin && <p className="m-0 text-[10px] font-bold text-play-muted lg:text-xs">Ganó el desempate</p>}
             </div>
           );
