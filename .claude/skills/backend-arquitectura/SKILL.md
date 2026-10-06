@@ -1,6 +1,6 @@
 ---
 name: backend-arquitectura
-description: Principios de arquitectura, separación de responsabilidades, DRY y seguridad que backend/src debe respetar al construir código nuevo, más los gaps de deuda técnica auditados (pendientes: duplicación de auto-kick room/group, snapshots sin backfill, mensajes de error que se repiten; y los ya resueltos que no hay que reabrir: catálogo de errores, fases de sala, constantes, env, resetProgress, try/catch). Usar SIEMPRE que se toque un archivo de backend/src/ (nuevo o existente) — tanto para construir algo nuevo como para corregir algo ya escrito de paso, incluso si el pedido no menciona "arquitectura" o "buenas prácticas" explícitamente.
+description: Principios de arquitectura, separación de responsabilidades, DRY y seguridad que backend/src debe respetar al construir código nuevo, más los gaps de deuda técnica auditados (pendientes: snapshots sin backfill y mensajes de error que se repiten; y los ya resueltos que no hay que reabrir: catálogo de errores, fases de sala, auto-kick compartido, constantes, env, resetProgress, try/catch). Usar SIEMPRE que se toque un archivo de backend/src/ (nuevo o existente) — tanto para construir algo nuevo como para corregir algo ya escrito de paso, incluso si el pedido no menciona "arquitectura" o "buenas prácticas" explícitamente.
 ---
 
 # Arquitectura y deuda técnica del backend — Juntada
@@ -137,17 +137,6 @@ de citarlos, no los copies de acá.
 
 ### Pendientes
 
-#### 2.4 Duplicación puntual roomHandlers.ts / groupHandlers.ts
-
-No son "casi calcados" función por función — operan sobre entidades de dominio distintas (sala
-standalone vs. instancia de grupo). La duplicación real y barata de extraer es el esqueleto de
-auto-kick: `schedulePlayerKick` (`ws/roomHandlers.ts`) vs `scheduleGroupMemberKick`
-(`ws/groupHandlers.ts`) — mismo patrón de `setTimeout` + chequeo de `online` + kick + broadcast.
-
-- Si tocás cualquiera de esas dos funciones, evaluá extraer el esqueleto común a `ws/shared.ts`
-  (que ya centraliza timers compartidos como `scheduleOfflineReaction`).
-- No fuerces una fusión más amplia de create/join/rejoin entre room y group.
-
 #### 2.6 Snapshots (`state/persistence.ts`) sin backfill genérico de schema
 
 Solo loguea un warning si `SCHEMA_VERSION` no coincide; no hay mecanismo que rellene campos
@@ -180,6 +169,10 @@ Ya existe el catálogo: `ENGINE_ERRORS` (`games/engineTypes.ts`) para los engine
 - **2.3 Fases de sala**: `ROOM_PHASE` (`shared-types`: `LOBBY`, `ROUND`, `RESULT`) para las
   genéricas y un `PHASE` local en cada engine para las propias. Código nuevo: nunca comparar
   `phase` contra un texto suelto.
+- **2.4 Auto-kick duplicado room/group**: `scheduleOfflineKick` (`ws/shared.ts`) tiene las
+  reglas de cuándo expulsar a un desconectado; `schedulePlayerKick` y `scheduleGroupMemberKick`
+  solo dicen qué hacer al expulsar. Un tercer tipo de "expulsar al que se fue" usa ese mismo
+  helper. No fuerces una fusión más amplia de create/join/rejoin entre room y group.
 - **2.5 Constante duplicada**: la cookie de refresh usa `REFRESH_TOKEN_TTL_MS` de
   `auth/service/tokenService.ts`. Mismo criterio para cualquier valor que dos módulos necesiten
   igual: una sola constante importada.
