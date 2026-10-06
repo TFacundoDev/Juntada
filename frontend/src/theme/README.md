@@ -11,6 +11,12 @@ aplica todo lo que se describe acá.
   `styles/tokens.ts` (compartidos por (casi) todo juego/pantalla) y
   `styles/homeScreen.ts` (usados solo por la pantalla de inicio —
   `AppHeader`/`GamePicker`/`ModePicker`).
+- **`tailwind.css`** — el punto de entrada de **Tailwind v4**: el `@theme` con
+  los tokens (alias `--color-jt-*` a las variables `--jt-*` de abajo, colores y
+  sombras de aviso, animaciones con sus `@keyframes`). Código nuevo va con
+  clases de Tailwind, no con `style={{}}`; un valor repetido se nombra acá en
+  vez de repetir `bg-[var(--jt-x,#...)]` en cada archivo. Al migrar un
+  componente sin cambiar su aspecto, se verifica con `pnpm test:visual`.
 - **`sharedChrome.css`** — las variables CSS `--jt-*` que leen `CodeDisplay`,
   `QRDialog`, y las variantes "success"/"ghost" de `S.btn` en vez de un
   color hardcodeado, con los valores por defecto del look normal de la app

@@ -20,6 +20,9 @@ Organizados en subcarpetas por para qué sirven, no alfabéticamente:
 - `ModePicker` — "elegí cómo jugar": Multijugador online vs. Modo local.
 - `NamePillEditor` — la pill chica que muestra/edita el nombre guardado.
 - `GameRules` — renderiza el `GameDef.rules` de un juego.
+- `NewGameDialog` — el catálogo completo de juegos dentro de un modal.
+- `AppUpdateOverlay` / `GameLoadErrorBoundary` — el cartel "Actualizando la
+  app..." al cambiar de versión, y el fallback cuando falla cargar un juego.
 - `WelcomeDialog` — la bienvenida única, mostrada solo la primera vez que una cuenta se registra.
 - `AppBackdrop` — la cortina de transición + imagen/emoji de fondo del tema
   activo, detrás de toda la app.
@@ -39,7 +42,11 @@ Organizados en subcarpetas por para qué sirven, no alfabéticamente:
   oscuridad del overlay, etc.) se hace acá, una sola vez, en vez de en cada
   diálogo por separado.
 - `ConfirmDialog` — el "¿estás seguro?" genérico de confirmar/cancelar.
+- `AlertDialog` — el aviso de un solo botón (ej. "te expulsaron del grupo"),
+  con el mismo cuerpo que `ConfirmDialog` (`NoticeBody`).
 - `QRDialog` — muestra un código de sala/grupo como QR + link para compartir.
+- `ShareLinkDialog` — muestra el link de invitación como texto (tocarlo lo
+  copia) y el botón de compartir nativo cuando el navegador lo soporta.
 - `QRScannerDialog` — abre la cámara del dispositivo para escanear un QR
   (decodifica localmente con `jsQR`, nunca se sube nada a ningún lado).
 
