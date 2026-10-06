@@ -9,6 +9,7 @@ import { useReviewPager } from "../hooks/useReviewPager";
 import { useContainerWidth } from "../hooks/useContainerWidth";
 import { buildReviewCategories, nextVote, type ReviewRowModel } from "../utils/review";
 import { CONTAINER_TABLET_PX } from "../utils/breakpoints";
+import { playingPlayers } from "../utils/tiebreak";
 import { RoundBadge } from "./RoundBadge";
 import { ReviewHeader } from "./review/ReviewHeader";
 import { ReviewCard } from "./review/ReviewCard";
@@ -79,7 +80,8 @@ export function ReviewPhase({ room, me, send }: Pick<RoundViewProps, "room" | "m
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const online = room.players.filter(p => p.online);
+  // En un desempate confirman solo quienes lo juegan.
+  const online = playingPlayers(room.players, round).filter(p => p.online);
   let rowIndex = 0;
 
   return (

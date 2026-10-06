@@ -7,6 +7,12 @@
 // Phases: setup (letter drawn, host can reroll) -> writing (everyone fills
 // categories, ends by timer or "basta") -> review (mark valid/invalid) ->
 // result (points for the round + running standings).
+//
+// Tiebreak: if the final round leaves two or more players tied for 1st,
+// everyone voting "Ver resultados finales" starts an extra round played only
+// by the tied players (the rest just watch) — see startTiebreakRound. It
+// doesn't touch the running score or roundHistory, it only decides who ranks
+// first, and repeats among whoever ties again until there's a single winner.
 
 import { ROOM_PHASE, TUTIFRUTI_MAX_ANSWER_LENGTH, type Room } from "@juntada/shared-types";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
@@ -78,6 +84,17 @@ interface TutifrutiConfig {
   [key: string]: unknown;
 }
 
+// Extra round that breaks a tie for 1st place (see startTiebreakRound).
+interface TiebreakState {
+  // Who plays it — the same list as the round's participantIds.
+  playerIds: string[];
+  // 1 for the first tiebreak round, 2 if the tied players tied again, etc.
+  attempt: number;
+  // Set once the round is scored: whoever got the most points in it. More
+  // than one means they tied again and another tiebreak round follows.
+  winnerIds?: string[];
+}
+
 interface TutifrutiRound {
   letter: string;
   rerollsUsed: number;
@@ -103,6 +120,7 @@ interface TutifrutiRound {
   // the live room.players, so a player leaving mid-round can't quietly drop
   // their word out of the duplicate count and inflate someone else's score.
   participantIds: string[];
+  tiebreak?: TiebreakState;
 }
 
 // How many of this round's categories the player already has text in.
@@ -189,16 +207,8 @@ function pickLetter(room: Room, exclude?: string): string {
   return available[Math.floor(Math.random() * available.length)];
 }
 
-function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
-  if (room.roundHistory.length >= cfg(room).rounds) {
-    return { error: ENGINE_ERRORS.allRoundsPlayed };
-  }
-  const cats = pickRoundCategories(room);
-  if (cats.length === 0) return { error: ENGINE_ERRORS.noActiveCategories };
-  if (activeLetters(room).length === 0) return { error: "No hay letras activas" };
-
-  room.round = {
+function createRound(room: Room, cats: Category[], participantIds: string[], tiebreak?: TiebreakState): TutifrutiRound {
+  return {
     letter: pickLetter(room),
     rerollsUsed: 0,
     categories: cats,
@@ -211,8 +221,25 @@ function startRound(room: Room): { success?: true; error?: string } {
     marks: {},
     pointsByPlayer: null,
     breakdown: null,
-    participantIds: room.players.map(p => p.id),
-  } satisfies TutifrutiRound;
+    participantIds,
+    ...(tiebreak ? { tiebreak } : {}),
+  };
+}
+
+function startRound(room: Room): { success?: true; error?: string } {
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
+  if (room.roundHistory.length >= cfg(room).rounds) {
+    return { error: ENGINE_ERRORS.allRoundsPlayed };
+  }
+  const cats = pickRoundCategories(room);
+  if (cats.length === 0) return { error: ENGINE_ERRORS.noActiveCategories };
+  if (activeLetters(room).length === 0) return { error: "No hay letras activas" };
+
+  room.round = createRound(
+    room,
+    cats,
+    room.players.map(p => p.id),
+  );
   room.phase = PHASE.SETUP;
   room.players.forEach(p => {
     p.ready = false;
@@ -230,6 +257,55 @@ function enterReview(room: Room): void {
   room.players.forEach(p => {
     r.marks[p.id] = {};
   });
+}
+
+// Who plays the current round: everyone, except in a tiebreak round where only
+// the tied players do and the rest are spectators.
+function isParticipant(room: Room, playerId: string): boolean {
+  const r = round(room);
+  return !r.tiebreak || r.participantIds.includes(playerId);
+}
+
+// Online players whose input the current phase is waiting on.
+function activePlayers(room: Room) {
+  return room.players.filter(p => p.online && isParticipant(room, p.id));
+}
+
+// The host draws and confirms the letter. In a tiebreak the host isn't
+// playing, so the tied players can do it too (the host keeps the control
+// too, in case the tied players drop).
+function canControlLetter(room: Room, playerId: string): boolean {
+  if (playerId === room.hostId) return true;
+  const r = round(room);
+  return !!r.tiebreak && !r.participantIds.includes(room.hostId) && r.participantIds.includes(playerId);
+}
+
+// Who's tied for 1st once the last round is scored: the players with the
+// highest running score, or — after a tiebreak round — whoever tied again in
+// it. Only players still in the room count (someone who left can't play).
+function tiedLeaders(room: Room): string[] {
+  const r = round(room);
+  const present = new Set(room.players.map(p => p.id));
+  if (r.tiebreak) return (r.tiebreak.winnerIds ?? []).filter(id => present.has(id));
+  const score = cfg(room).score;
+  const ids = r.participantIds.filter(id => present.has(id));
+  const best = Math.max(...ids.map(id => score[id] || 0));
+  return ids.filter(id => (score[id] || 0) === best);
+}
+
+// Replaces the finished round with an extra one for `playerIds` only. Returns
+// false when it can't be set up (no active categories/letters left), so the
+// caller falls back to showing the final standings as they are.
+function startTiebreakRound(room: Room, playerIds: string[]): boolean {
+  const cats = pickRoundCategories(room);
+  if (cats.length === 0 || activeLetters(room).length === 0) return false;
+  const attempt = (round(room).tiebreak?.attempt ?? 0) + 1;
+  room.round = createRound(room, cats, playerIds, { playerIds, attempt });
+  room.phase = PHASE.SETUP;
+  room.players.forEach(p => {
+    p.ready = false;
+  });
+  return true;
 }
 
 function finishRound(room: Room): void {
@@ -264,19 +340,25 @@ function finishRound(room: Room): void {
   // Still credited even if they've since left — cfg(room).score is keyed by
   // playerId and simply won't be shown to anyone no longer in room.players,
   // same as it already worked before this round ever needed a snapshot.
-  participantIds.forEach(pid => {
-    cfg(room).score[pid] = (cfg(room).score[pid] || 0) + pointsByPlayer[pid];
-  });
-
   r.pointsByPlayer = pointsByPlayer;
   r.breakdown = breakdown;
   room.phase = ROOM_PHASE.RESULT;
-  room.roundHistory.push({
-    letter: r.letter,
-    categories: r.categories,
-    pointsByPlayer,
-    breakdown,
-  });
+  if (r.tiebreak) {
+    // A tiebreak round only decides who ranks first: the running score and
+    // roundHistory stay exactly as the last regular round left them.
+    const best = Math.max(...participantIds.map(pid => pointsByPlayer[pid]));
+    r.tiebreak.winnerIds = participantIds.filter(pid => pointsByPlayer[pid] === best);
+  } else {
+    participantIds.forEach(pid => {
+      cfg(room).score[pid] = (cfg(room).score[pid] || 0) + pointsByPlayer[pid];
+    });
+    room.roundHistory.push({
+      letter: r.letter,
+      categories: r.categories,
+      pointsByPlayer,
+      breakdown,
+    });
+  }
   room.usedWords.letters = [...((room.usedWords.letters as string[] | undefined) || []), r.letter];
 }
 
@@ -293,11 +375,18 @@ function maybeAdvance(room: Room): void {
   if (!room?.round) return;
   const online = room.players.filter(p => p.online);
   if (online.length === 0) return;
-  if (room.phase === PHASE.WRITING && online.every(p => p.ready)) {
+  // Writing and review wait only on whoever's playing this round (all of the
+  // table, or just the tied players in a tiebreak); final votes wait on all.
+  const active = activePlayers(room);
+  if (room.phase === PHASE.WRITING && active.length > 0 && active.every(p => p.ready)) {
     enterReview(room);
-  } else if (room.phase === PHASE.REVIEW && online.every(p => round(room).reviewConfirmed?.[p.id])) {
+  } else if (room.phase === PHASE.REVIEW && active.length > 0 && active.every(p => round(room).reviewConfirmed?.[p.id])) {
     finishRound(room);
   } else if (room.phase === ROOM_PHASE.RESULT && isFinalRound(room) && online.every(p => round(room).finalVotes?.[p.id])) {
+    // Everyone asked for the final standings: if 1st place is still tied,
+    // play a tiebreak round first instead of revealing an arbitrary order.
+    const tied = tiedLeaders(room);
+    if (tied.length >= 2 && startTiebreakRound(room, tied)) return;
     round(room).showFinalStandings = true;
   }
 }
@@ -330,9 +419,13 @@ function getPhaseTimerEnd(room: Room): number | null {
   return null;
 }
 
+const SPECTATOR_BLOCKED_ACTIONS = new Set(["submit_answers", "call_basta", "player_ready", "mark_word", "confirm_review"]);
+
 function handleAction(room: Room, playerId: string, action: string, payload: Record<string, unknown>): { handled: boolean } {
   if (!room.round) return { handled: false };
   const r = round(room);
+  // In a tiebreak round the players who aren't tied only watch.
+  if (r.tiebreak && SPECTATOR_BLOCKED_ACTIONS.has(action) && !r.participantIds.includes(playerId)) return { handled: false };
 
   switch (action) {
     // Once every configured round has been played, startRound refuses
@@ -355,7 +448,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
 
     case "confirm_letter": {
       if (room.phase !== PHASE.SETUP) return { handled: false };
-      if (playerId !== room.hostId) return { handled: false };
+      if (!canControlLetter(room, playerId)) return { handled: false };
       if (payload?.reroll) {
         r.letter = pickLetter(room, r.letter);
         r.rerollsUsed += 1;
@@ -470,7 +563,13 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
   const isFinalRound = room.roundHistory.length >= cfg(room).rounds;
   // In every phase but "result" the current round hasn't been pushed to
   // roundHistory yet, so its number is one past what's already completed.
-  const roundNumber = room.phase === ROOM_PHASE.RESULT ? room.roundHistory.length : room.roundHistory.length + 1;
+  // A tiebreak round isn't in roundHistory: numbered after the configured
+  // rounds instead, so every tiebreak attempt still gets its own number.
+  const roundNumber = r.tiebreak
+    ? cfg(room).rounds + r.tiebreak.attempt
+    : room.phase === ROOM_PHASE.RESULT
+      ? room.roundHistory.length
+      : room.roundHistory.length + 1;
   const base = {
     letter: r.letter,
     rerollsUsed: r.rerollsUsed,
@@ -480,6 +579,7 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
     isFinalRound,
     roundNumber,
     totalRounds: cfg(room).rounds,
+    tiebreak: r.tiebreak ?? null,
   };
   if (room.phase === PHASE.SETUP) return base;
   if (room.phase === PHASE.WRITING) {

@@ -18,6 +18,14 @@ export interface ScoreboardEntry {
   // the total) but kept on the shared type since Scoreboard's rows do use it.
   roundPoints?: number;
   isMe?: boolean;
+  // Ganó el desempate de una ronda extra: queda por encima de quienes
+  // empataron con él en puntaje y muestra una leyenda.
+  tiebreakWin?: boolean;
+}
+
+/** Orden del podio: por puntaje y, entre empatados, primero quien ganó el desempate. */
+export function rankEntries<T extends ScoreboardEntry>(entries: readonly T[]): T[] {
+  return [...entries].sort((a, b) => b.score - a.score || Number(Boolean(b.tiebreakWin)) - Number(Boolean(a.tiebreakWin)));
 }
 
 // Oro/plata/bronce por defecto — coincide con el 🥇🥈🥉 que ya usan varias
@@ -40,7 +48,7 @@ const PODIUM_SLOTS = [1, 0, 2];
  * juego por juego, sigue siendo su propia pieza para eso).
  */
 export function PodiumBoard({ entries, colors = DEFAULT_COLORS }: { entries: ScoreboardEntry[]; colors?: [string, string, string] }) {
-  const ranked = [...entries].sort((a, b) => b.score - a.score);
+  const ranked = rankEntries(entries);
   const top3 = ranked.slice(0, 3);
   const rest = ranked.slice(3);
   const confetti = [
@@ -85,6 +93,7 @@ export function PodiumBoard({ entries, colors = DEFAULT_COLORS }: { entries: Sco
               <p className="m-0 text-xs font-extrabold lg:text-sm" style={{ color: colors[rank] }}>
                 {entry.score} pts
               </p>
+              {entry.tiebreakWin && <p className="m-0 text-[10px] font-bold text-play-muted lg:text-xs">Ganó el desempate</p>}
             </div>
           );
         })}

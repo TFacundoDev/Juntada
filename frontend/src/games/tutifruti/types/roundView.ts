@@ -16,6 +16,16 @@ import type { AnswerBreakdown as TutifrutiAnswerBreakdown } from "@juntada/tutif
 // accumulate as the round moves through phases (setup adds the base fields,
 // writing adds doneCount/bastaBy, review/result add answers/marks/etc.), so
 // most of the phase-specific fields stay optional here.
+/** Ronda extra entre quienes empatan el primer puesto (ver backend/src/games/tutifruti/engine.ts). */
+export interface TutifrutiTiebreak {
+  /** Quiénes desempatan; el resto de la sala solo mira. */
+  playerIds: string[];
+  /** 1 la primera vez; 2 si volvieron a empatar, etc. */
+  attempt: number;
+  /** Con la ronda ya puntuada: quienes sacaron más puntos (más de uno = siguen empatados). */
+  winnerIds?: string[];
+}
+
 export interface TutifrutiRoundState {
   letter: string;
   rerollsUsed: number;
@@ -38,6 +48,8 @@ export interface TutifrutiRoundState {
   showFinalStandings?: boolean;
   /** Quiénes ya pidieron ver los resultados finales (última ronda). */
   finalVotes?: Record<string, boolean>;
+  /** Solo en una ronda de desempate. */
+  tiebreak?: TutifrutiTiebreak | null;
 }
 
 export interface TutifrutiPrivateRole {

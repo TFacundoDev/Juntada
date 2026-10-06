@@ -398,6 +398,33 @@ Online en `ReviewPhase`, más un agregado de backend.
       `style={{}}` en ningún archivo de `games/tutifruti/` y ningún archivo de más
       de ~200 líneas. Con `grep` mostrame que no queda nada.
 
+## Desempate por el primer puesto (agregado el 2026-10-06)
+
+Si al terminar la última ronda dos o más jugadores empatan arriba, se juega una
+**ronda extra solo entre ellos**; el resto de la sala solo mira.
+
+- **Cuándo:** cuando todos los conectados piden "Ver resultados finales" y el puntaje
+  total más alto está repetido (`tiedLeaders` en `backend/src/games/tutifruti/engine.ts`).
+  Se desempata solo el 1.º puesto: los empates por el 2.º o 3.º comparten puesto.
+- **Cómo se juega:** igual que una ronda común (letra nueva, escritura, revisión), pero con
+  `participantIds` = los empatados y `round.tiebreak = { playerIds, attempt, winnerIds? }`.
+  Los espectadores no pueden escribir, votar ni confirmar (el engine los rechaza) y no frenan el
+  avance. Si el anfitrión no empató, los empatados también pueden sortear y confirmar la letra
+  (el anfitrión conserva el control por si ellos se desconectan).
+- **Qué no toca:** el puntaje acumulado (`config.score`) y `roundHistory` quedan como estaban;
+  la ronda extra solo decide quién queda primero (`winnerIds`).
+- **Si vuelven a empatar:** otra ronda entre los que siguen empatados, sin límite, hasta que
+  haya un único ganador. Si quedan menos de dos de los empatados en la sala, se muestra el
+  podio directamente.
+- **Pantallas:** `TiebreakNotice` (aviso en el sorteo), `TiebreakSpectator` (quien mira durante
+  escritura y revisión), "Puntos del desempate" / "Otro desempate" en `RoundResult`, y en
+  `FinalStandings` el ganador va primero entre los empatados con la leyenda "Ganó el desempate"
+  (`tiebreakWin` en `PodiumBoard`).
+- **Modo local:** no aplica — el modo de un solo dispositivo no lleva puntaje (solo sortea la
+  letra y sugiere categorías), así que no hay empates que resolver.
+- **Tests:** engine (`backend/test/tutifruti/`), `Tiebreak.test.tsx` y `tiebreak.test.ts`, y el
+  e2e `e2e/tutifruti-desempate.spec.ts` (tres jugadores reales).
+
 ## Tests y verificación (cada fase)
 
 - **Unitarios:** Vitest en `games/tutifruti/__tests__/` para toda la lógica con

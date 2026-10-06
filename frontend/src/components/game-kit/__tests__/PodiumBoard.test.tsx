@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
-import { PodiumBoard, type ScoreboardEntry } from "../PodiumBoard";
+import { PodiumBoard, rankEntries, type ScoreboardEntry } from "../PodiumBoard";
 
 const entries: ScoreboardEntry[] = [
   { id: "a", name: "Ana", score: 30 },
@@ -38,5 +38,31 @@ describe("PodiumBoard", () => {
 
     expect(screen.getByText("50 pts")).toHaveStyle({ color: "#ff0000" });
     expect(screen.getByText("30 pts")).toHaveStyle({ color: "#00ff00" });
+  });
+
+  test("entre empatados en puntaje, primero quien ganó el desempate, con su leyenda", () => {
+    const tied: ScoreboardEntry[] = [
+      { id: "a", name: "Ana", score: 40 },
+      { id: "b", name: "Beto", score: 40, tiebreakWin: true },
+      { id: "c", name: "Cami", score: 10 },
+    ];
+    render(<PodiumBoard entries={tied} />);
+
+    expect(screen.getByText("Ganó el desempate")).toBeInTheDocument();
+    expect(rankEntries(tied).map(e => e.id)).toEqual(["b", "a", "c"]);
+  });
+
+  test("el desempate nunca pasa por encima de un puntaje mayor", () => {
+    const ranked = rankEntries([
+      { id: "a", name: "Ana", score: 50 },
+      { id: "b", name: "Beto", score: 40, tiebreakWin: true },
+    ]);
+    expect(ranked.map(e => e.id)).toEqual(["a", "b"]);
+  });
+
+  test("sin desempate no aparece ninguna leyenda", () => {
+    render(<PodiumBoard entries={entries} />);
+
+    expect(screen.queryByText("Ganó el desempate")).not.toBeInTheDocument();
   });
 });

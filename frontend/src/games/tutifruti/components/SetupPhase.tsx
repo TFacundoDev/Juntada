@@ -3,6 +3,8 @@ import { PrimaryButton } from "../../../components/game-kit/PrimaryButton";
 import type { RoundViewProps } from "../../gameTypes";
 import type { TutifrutiRoundState } from "../types/roundView";
 import { RoundBadge } from "./RoundBadge";
+import { TiebreakNotice } from "./TiebreakNotice";
+import { tiedPlayerControlsLetter } from "../utils/tiebreak";
 import { LetterDraw } from "./draw/LetterDraw";
 import { RerollButton } from "./draw/RerollButton";
 import { lettersFromHistory } from "../utils/usedLetters";
@@ -14,8 +16,9 @@ import { markDrawn, wasDrawn } from "../utils/drawMemory";
 const MIN_SPIN_MS = 750;
 
 // ── SETUP: sorteo de la letra; el anfitrión puede cambiarla y la confirma ──
-export function SetupPhase({ room, isHost, send }: Pick<RoundViewProps, "room" | "isHost" | "send">) {
+export function SetupPhase({ room, me, isHost, send }: Pick<RoundViewProps, "room" | "isHost" | "send"> & { me?: RoundViewProps["me"] }) {
   const round = room.round as TutifrutiRoundState;
+  const controlsLetter = isHost || tiedPlayerControlsLetter(round, room.hostId, me?.playerId);
   // La ruleta gira una vez por ronda; al recargar o reconectar se ve la insignia directo.
   const [spinOnMount] = useState(() => !wasDrawn(room.code, round.roundNumber));
   useEffect(() => markDrawn(room.code, round.roundNumber), [room.code, round.roundNumber]);
@@ -43,6 +46,7 @@ export function SetupPhase({ room, isHost, send }: Pick<RoundViewProps, "room" |
     <div className="flex min-h-[calc(100vh-140px)] flex-col supports-[height:100dvh]:min-h-[calc(100dvh-140px)]">
       <RoundBadge round={round} />
       <div className="flex flex-1 flex-col items-center justify-center">
+        <TiebreakNotice round={round} players={room.players} />
         <LetterDraw
           letter={round.letter}
           drawId={`${round.roundNumber}-${round.rerollsUsed}`}
@@ -57,7 +61,7 @@ export function SetupPhase({ room, isHost, send }: Pick<RoundViewProps, "room" |
             )
           }
           actions={
-            isHost ? (
+            controlsLetter ? (
               <>
                 <PrimaryButton weight="bold" onClick={() => send({ type: "confirm_letter" })} disabled={pending}>
                   Confirmar y empezar
@@ -65,7 +69,9 @@ export function SetupPhase({ room, isHost, send }: Pick<RoundViewProps, "room" |
                 <RerollButton onClick={handleReroll} disabled={pending} />
               </>
             ) : (
-              <p className="text-[15px] text-play-muted">Esperando que el anfitrión confirme la letra…</p>
+              <p className="text-[15px] text-play-muted">
+                {round.tiebreak ? "Esperando que confirmen la letra…" : "Esperando que el anfitrión confirme la letra…"}
+              </p>
             )
           }
         />

@@ -10,6 +10,8 @@ import { TUTIFRUTI_SCREEN_SWAP } from "./utils/screenSwapTiming";
 import { RoundIntro } from "./components/RoundIntro";
 import { SlamOverlay } from "./components/writing/SlamOverlay";
 import { slamText, type SlamText } from "./utils/writing";
+import { isTiebreakSpectator } from "./utils/tiebreak";
+import { TiebreakSpectator } from "./components/TiebreakSpectator";
 import { useAnimationGate } from "../../components/game-kit/hooks/useAnimationGate";
 import { LetterBackdrop } from "./components/LetterBackdrop";
 import { useTutifrutiSfx } from "./hooks/useTutifrutiSfx";
@@ -49,9 +51,11 @@ function PhaseView({
   const prevPhaseRef = useRef(room.phase);
   const [showWritingIntro, setShowWritingIntro] = useState(false);
   const [slam, setSlam] = useState<SlamText | null>(null);
+  // Desempate en curso y yo no empaté: solo miro (ver TiebreakSpectator).
+  const spectating = Boolean(room.round) && isTiebreakSpectator(room.round as TutifrutiRoundState, me?.playerId);
   useEffect(() => {
     if (prevPhaseRef.current === "setup" && room.phase === "writing") setShowWritingIntro(true);
-    if (prevPhaseRef.current === "writing" && room.phase === "review" && canAnimate()) {
+    if (prevPhaseRef.current === "writing" && room.phase === "review" && canAnimate() && !spectating) {
       const round = room.round as TutifrutiRoundState;
       const online = room.players.filter(p => p.online);
       setSlam(
@@ -75,7 +79,9 @@ function PhaseView({
   const phaseScreen = (): { key: string; node: ReactNode } => {
     if (room.phase === "writing" && showWritingIntro)
       return { key: "writing-intro", node: <RoundIntro round={round} onDone={() => setShowWritingIntro(false)} /> };
-    if (room.phase === "setup") return { key: "setup", node: <SetupPhase room={room} isHost={isHost} send={send} /> };
+    if (spectating && (room.phase === "writing" || room.phase === "review"))
+      return { key: "tiebreak-watch", node: <TiebreakSpectator room={room} round={round} /> };
+    if (room.phase === "setup") return { key: "setup", node: <SetupPhase room={room} me={me} isHost={isHost} send={send} /> };
     // Durante el golpe la escritura sigue detrás, bloqueada: mismo elemento y
     // misma clave que mientras se escribía, así no se remonta ni pierde lo tipeado.
     if (room.phase === "writing" || (room.phase === "review" && slam))

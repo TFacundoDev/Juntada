@@ -10,6 +10,7 @@ import { CONTAINER_COMPU_PX } from "../utils/breakpoints";
 import { RoundBadge } from "./RoundBadge";
 import { WritingHeader } from "./writing/WritingHeader";
 import { RivalsList } from "./writing/RivalsList";
+import { playingPlayers } from "../utils/tiebreak";
 import { CategoryField } from "./writing/CategoryField";
 import { BastaBar } from "./writing/BastaBar";
 
@@ -38,19 +39,21 @@ export function WritingPhase({
   // Only "Ya terminé" (timer mode) locks answers while writing; once the
   // round leaves writing everything locks.
   const locked = !writing || !!myPlayer?.ready;
-  const onlinePlayers = room.players.filter(p => p.online);
+  // En un desempate solo cuentan (y se muestran como rivales) quienes lo juegan.
+  const playing = useMemo(() => playingPlayers(room.players, round), [room.players, round]);
+  const onlinePlayers = playing.filter(p => p.online);
   const readyCount = onlinePlayers.filter(p => p.ready).length;
 
   // Recalculado en cada broadcast (progreso de cada rival).
   const rivals = useMemo(
     () =>
-      room.players
+      playing
         .filter(p => p.id !== me?.playerId)
         .map(p => {
           const progress = round.progressByPlayer?.[p.id] ?? 0;
           return { id: p.id, name: p.name, progress, done: isRivalDone(progress, total, p.ready, round.endMode) };
         }),
-    [room.players, me?.playerId, round.progressByPlayer, total, round.endMode],
+    [playing, me?.playerId, round.progressByPlayer, total, round.endMode],
   );
 
   const callBasta = useCallback(() => {

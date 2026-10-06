@@ -5,7 +5,9 @@ import { usePrefersReducedMotion } from "../../../components/game-kit/hooks/useP
 import { useTutifrutiSfxContext } from "../hooks/tutifrutiSfxContext";
 import { Confetti } from "./results/Confetti";
 import { PrimaryButton } from "../../../components/game-kit/PrimaryButton";
-import { PodiumBoard, type ScoreboardEntry } from "../../../components/game-kit/PodiumBoard";
+import { PodiumBoard, rankEntries, type ScoreboardEntry } from "../../../components/game-kit/PodiumBoard";
+import type { TutifrutiRoundState } from "../types/roundView";
+import { tiebreakWinnerId } from "../utils/tiebreak";
 import type { RoundViewProps } from "../../gameTypes";
 import type { RoomPublicState } from "@juntada/shared-types";
 
@@ -26,6 +28,8 @@ export function FinalStandings({
   send: RoundViewProps["send"];
 }) {
   const score = room.config.score as Record<string, number> | undefined;
+  // Con un desempate, el ganador va primero entre los que empataron el puntaje.
+  const winnerByTiebreak = tiebreakWinnerId(room.round as TutifrutiRoundState);
   const entries: ScoreboardEntry[] = useMemo(
     () =>
       room.players.map(p => ({
@@ -33,15 +37,16 @@ export function FinalStandings({
         name: p.name,
         score: score?.[p.id] ?? 0,
         isMe: p.id === meId,
+        tiebreakWin: p.id === winnerByTiebreak,
       })),
-    [room.players, score, meId],
+    [room.players, score, meId, winnerByTiebreak],
   );
 
   const sfx = useTutifrutiSfxContext();
   const reduced = usePrefersReducedMotion();
   const canAnimate = useAnimationGate();
   const [confetti, setConfetti] = useState(false);
-  const winner = useMemo(() => [...entries].sort((a, b) => b.score - a.score)[0], [entries]);
+  const winner = useMemo(() => rankEntries(entries)[0], [entries]);
 
   // Una sola vez, al aparecer la tabla final.
   useEffect(() => {
