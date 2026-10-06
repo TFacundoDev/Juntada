@@ -10,7 +10,7 @@ import globals from "globals";
 
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/**", "**/dist/**", "**/build/**", "frontend/dev-dist/**"],
+    ignores: ["**/node_modules/**", "**/dist/**", "**/build/**", "**/coverage/**", "frontend/dev-dist/**"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

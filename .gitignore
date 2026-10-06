@@ -11,6 +11,8 @@ test-results/
 playwright-report/
 blob-report/
 playwright/.cache/
+# Reporte de `pnpm test:coverage` (vitest)
+coverage/
 frontend/*.timestamp-*.mjs
 # Índice local de CodeGraph (se regenera con `codegraph init`/sync)
 .codegraph/
