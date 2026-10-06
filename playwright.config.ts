@@ -76,7 +76,9 @@ export default defineConfig({
         {
           command: "pnpm --filter @juntada/frontend dev",
           url: "http://localhost:5173",
-          env: { VITE_BACKEND_PORT: String(BACKEND_PORT) },
+          // Sin el gate de mantenimiento, como en staging: los juegos pausados
+          // (ej. Ruleta) siguen cubiertos por los E2E.
+          env: { VITE_BACKEND_PORT: String(BACKEND_PORT), VITE_DISABLE_MAINTENANCE_GATE: "true" },
           reuseExistingServer: !process.env.CI,
         },
       ],
