@@ -38,7 +38,9 @@ Mientras se use una sola instancia (que es el caso hoy) está bien; si algún d�
 
 **Pendiente de verificar:** probar una partida online de Recámara (usa `dangerouslySetInnerHTML`) y confirmar en staging que Google Fonts carga bajo la política.
 
-## Imágenes de juegos — evaluar un servicio externo (Cloudinary o similar)
+## Imágenes de juegos — servicio externo (decidido, a futuro)
+
+**Decisión (2026-10-06):** las imágenes de los juegos van a pasar a un servicio externo (Cloudinary, Cloudflare Images o similar). No es para ya: hasta que se encare como trabajo propio, siguen en el repo con el flujo de la skill `assets-imagenes-juego` (webp en `games/<juego>/assets/`), y cuando se migre se hace para todos los juegos a la vez, no de a uno.
 
 Hoy solo Impostor tiene imágenes propias, bundleadas en el repo (`games/impostor/assets/`, ~64KB en total). A medida que se le vayan agregando imágenes juego por juego (28 juegos en total), conviene evaluar un servicio como Cloudinary o Cloudflare Images en vez de seguir bundleando binarios en git: CDN + optimización automática de formato/calidad, sin cargar ese peso en el build ni en el backend de Render (plan free). Trade-off: dependencia externa — si el servicio tiene un downtime o se llega al límite del tier gratuito, esas imágenes puntuales fallan (a diferencia de un asset bundleado). Conviene arrancar este patrón pronto, antes de que sea una migración de 28 juegos a la vez.
 
