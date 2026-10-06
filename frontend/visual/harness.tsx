@@ -20,9 +20,30 @@ import { QRScannerDialog } from "../src/components/dialogs/QRScannerDialog";
 import { WelcomeDialog } from "../src/components/shell/WelcomeDialog";
 import { AppUpdateOverlay } from "../src/components/shell/AppUpdateOverlay";
 import { GameLoadErrorBoundary } from "../src/components/shell/GameLoadErrorBoundary";
+import { GameRules } from "../src/components/shell/GameRules";
+import { GameDetailDialog } from "../src/components/shell/GameDetailDialog";
+import type { GameDef } from "../src/games/gameTypes";
 import { ShareLinkDialog } from "../src/components/dialogs/ShareLinkDialog";
 
 const noop = () => {};
+
+const RULES = [
+  "Sale una letra al azar y todos escriben una palabra por categoría que empiece con ella.",
+  "- Las palabras repetidas valen menos",
+  "- Las únicas valen el doble",
+  "Cuando alguien termina, grita ¡Basta! y se cierra la ronda.",
+  "Se vota qué palabras valen y se suman los puntos.",
+];
+
+const GAME: GameDef = {
+  id: "tutifruti",
+  label: "Tutifrutti",
+  icon: "🍓",
+  description: "Una letra, mil categorías, cero tiempo.",
+  category: "palabras",
+  rules: RULES,
+  LocalGame: () => null,
+};
 
 function Crash(): never {
   throw new Error("fallo de render de prueba");
@@ -65,6 +86,10 @@ const CASES: Record<string, ReactNode> = {
   ),
   "qr-scan": <QRScannerDialog title="Escaneá el código" onScan={noop} onClose={noop} />,
   "qr-scan-error": <QRScannerDialog title="Escaneá el código" onScan={noop} onClose={noop} />,
+  "game-rules": <GameRules rules={RULES} onClose={noop} />,
+  "game-detail": <GameDetailDialog game={GAME} onStart={noop} onClose={noop} />,
+  "game-detail-maintenance": <GameDetailDialog game={{ ...GAME, maintenance: true }} onStart={noop} onClose={noop} />,
+  "game-detail-soon": <GameDetailDialog game={{ ...GAME, comingSoon: true, rules: undefined }} onStart={noop} onClose={noop} />,
   welcome: <WelcomeDialog playerName="Ana" onClose={noop} />,
   "app-update": <AppUpdateOverlay />,
   "game-load-error": (
