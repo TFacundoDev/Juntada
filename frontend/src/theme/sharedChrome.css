@@ -56,6 +56,14 @@
      de repetido ahí. */
   --jt-warn-glow: rgba(226, 196, 74, 0.22);
 
+  /* Antes solo existían como valor de reserva en cada `var(--jt-x, ...)`:
+     ningún tema ni :root las definía, así que no se podían cambiar por tema
+     aunque el código lo pareciera permitir. Mismos valores que ya se veían. */
+  --jt-text: #e8e4f0;
+  --jt-danger-bg-soft: rgba(226, 75, 74, 0.14);
+  --jt-accent-glow: rgba(127, 119, 221, 0.28);
+  --jt-card-bg-solid: #1b1732;
+
   /* Rojo/ámbar de estado compartidos por cualquier cartel de error o aviso
      de la UI (ErrorBanner, el nudge de NamePillEditor, el badge "En
      mantenimiento" de GamePicker) — antes cada uno hardcodeaba su propio

@@ -31,6 +31,8 @@
   --color-jt-accent-border-soft: var(--jt-accent-border-soft);
   --color-jt-warn-text: var(--jt-warn-text);
   --color-jt-muted: var(--jt-muted);
+  --color-jt-text: var(--jt-text);
+  --color-jt-danger-soft: var(--jt-danger-bg-soft);
 
   /* Rojo y ámbar de aviso en tres intensidades (relleno suave, borde y anillo
      pulsante), usados por los diálogos de confirmar/avisar y sus badges. */
@@ -830,6 +832,20 @@
     }
     50% {
       top: calc(100% - 18px);
+    }
+  }
+}
+
+/* Aparición del cartel "Actualizando la app..." (AppUpdateOverlay). */
+@theme {
+  --animate-jt-app-update-in: jt-app-update-fade-in 0.2s ease-out both;
+
+  @keyframes jt-app-update-fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
     }
   }
 }

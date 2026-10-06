@@ -33,13 +33,10 @@ export class AppErrorBoundary extends Component<{ children: ReactNode }, State> 
 
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-1.5 p-6 text-center">
-        <span
-          aria-hidden
-          className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-[var(--jt-danger-bg-soft,rgba(226,75,74,0.14))]"
-        >
+        <span aria-hidden className="mb-2 flex h-11 w-11 items-center justify-center rounded-full bg-jt-danger-soft">
           <AlertIcon size={22} color={`var(--jt-danger-text, ${DEFAULT_COLORS.dangerText})`} />
         </span>
-        <p className="m-0 text-[15px] font-bold text-[var(--jt-text,#e8e4f0)]">Algo salió mal</p>
+        <p className="m-0 text-[15px] font-bold text-jt-text">Algo salió mal</p>
         <p className="mx-0 mt-0 mb-2 max-w-[280px] text-[13px] text-[var(--jt-muted-text,#a49dc9)]">
           Se rompió algo de nuestro lado. Probá recargar la página.
         </p>

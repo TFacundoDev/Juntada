@@ -2,7 +2,6 @@ import { Component } from "react";
 import type { ReactNode } from "react";
 import { Btn } from "../ui/Btn";
 import { AlertIcon } from "../ui/icons";
-import "./GameLoadErrorBoundary.css";
 import { DEFAULT_COLORS } from "../../theme/styles/colors";
 
 // Every game's LocalGame/ConfigPanel/RoundView is React.lazy() (see
@@ -49,18 +48,18 @@ export class GameLoadErrorBoundary extends Component<{ children: ReactNode }, St
     if (!this.state.error) return this.props.children;
 
     return (
-      <div className="jt-game-load-error">
-        <span className="jt-game-load-error-icon" aria-hidden>
+      <div className="flex flex-col items-center gap-1.5 px-6 py-12 text-center">
+        <span className="mb-2 flex size-11 items-center justify-center rounded-full bg-jt-danger-soft" aria-hidden>
           <AlertIcon size={22} color={`var(--jt-danger-text, ${DEFAULT_COLORS.dangerText})`} />
         </span>
-        <p className="jt-game-load-error-title">
+        <p className="text-[15px] font-bold text-jt-text">
           {this.state.isChunkError ? "Hay una versión nueva disponible" : "Hubo un problema cargando el juego"}
         </p>
-        <p className="jt-game-load-error-subtitle">
+        <p className="mb-2 max-w-[280px] text-[13px] text-jt-muted-text">
           {this.state.isChunkError ? "Actualizando la página..." : "Puede ser un corte de conexión momentáneo. Probá de nuevo."}
         </p>
         {!this.state.isChunkError && (
-          <Btn variant="primary" onClick={() => window.location.reload()} style={{ marginTop: 4 }}>
+          <Btn variant="primary" onClick={() => window.location.reload()} className="mt-1">
             Recargar
           </Btn>
         )}

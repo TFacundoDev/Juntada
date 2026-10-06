@@ -1,5 +1,4 @@
 import { Spinner } from "../ui/Spinner";
-import "./AppUpdateOverlay.css";
 
 // Full-screen gate shown for the brief window between a new service worker
 // taking control (see useServiceWorkerUpdate) and the reload that surfaces
@@ -11,9 +10,13 @@ import "./AppUpdateOverlay.css";
 // mid-round), not just while connected to a room.
 export function AppUpdateOverlay() {
   return (
-    <div className="jt-app-update-overlay" role="status" aria-live="polite">
+    <div
+      className="fixed inset-0 z-[var(--jt-z-app-update,3000)] flex animate-jt-app-update-in flex-col items-center justify-center gap-4 bg-[#0f0c1d] motion-reduce:animate-none"
+      role="status"
+      aria-live="polite"
+    >
       <Spinner size={40} />
-      <p>Actualizando la app...</p>
+      <p className="text-[15px] font-bold text-white">Actualizando la app...</p>
     </div>
   );
 }
