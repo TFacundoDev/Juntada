@@ -6,7 +6,7 @@
 
 import { ROOM_PHASE, type Room, type ClientMessage } from "@juntada/shared-types";
 import type { ClientInfo } from "../state/roomStore";
-import type { GameEngine } from "../games/engineTypes";
+import { ENGINE_ERRORS, type GameEngine } from "../games/engineTypes";
 import { logger } from "../logger";
 
 type WS = import("ws").WebSocket;
@@ -123,7 +123,7 @@ function rejoin(ws: WS, msg: Extract<ClientMessage, { type: "rejoin" }>, info: C
   sendTo(ws, { type: "joined", playerId, roomCode: room.code, room: getRoomPublicState(room) });
   if (room.round) sendPrivateInfo(ws, room, playerId);
   broadcast(room.code, { type: "state", room: getRoomPublicState(room) }, ws);
-  if (room.phase === "result") broadcastRoundReveal(room);
+  if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
   syncPhaseTimer(room);
 }
 
@@ -153,7 +153,7 @@ function startRoundHandler(ws: WS, msg: ClientMessage, info: ClientInfo): void {
   if (!engine) return;
   const minPlayers = engine.minPlayers ?? 2;
   if (room.players.length < minPlayers) {
-    sendError(ws, "NOT_ENOUGH_PLAYERS", `Necesitás al menos ${minPlayers} jugadores`);
+    sendError(ws, "NOT_ENOUGH_PLAYERS", ENGINE_ERRORS.notEnoughPlayers(minPlayers));
     return;
   }
   const res = engine.startRound(room);
@@ -190,7 +190,7 @@ function gameAction(actionType: string) {
     } else {
       broadcastState(room);
     }
-    if (room.phase === "result") broadcastRoundReveal(room);
+    if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
     syncPhaseTimer(room);
   };
 }
@@ -262,7 +262,7 @@ function leaveRoom(ws: WS, msg: ClientMessage, info: ClientInfo): void {
     return;
   }
   broadcastStateAndPrivateInfo(room);
-  if (room.phase === "result") broadcastRoundReveal(room);
+  if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
   syncPhaseTimer(room);
 }
 
@@ -304,7 +304,7 @@ function kickPlayer(ws: WS, msg: Extract<ClientMessage, { type: "kick_player" }>
   // the next vote target) — resend private info so nobody's stuck
   // showing stale options until their next action or a manual refresh.
   broadcastStateAndPrivateInfo(room);
-  if (room.phase === "result") broadcastRoundReveal(room);
+  if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
   syncPhaseTimer(room);
   if (room.groupCode) {
     const group = groups.get(room.groupCode);
@@ -330,7 +330,7 @@ function schedulePlayerKick(roomCode: string, playerId: string): void {
     const engine = getEngine(room.gameType);
     engine?.maybeAdvance(room);
     broadcastStateAndPrivateInfo(room);
-    if (room.phase === "result") broadcastRoundReveal(room);
+    if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
     syncPhaseTimer(room);
     if (room.groupCode) {
       const group = groups.get(room.groupCode);

@@ -37,7 +37,7 @@
 // local scoreboard brought online.
 
 import { ROOM_PHASE, type Room } from "@juntada/shared-types";
-import type { GameEngine } from "../engineTypes";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import {
   CATEGORIES,
   computeMatchRanks,
@@ -51,6 +51,16 @@ import {
   type QuienSoyReveal,
   type QuienSoyRoundView,
 } from "@juntada/quien-soy-data";
+
+// Fases propias de este juego (las genéricas — lobby, round, result — vienen de
+// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// un literal no fallaría al compilar.
+const PHASE = {
+  ASSIGN: "assign",
+  PLAYING: "playing",
+  SUGGEST: "suggest",
+  VOTE: "vote",
+} as const;
 
 const { shuffle } = require("@juntada/core-utils") as { shuffle: <T>(arr: readonly T[]) => T[] };
 
@@ -169,7 +179,7 @@ function finalizeSuggestions(room: Room): void {
   });
 
   if (needsVote.length === 0) {
-    room.phase = "assign";
+    room.phase = PHASE.ASSIGN;
     return;
   }
   r.voteOrder = needsVote;
@@ -193,11 +203,11 @@ function baseRound(): Omit<QuienSoyRound, "suggestions" | "submittedBy" | "voteO
 }
 
 function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Se necesitan al menos ${MIN_PLAYERS} jugadores` };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
   const c = cfg(room);
 
   if (c.wordSource === "categories") {
-    if (activeCategoryKeys(room).length === 0) return { error: "No hay categorías activas" };
+    if (activeCategoryKeys(room).length === 0) return { error: ENGINE_ERRORS.noActiveCategories };
     room.round = {
       ...baseRound(),
       words: pickWordsForPlayers(room),
@@ -212,7 +222,7 @@ function startRound(room: Room): { success?: true; error?: string } {
     // everyone a moment to see the room's words before questions start,
     // instead of jumping straight into "playing" with them tucked away in a
     // collapsed accordion.
-    room.phase = "assign";
+    room.phase = PHASE.ASSIGN;
     return { success: true };
   }
 
@@ -229,7 +239,7 @@ function startRound(room: Room): { success?: true; error?: string } {
     currentVoteTarget: null,
     votes: null,
   } satisfies QuienSoyRound;
-  room.phase = "suggest";
+  room.phase = PHASE.SUGGEST;
   return { success: true };
 }
 
@@ -255,14 +265,14 @@ function beginPlaying(room: Room): void {
   r.lapNumber = 1;
   r.turnsThisLap = 0;
   r.lapSize = r.turnQueue.length;
-  room.phase = "playing";
+  room.phase = PHASE.PLAYING;
 }
 
 function startVotingOn(room: Room, targetId: string): void {
   const r = round(room);
   r.currentVoteTarget = targetId;
   r.votes = {};
-  room.phase = "vote";
+  room.phase = PHASE.VOTE;
 }
 
 // A word for each other player in the room, submitted together — but
@@ -277,7 +287,7 @@ function startVotingOn(room: Room, targetId: string): void {
 // without resending private info here, players would only see any of that
 // on their own next action (or a manual refresh).
 function submitSuggestion(room: Room, playerId: string, payload: Record<string, unknown>): { handled: boolean; rerolled?: true } {
-  if (!room.round || room.phase !== "suggest") return { handled: false };
+  if (!room.round || room.phase !== PHASE.SUGGEST) return { handled: false };
   const r = round(room);
   if (r.submittedBy!.includes(playerId)) return { handled: false };
   const raw = payload?.suggestions;
@@ -307,7 +317,7 @@ function tallySuggestionVotes(room: Room): void {
   r.words[targetId] = options[winningIndex]?.text ?? "?";
 
   if (r.voteOrder!.length === 0) {
-    room.phase = "assign";
+    room.phase = PHASE.ASSIGN;
     return;
   }
   const next = r.voteOrder!.shift()!;
@@ -318,7 +328,7 @@ function tallySuggestionVotes(room: Room): void {
 // into "playing" once everyone's ready to start asking questions.
 function confirmWordsReady(room: Room, playerId: string): { handled: boolean } {
   if (playerId !== room.hostId) return { handled: false };
-  if (!room.round || room.phase !== "assign") return { handled: false };
+  if (!room.round || room.phase !== PHASE.ASSIGN) return { handled: false };
   beginPlaying(room);
   return { handled: true };
 }
@@ -329,7 +339,7 @@ function confirmWordsReady(room: Room, playerId: string): { handled: boolean } {
 // each of which needs a fresh voteSuggestions/wordsVisibleToMe push, not
 // just whatever the next actor happens to trigger themselves.
 function voteSuggestion(room: Room, playerId: string, payload: Record<string, unknown>): { handled: boolean; rerolled?: true } {
-  if (!room.round || room.phase !== "vote") return { handled: false };
+  if (!room.round || room.phase !== PHASE.VOTE) return { handled: false };
   const r = round(room);
   if (playerId === r.currentVoteTarget) return { handled: false }; // can't vote on your own word
   if (r.votes![playerId] != null) return { handled: false };
@@ -356,7 +366,7 @@ function finishTurn(room: Room, stillActive: boolean): void {
 
   if (r.turnQueue.length === 0) {
     finalizeResults(room);
-    room.phase = "result";
+    room.phase = ROOM_PHASE.RESULT;
     return;
   }
   if (r.turnsThisLap >= r.lapSize) {
@@ -378,7 +388,7 @@ function finalizeResults(room: Room): void {
 }
 
 function askQuestion(room: Room, playerId: string, payload: Record<string, unknown>): { handled: boolean } {
-  if (!room.round || room.phase !== "playing") return { handled: false };
+  if (!room.round || room.phase !== PHASE.PLAYING) return { handled: false };
   const r = round(room);
   if (r.turnQueue[0] !== playerId) return { handled: false };
   if (r.pendingQuestion) return { handled: false };
@@ -402,7 +412,7 @@ function pendingQuestionSettled(room: Room, pending: { by: string; responses: Re
 // every answer they got (see qaLog), instead of just whoever happened to
 // reply first winning the only slot.
 function answerQuestion(room: Room, playerId: string, payload: Record<string, unknown>): { handled: boolean } {
-  if (!room.round || room.phase !== "playing") return { handled: false };
+  if (!room.round || room.phase !== PHASE.PLAYING) return { handled: false };
   const r = round(room);
   if (!r.pendingQuestion || r.pendingQuestion.by === playerId) return { handled: false };
   if (r.pendingQuestion.responses[playerId]) return { handled: false };
@@ -428,7 +438,7 @@ function answerQuestion(room: Room, playerId: string, payload: Record<string, un
 // private info here the guesser wouldn't see their own updated attempt count
 // or revealed word until their next action or a manual refresh.
 function submitGuess(room: Room, playerId: string, payload: Record<string, unknown>): { handled: boolean; rerolled?: true } {
-  if (!room.round || room.phase !== "playing") return { handled: false };
+  if (!room.round || room.phase !== PHASE.PLAYING) return { handled: false };
   const r = round(room);
   if (r.turnQueue[0] !== playerId || r.pendingQuestion) return { handled: false };
   const text = String(payload?.text || "").trim();
@@ -458,7 +468,7 @@ function submitGuess(room: Room, playerId: string, payload: Record<string, unkno
 // conceding player wouldn't see what their word was until something else
 // happened to refresh it.
 function concede(room: Room, playerId: string): { handled: boolean; rerolled?: true } {
-  if (!room.round || room.phase !== "playing") return { handled: false };
+  if (!room.round || room.phase !== PHASE.PLAYING) return { handled: false };
   const r = round(room);
   // Same guard as submitGuess: with a question still pending, this player's
   // turn hasn't actually ended yet (answerQuestion is what calls finishTurn
@@ -484,19 +494,19 @@ function maybeAdvance(room: Room): void {
   if (!room?.round) return;
   const r = round(room);
 
-  if (room.phase === "suggest") {
+  if (room.phase === PHASE.SUGGEST) {
     if ((r.submittedBy?.length ?? 0) >= room.players.length) finalizeSuggestions(room);
     return;
   }
 
-  if (room.phase === "vote") {
+  if (room.phase === PHASE.VOTE) {
     if (!r.currentVoteTarget) return;
     // The word being voted on belonged to a player who's since left — there's
     // nothing left to decide here, move straight on to the next target (or
     // "assign" if that was the last one).
     if (!room.players.some(p => p.id === r.currentVoteTarget)) {
       if (r.voteOrder!.length === 0) {
-        room.phase = "assign";
+        room.phase = PHASE.ASSIGN;
         return;
       }
       startVotingOn(room, r.voteOrder!.shift()!);
@@ -507,14 +517,14 @@ function maybeAdvance(room: Room): void {
     return;
   }
 
-  if (room.phase !== "playing") return;
+  if (room.phase !== PHASE.PLAYING) return;
   // A player who left the room entirely mid-game shouldn't keep holding up
   // the rotation — drop them from the queue (their turn just never happens).
   const before = r.turnQueue.length;
   r.turnQueue = r.turnQueue.filter(id => room.players.some(p => p.id === id));
   if (r.turnQueue.length !== before && r.turnQueue.length === 0) {
     finalizeResults(room);
-    room.phase = "result";
+    room.phase = ROOM_PHASE.RESULT;
     return;
   }
   // Someone going offline mid-question shouldn't leave the asker stuck
@@ -601,7 +611,7 @@ function getPublicRoundView(room: Room): QuienSoyRoundView | null {
     wrongGuesses: r.wrongGuesses,
     // "result"
     results: r.results,
-    words: room.phase === "result" ? r.words : null,
+    words: room.phase === ROOM_PHASE.RESULT ? r.words : null,
   };
 }
 
@@ -611,7 +621,7 @@ function getPrivateView(room: Room, playerId: string): Record<string, unknown> |
   const wordsVisibleToMe = Object.fromEntries(Object.entries(r.words).filter(([id]) => id !== playerId));
 
   const voteSuggestions =
-    room.phase === "vote" && r.currentVoteTarget && playerId !== r.currentVoteTarget
+    room.phase === PHASE.VOTE && r.currentVoteTarget && playerId !== r.currentVoteTarget
       ? r.suggestions![r.currentVoteTarget].map(s => s.text)
       : null;
 

@@ -19,7 +19,10 @@ const { groups, clients, activeSockets, evictPreviousAccountSocket } = require("
   evictPreviousAccountSocket: (scopeCode: string, accountId: string, newWs: WebSocket) => void;
 };
 const { generateUniqueRoomCode } = require("./roomCode") as { generateUniqueRoomCode: () => string };
-const { ONLINE_CLEANUP_DELAY_MS } = require("./constants") as { ONLINE_CLEANUP_DELAY_MS: number };
+const { ONLINE_CLEANUP_DELAY_MS, ROOM_ERRORS } = require("./constants") as {
+  ONLINE_CLEANUP_DELAY_MS: number;
+  ROOM_ERRORS: { serverFull: string; unknownGame: (gameType: string) => string };
+};
 const { pickHostReplacement } = require("./rosterUtils") as {
   pickHostReplacement: (roster: { id: string; name: string; online: boolean }[], leavingId: string) => { id: string } | undefined;
 };
@@ -37,7 +40,7 @@ function createGroup(
   ws: WebSocket,
   { accountId, username, groupName }: { accountId: string; username: string; groupName?: string },
 ): GroupResult {
-  if (groups.size >= MAX_TOTAL_GROUPS) return { error: "El servidor está lleno, probá de nuevo en un rato" };
+  if (groups.size >= MAX_TOTAL_GROUPS) return { error: ROOM_ERRORS.serverFull };
 
   const code = generateUniqueRoomCode();
   const playerId: string = uuidv4();

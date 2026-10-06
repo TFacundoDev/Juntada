@@ -23,7 +23,10 @@ const { generateUniqueRoomCode } = require("./roomCode") as { generateUniqueRoom
 const { getEngine } = require("../games/registry") as {
   getEngine: (gameType: string | null | undefined) => GameEngine | undefined;
 };
-const { ONLINE_CLEANUP_DELAY_MS } = require("./constants") as { ONLINE_CLEANUP_DELAY_MS: number };
+const { ONLINE_CLEANUP_DELAY_MS, ROOM_ERRORS } = require("./constants") as {
+  ONLINE_CLEANUP_DELAY_MS: number;
+  ROOM_ERRORS: { serverFull: string; unknownGame: (gameType: string) => string };
+};
 const { pickHostReplacement } = require("./rosterUtils") as {
   pickHostReplacement: (roster: { id: string; name: string; online: boolean }[], leavingId: string) => { id: string } | undefined;
 };
@@ -43,8 +46,8 @@ function createRoom(
   { accountId, username, roomName, gameType }: { accountId: string; username: string; roomName?: string; gameType: string },
 ): RoomResult {
   const engine = getEngine(gameType);
-  if (!engine) return { error: `Juego desconocido: ${gameType}` };
-  if (rooms.size >= MAX_TOTAL_ROOMS) return { error: "El servidor está lleno, probá de nuevo en un rato" };
+  if (!engine) return { error: ROOM_ERRORS.unknownGame(gameType) };
+  if (rooms.size >= MAX_TOTAL_ROOMS) return { error: ROOM_ERRORS.serverFull };
 
   const code = generateUniqueRoomCode();
   const playerId: string = uuidv4();
@@ -85,8 +88,8 @@ function createInstanceRoom(
   groupName: string,
 ): RoomResult {
   const engine = getEngine(gameType);
-  if (!engine) return { error: `Juego desconocido: ${gameType}` };
-  if (rooms.size >= MAX_TOTAL_ROOMS) return { error: "El servidor está lleno, probá de nuevo en un rato" };
+  if (!engine) return { error: ROOM_ERRORS.unknownGame(gameType) };
+  if (rooms.size >= MAX_TOTAL_ROOMS) return { error: ROOM_ERRORS.serverFull };
 
   const code = generateUniqueRoomCode();
   const room: Room = {

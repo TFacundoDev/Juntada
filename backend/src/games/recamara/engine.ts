@@ -25,9 +25,9 @@
 // RoundView.tsx), gated by the `ready_for_duel` action once a player's done
 // looking.
 
-import type { Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
 import { escapeHtml } from "@juntada/core-utils";
-import type { GameEngine } from "../engineTypes";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import {
   canUseItem,
   createInitialState,
@@ -48,6 +48,13 @@ import {
   type RecamaraRoundView,
   type ShellKind,
 } from "@juntada/recamara-engine";
+
+// Fases propias de este juego (las genéricas — lobby, round, result — vienen de
+// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// un literal no fallaría al compilar.
+const PHASE = {
+  PLAYING: "playing",
+} as const;
 
 const MIN_PLAYERS = 2;
 const MAX_PLAYERS = 6;
@@ -109,7 +116,7 @@ function createConfig(): Record<string, unknown> {
 }
 
 function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Se necesitan al menos ${MIN_PLAYERS} jugadores` };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
   if (room.players.length > MAX_PLAYERS) return { error: `Como máximo ${MAX_PLAYERS} jugadores` };
 
   const seatOrder = room.players.map(p => p.id);
@@ -133,7 +140,7 @@ function startRound(room: Room): { success?: true; error?: string } {
   addLog(r, { text: `Se cargó la recámara. Empieza <b>${escapeHtml(state.players[0].name)}</b>.` });
 
   room.round = r;
-  room.phase = "playing";
+  room.phase = PHASE.PLAYING;
   return { success: true };
 }
 
@@ -143,7 +150,7 @@ function startRound(room: Room): { success?: true; error?: string } {
 // Without this the duel would wait forever on their shot or on their
 // ready_for_duel.
 function maybeAdvance(room: Room): void {
-  if (!room?.round || room.phase !== "playing") return;
+  if (!room?.round || room.phase !== PHASE.PLAYING) return;
   const r = round(room);
   r.seatOrder.forEach((roomId, engineId) => {
     if (room.players.some(p => p.id === roomId)) return;
@@ -153,12 +160,12 @@ function maybeAdvance(room: Room): void {
     r.state = state;
     r.readyForDuel = r.readyForDuel.filter(id => id !== roomId);
     addLog(r, { text: `<b>${escapeHtml(name)}</b> salió de la partida.` });
-    if (winner && room.phase === "playing") {
+    if (winner && room.phase === PHASE.PLAYING) {
       r.winnerRoomId = roomIdFor(r, winner.id);
-      room.phase = "result";
+      room.phase = ROOM_PHASE.RESULT;
     }
   });
-  if (room.phase !== "playing" || r.subPhase !== "reveal") return;
+  if (room.phase !== PHASE.PLAYING || r.subPhase !== "reveal") return;
   const aliveRoomIds = r.state.players.filter(p => p.lives > 0).map(p => r.seatOrder[p.id]);
   if (aliveRoomIds.length > 0 && aliveRoomIds.every(id => r.readyForDuel.includes(id))) {
     r.subPhase = "duel";
@@ -198,7 +205,7 @@ function fire(room: Room, playerId: string, payload: Record<string, unknown>): {
 
   if (result.gameOver) {
     r.winnerRoomId = r.pendingFire.winnerId;
-    room.phase = "result";
+    room.phase = ROOM_PHASE.RESULT;
   } else if (result.reloaded) {
     addLog(r, { text: `Recámara vacía — se recarga y cada jugador recibe <b>${ITEMS_PER_RELOAD} ítems</b> nuevos.` });
     r.subPhase = "reveal";
@@ -270,7 +277,7 @@ function readyForDuel(room: Room, playerId: string): { handled: boolean } {
 }
 
 function handleAction(room: Room, playerId: string, action: string, payload: Record<string, unknown>): { handled: boolean } {
-  if (!room.round || room.phase !== "playing") return { handled: false };
+  if (!room.round || room.phase !== PHASE.PLAYING) return { handled: false };
   switch (action) {
     case "fire":
       return fire(room, playerId, payload);

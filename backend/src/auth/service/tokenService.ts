@@ -10,13 +10,14 @@
 
 import { randomBytes, createHash } from "node:crypto";
 
+import { env } from "../../env";
+
 const jwt = require("jsonwebtoken");
-const { env } = require("../../env") as {
-  env: { JWT_ACCESS_SECRET?: string; JWT_REFRESH_SECRET?: string };
-};
 
 const JWT_ALGORITHM = "HS256";
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60; // 15 min, per design.md
+// Also the refresh cookie's maxAge (auth/http/authRoutes.ts) — one constant so
+// the cookie can never outlive (or expire before) the token it carries.
 const REFRESH_TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
 const RESET_TOKEN_TTL_MS = 30 * 60 * 1000; // 30 min
 
@@ -81,4 +82,5 @@ module.exports = {
   generatePasswordResetToken,
   hashToken,
   ACCESS_TOKEN_TTL_SECONDS,
+  REFRESH_TOKEN_TTL_MS,
 };

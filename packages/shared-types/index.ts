@@ -390,15 +390,16 @@ export interface PublicPlayer extends Player {
 }
 
 // Fases genéricas de una sala: las que conocen roomService y los handlers de ws,
-// comunes a todos los juegos. Cada juego suma las suyas ("writing", "guess"...),
-// por eso `Room.phase` sigue siendo string; esto solo evita repetir "lobby" como
-// literal, donde un typo no falla al compilar.
-// Largo máximo de una palabra de Tutifrutti: el input del frontend y el recorte del
+// comunes a todos los juegos. Cada juego suma las suyas ("writing", "guess"...) en
+// un `PHASE` local de su engine, por eso `Room.phase` sigue siendo string; esto
+// solo evita repetir estos literales, donde un typo no falla al compilar.
+// Largo máximo de una palabra de Tutifruti: el input del frontend y el recorte del
 // servidor usan el mismo número, y una frase más larga no entra en la revisión.
 export const TUTIFRUTI_MAX_ANSWER_LENGTH = 50;
 
 export const ROOM_PHASE = {
   LOBBY: "lobby",
+  ROUND: "round",
   RESULT: "result",
 } as const;
 export type RoomPhase = (typeof ROOM_PHASE)[keyof typeof ROOM_PHASE];

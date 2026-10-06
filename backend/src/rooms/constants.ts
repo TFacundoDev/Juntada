@@ -1,5 +1,5 @@
-// ─── Shared Room/Group Timing Constants ─────────────────────────────────────
-// Values both roomService.ts and groupService.ts need identically — kept here
+// ─── Shared Room/Group Constants ────────────────────────────────────────────
+// Values (timings, user-facing errors) both roomService.ts and groupService.ts need identically — kept here
 // instead of each file importing the other, since neither should ever depend
 // on the other's internals (see their own file-level comments).
 
@@ -10,4 +10,10 @@
 // doesn't linger forever.
 const ONLINE_CLEANUP_DELAY_MS = 5 * 60 * 1000;
 
-module.exports = { ONLINE_CLEANUP_DELAY_MS };
+// One wording per idea (see the backend-arquitectura skill, gap 2.1).
+const ROOM_ERRORS = {
+  serverFull: "El servidor está lleno, probá de nuevo en un rato",
+  unknownGame: (gameType: string) => `Juego desconocido: ${gameType}`,
+} as const;
+
+module.exports = { ONLINE_CLEANUP_DELAY_MS, ROOM_ERRORS };

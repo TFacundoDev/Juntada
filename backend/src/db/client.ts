@@ -6,8 +6,8 @@
 
 import { drizzle } from "drizzle-orm/postgres-js";
 import type { PostgresJsDatabase } from "drizzle-orm/postgres-js";
+import { env } from "../env";
 
-const { env } = require("../env") as { env: { DATABASE_URL?: string } };
 const schema = require("./schema");
 
 type Db = PostgresJsDatabase<typeof schema>;

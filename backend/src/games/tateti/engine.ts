@@ -62,7 +62,7 @@ function startRound(room: Room): { success?: true; error?: string } {
     winner: null,
     winningLine: null,
   } satisfies TatetiRound;
-  room.phase = "round";
+  room.phase = ROOM_PHASE.ROUND;
   room.players.forEach(p => {
     p.ready = false;
   });
@@ -80,10 +80,10 @@ function startRound(room: Room): { success?: true; error?: string } {
 function maybeAdvance(room: Room): void {
   if (!room?.round) return;
   if (room.players.length < MAX_PLAYERS) {
-    if (room.phase === "round") {
+    if (room.phase === ROOM_PHASE.ROUND) {
       const remaining = room.players[0];
       if (remaining) finishWithForfeit(room, remaining.id);
-    } else if (room.phase === "result") {
+    } else if (room.phase === ROOM_PHASE.RESULT) {
       // Send the room back to the lobby (clearing the round and any
       // pending rematch/reset-vote state) so a new second player can
       // actually join — roomService.joinRoom only allows joining while
@@ -97,7 +97,7 @@ function maybeAdvance(room: Room): void {
     }
     return;
   }
-  if (room.phase !== "result") return;
+  if (room.phase !== ROOM_PHASE.RESULT) return;
   const online = room.players.filter(p => p.online);
   if (online.length === MAX_PLAYERS && online.every(p => p.ready)) startRound(room);
 }
@@ -105,7 +105,7 @@ function maybeAdvance(room: Room): void {
 function finishWithWinner(room: Room, playerId: string, line: number[]): void {
   round(room).winner = playerId;
   round(room).winningLine = line;
-  room.phase = "result";
+  room.phase = ROOM_PHASE.RESULT;
   cfg(room).score[playerId] = (cfg(room).score[playerId] || 0) + 1;
 }
 
@@ -119,13 +119,13 @@ function finishWithForfeit(room: Room, winnerId: string): void {
   r.winner = winnerId;
   r.winningLine = null;
   r.forfeited = true;
-  room.phase = "result";
+  room.phase = ROOM_PHASE.RESULT;
   cfg(room).score[winnerId] = (cfg(room).score[winnerId] || 0) + 1;
 }
 
 function finishWithDraw(room: Room): void {
   round(room).winner = "draw";
-  room.phase = "result";
+  room.phase = ROOM_PHASE.RESULT;
   cfg(room).draws = (cfg(room).draws || 0) + 1;
 }
 
@@ -138,7 +138,7 @@ function resetProgress(room: Room): void {
 function handleAction(room: Room, playerId: string, action: string, payload: Record<string, unknown>): { handled: boolean } {
   switch (action) {
     case "mark": {
-      if (!room.round || room.phase !== "round") return { handled: false };
+      if (!room.round || room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       if (round(room).turn !== playerId) return { handled: false };
       const index = payload?.index as number;
       if (!Number.isInteger(index) || index < 0 || index > 8) return { handled: false };
@@ -157,7 +157,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
     }
 
     case "player_ready": {
-      if (!room.round || room.phase !== "result") return { handled: false };
+      if (!room.round || room.phase !== ROOM_PHASE.RESULT) return { handled: false };
       const p = room.players.find(p => p.id === playerId);
       if (p) p.ready = true;
       maybeAdvance(room);

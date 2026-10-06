@@ -3,7 +3,7 @@
 // (an instance opened under a group is still just a Room underneath). Kept
 // separate so neither handler module has to import from the other.
 
-import type { Room, Group } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room, type Group } from "@juntada/shared-types";
 import type { ClientInfo } from "../state/roomStore";
 import type { GameEngine } from "../games/engineTypes";
 
@@ -53,7 +53,7 @@ function syncPhaseTimer(room: Room): void {
     const eng = getEngine(r.gameType);
     eng?.forceReadyAndAdvance?.(r);
     broadcastStateAndPrivateInfo(r);
-    if (r.phase === "result") broadcastRoundReveal(r);
+    if (r.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(r);
     syncPhaseTimer(r);
   }, delay);
   timers.set(room.code, t);
@@ -131,7 +131,7 @@ function scheduleOfflineReaction(roomCode: string, playerId: string): void {
     const engine = getEngine(room.gameType);
     engine?.onPlayerOffline?.(room, playerId);
     broadcastToRoom(room, ws2 => sendTo(ws2, { type: "state", room: getRoomPublicState(room) }));
-    if (room.phase === "result") broadcastRoundReveal(room);
+    if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
     syncPhaseTimer(room);
   }, OFFLINE_REACTION_DELAY_MS);
   t.unref();
@@ -182,7 +182,7 @@ function releaseStaleIdentity(info: ClientInfo | undefined): void {
         cleanupRoomIfEmpty(room);
       } else {
         broadcastToRoom(room, ws2 => sendTo(ws2, { type: "state", room: getRoomPublicState(room) }));
-        if (room.phase === "result") broadcastRoundReveal(room);
+        if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
         syncPhaseTimer(room);
         if (room.groupCode) {
           const group = groups.get(room.groupCode);

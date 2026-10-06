@@ -10,7 +10,7 @@
 // choosing for the next drawer, or -> result once every turn has been played.
 
 import type { Room } from "@juntada/shared-types";
-import type { GameEngine } from "../engineTypes";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 
 // Fases de sala de este juego, en un solo lugar: `phase` es `string` suelto
 // en shared-types, así que un typo en un literal no fallaría al compilar.
@@ -318,8 +318,8 @@ function skipTurnIfDrawerGone(room: Room): boolean {
 }
 
 function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Necesitás al menos ${MIN_PLAYERS} jugadores` };
-  if (activeCategoryKeys(room).length === 0 && customWords(room).length === 0) return { error: "No hay categorías activas" };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
+  if (activeCategoryKeys(room).length === 0 && customWords(room).length === 0) return { error: ENGINE_ERRORS.noActiveCategories };
 
   const totalRounds = Number.isInteger(cfg(room).totalRounds) && cfg(room).totalRounds > 0 ? cfg(room).totalRounds : 3;
   const order = shuffle(room.players.map(p => p.id)) as string[];

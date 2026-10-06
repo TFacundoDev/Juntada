@@ -12,6 +12,15 @@ import { ROOM_PHASE, TUTIFRUTI_MAX_ANSWER_LENGTH, type Room } from "@juntada/sha
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import type { AnswerBreakdown } from "@juntada/tutifruti-scoring";
 
+// Fases propias de este juego (las genéricas — lobby, round, result — vienen de
+// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// un literal no fallaría al compilar.
+const PHASE = {
+  REVIEW: "review",
+  SETUP: "setup",
+  WRITING: "writing",
+} as const;
+
 interface Category {
   id: string;
   label: string;
@@ -204,7 +213,7 @@ function startRound(room: Room): { success?: true; error?: string } {
     breakdown: null,
     participantIds: room.players.map(p => p.id),
   } satisfies TutifrutiRound;
-  room.phase = "setup";
+  room.phase = PHASE.SETUP;
   room.players.forEach(p => {
     p.ready = false;
   });
@@ -212,7 +221,7 @@ function startRound(room: Room): { success?: true; error?: string } {
 }
 
 function enterReview(room: Room): void {
-  room.phase = "review";
+  room.phase = PHASE.REVIEW;
   const r = round(room);
   r.writingGraceEnd = Date.now() + WRITING_GRACE_MS;
   r.marks = {};
@@ -261,7 +270,7 @@ function finishRound(room: Room): void {
 
   r.pointsByPlayer = pointsByPlayer;
   r.breakdown = breakdown;
-  room.phase = "result";
+  room.phase = ROOM_PHASE.RESULT;
   room.roundHistory.push({
     letter: r.letter,
     categories: r.categories,
@@ -284,19 +293,19 @@ function maybeAdvance(room: Room): void {
   if (!room?.round) return;
   const online = room.players.filter(p => p.online);
   if (online.length === 0) return;
-  if (room.phase === "writing" && online.every(p => p.ready)) {
+  if (room.phase === PHASE.WRITING && online.every(p => p.ready)) {
     enterReview(room);
-  } else if (room.phase === "review" && online.every(p => round(room).reviewConfirmed?.[p.id])) {
+  } else if (room.phase === PHASE.REVIEW && online.every(p => round(room).reviewConfirmed?.[p.id])) {
     finishRound(room);
-  } else if (room.phase === "result" && isFinalRound(room) && online.every(p => round(room).finalVotes?.[p.id])) {
+  } else if (room.phase === ROOM_PHASE.RESULT && isFinalRound(room) && online.every(p => round(room).finalVotes?.[p.id])) {
     round(room).showFinalStandings = true;
   }
 }
 
 function forceReadyAndAdvance(room: Room): void {
-  if (room.phase === "writing") {
+  if (room.phase === PHASE.WRITING) {
     enterReview(room);
-  } else if (room.phase === "review") {
+  } else if (room.phase === PHASE.REVIEW) {
     // Review's own timer ran out — treat it as if every online player had
     // just confirmed, same as writing's timer treats a timeout as everyone
     // being ready. Whoever's genuinely still deciding loses that vote, but
@@ -316,8 +325,8 @@ function resetProgress(room: Room): void {
 }
 
 function getPhaseTimerEnd(room: Room): number | null {
-  if (room.phase === "writing" && round(room)?.endMode === "timer") return round(room).timerEnd;
-  if (room.phase === "review") return round(room)?.reviewEnd ?? null;
+  if (room.phase === PHASE.WRITING && round(room)?.endMode === "timer") return round(room).timerEnd;
+  if (room.phase === PHASE.REVIEW) return round(room)?.reviewEnd ?? null;
   return null;
 }
 
@@ -345,14 +354,14 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
     }
 
     case "confirm_letter": {
-      if (room.phase !== "setup") return { handled: false };
+      if (room.phase !== PHASE.SETUP) return { handled: false };
       if (playerId !== room.hostId) return { handled: false };
       if (payload?.reroll) {
         r.letter = pickLetter(room, r.letter);
         r.rerollsUsed += 1;
         return { handled: true };
       }
-      room.phase = "writing";
+      room.phase = PHASE.WRITING;
       r.timerEnd = r.endMode === "timer" ? Date.now() + cfg(room).roundTime * 1000 : null;
       return { handled: true };
     }
@@ -363,8 +372,8 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       // (someone else called "¡Basta!", or the timer ran out) isn't
       // rejected just because room.phase already flipped by the time it
       // arrives. Closed for good once the grace window passes.
-      const inWritingGrace = room.phase === "review" && !!r.writingGraceEnd && Date.now() < r.writingGraceEnd;
-      if (room.phase !== "writing" && !inWritingGrace) return { handled: false };
+      const inWritingGrace = room.phase === PHASE.REVIEW && !!r.writingGraceEnd && Date.now() < r.writingGraceEnd;
+      if (room.phase !== PHASE.WRITING && !inWritingGrace) return { handled: false };
       // Marking "Ya terminé" (player_ready) locks in whatever's already
       // there — accepting further edits after that would let a client keep
       // typing behind the "esperando a los demás" message everyone else
@@ -383,7 +392,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
     }
 
     case "call_basta": {
-      if (room.phase !== "writing" || r.endMode !== "basta") return { handled: false };
+      if (room.phase !== PHASE.WRITING || r.endMode !== "basta") return { handled: false };
       // ¡Basta! only with every category filled — checked here too, not just
       // in the client, or a modified client could end the round for everyone
       // with blanks. The flushPending the client sends right before this
@@ -397,7 +406,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
     // Lets each player flag "I'm done" during a timed round — once every
     // online player has, there's no reason to keep waiting out the clock.
     case "player_ready": {
-      if (room.phase !== "writing") return { handled: false };
+      if (room.phase !== PHASE.WRITING) return { handled: false };
       const p = room.players.find(p => p.id === playerId);
       if (p) p.ready = true;
       maybeAdvance(room);
@@ -405,7 +414,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
     }
 
     case "mark_word": {
-      if (room.phase !== "review") return { handled: false };
+      if (room.phase !== PHASE.REVIEW) return { handled: false };
       // Locked once this voter has confirmed their scores — otherwise a
       // vote cast after confirming could shift the tally out from under
       // players who already confirmed based on the marks they saw at the
@@ -432,7 +441,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
     // Every online player has to confirm before the round's scores are
     // tallied — not just the host — so nobody's marks get cut off early.
     case "confirm_review": {
-      if (room.phase !== "review") return { handled: false };
+      if (room.phase !== PHASE.REVIEW) return { handled: false };
       if (!r.reviewConfirmed) r.reviewConfirmed = {};
       r.reviewConfirmed[playerId] = true;
       maybeAdvance(room);
@@ -442,7 +451,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
     // Like Rayado's "Ver podio": every player has to ask for the final
     // standings, and they open once every online player did (maybeAdvance).
     case "show_final_standings": {
-      if (room.phase !== "result" || !isFinalRound(room)) return { handled: false };
+      if (room.phase !== ROOM_PHASE.RESULT || !isFinalRound(room)) return { handled: false };
       if (!room.players.some(p => p.id === playerId)) return { handled: false };
       if (!r.finalVotes) r.finalVotes = {};
       r.finalVotes[playerId] = true;
@@ -461,7 +470,7 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
   const isFinalRound = room.roundHistory.length >= cfg(room).rounds;
   // In every phase but "result" the current round hasn't been pushed to
   // roundHistory yet, so its number is one past what's already completed.
-  const roundNumber = room.phase === "result" ? room.roundHistory.length : room.roundHistory.length + 1;
+  const roundNumber = room.phase === ROOM_PHASE.RESULT ? room.roundHistory.length : room.roundHistory.length + 1;
   const base = {
     letter: r.letter,
     rerollsUsed: r.rerollsUsed,
@@ -472,8 +481,8 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
     roundNumber,
     totalRounds: cfg(room).rounds,
   };
-  if (room.phase === "setup") return base;
-  if (room.phase === "writing") {
+  if (room.phase === PHASE.SETUP) return base;
+  if (room.phase === PHASE.WRITING) {
     // Only counts, never words: nothing anyone typed may leave the server
     // before review. Computed on the fly, so no snapshot backfill is needed.
     const progressByPlayer: Record<string, number> = {};
@@ -487,7 +496,7 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
       progressByPlayer,
     };
   }
-  if (room.phase === "review" || room.phase === "result") {
+  if (room.phase === PHASE.REVIEW || room.phase === ROOM_PHASE.RESULT) {
     return {
       ...base,
       // Who ended the writing (if anyone called ¡Basta!) — the clients' end-of-
@@ -507,7 +516,7 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
 }
 
 function getPrivateView(room: Room, playerId: string): Record<string, unknown> | null {
-  if (!room.round || room.phase !== "writing") return null;
+  if (!room.round || room.phase !== PHASE.WRITING) return null;
   return { myAnswers: round(room).answers[playerId] || {} };
 }
 

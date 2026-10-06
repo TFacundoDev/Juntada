@@ -10,9 +10,16 @@
 // the tournament is in progress. Phase becomes "champion" once the final is
 // decided.
 
-import type { Room } from "@juntada/shared-types";
-import type { GameEngine } from "../engineTypes";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import type { Entrant, Match } from "@juntada/torneo-futbol-bracket";
+
+// Fases propias de este juego (las genéricas — lobby, round, result — vienen de
+// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// un literal no fallaría al compilar.
+const PHASE = {
+  CHAMPION: "champion",
+} as const;
 
 const { shuffle } = require("@juntada/core-utils");
 const { buildBracket, propagateByes } = require("@juntada/torneo-futbol-bracket") as typeof import("@juntada/torneo-futbol-bracket");
@@ -65,7 +72,7 @@ function createConfig(): TorneoFutbolConfig {
 }
 
 function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Necesitás al menos ${MIN_PLAYERS} jugadores` };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
 
   const { assignments, teams } = cfg(room);
   const missing = room.players.filter(p => !assignments[p.id]);
@@ -88,7 +95,7 @@ function startRound(room: Room): { success?: true; error?: string } {
     rounds: buildBracket(entrants),
     trackGoals: !!cfg(room).trackGoals,
   } satisfies TorneoFutbolRound;
-  room.phase = "round";
+  room.phase = ROOM_PHASE.ROUND;
   return { success: true };
 }
 
@@ -99,7 +106,7 @@ function maybeAdvance(): void {}
 function championIfDecided(room: Room): void {
   const rounds = round(room).rounds;
   const final = rounds[rounds.length - 1][0];
-  if (final.winner) room.phase = "champion";
+  if (final.winner) room.phase = PHASE.CHAMPION;
 }
 
 function handleAction(room: Room, playerId: string, action: string, payload: Record<string, unknown>): { handled: boolean } {
@@ -108,7 +115,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
 
   switch (action) {
     case "report_result": {
-      if (room.phase !== "round") return { handled: false };
+      if (room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       const roundIdx = payload.roundIdx as number;
       const matchIdx = payload.matchIdx as number;
       const match = round(room).rounds?.[roundIdx]?.[matchIdx];

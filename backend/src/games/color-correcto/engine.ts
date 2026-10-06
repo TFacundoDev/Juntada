@@ -24,6 +24,14 @@ import {
   type ColorCorrectoRoundView,
 } from "@juntada/color-correcto-scoring";
 
+// Fases propias de este juego (las genéricas — lobby, round, result — vienen de
+// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// un literal no fallaría al compilar.
+const PHASE = {
+  GUESS: "guess",
+  SHOW: "show",
+} as const;
+
 export interface ColorCorrectoConfig {
   score: Record<string, number>;
   playMode: "endless" | "rounds";
@@ -82,7 +90,7 @@ function startRound(room: Room): { success?: true; error?: string } {
     drafts: {},
     scores: null,
   } satisfies ColorCorrectoRound;
-  room.phase = "show";
+  room.phase = PHASE.SHOW;
   return { success: true };
 }
 
@@ -93,7 +101,7 @@ function startRound(room: Room): { success?: true; error?: string } {
 function startGuessPhase(room: Room): void {
   const c = cfg(room);
   round(room).guessEndsAt = c.guessSeconds > 0 ? Date.now() + c.guessSeconds * 1000 : null;
-  room.phase = "guess";
+  room.phase = PHASE.GUESS;
 }
 
 function finishRound(room: Room): void {
@@ -110,7 +118,7 @@ function finishRound(room: Room): void {
     cfg(room).score[pid] = (cfg(room).score[pid] || 0) + pts;
   });
   r.scores = scores;
-  room.phase = "result";
+  room.phase = ROOM_PHASE.RESULT;
   room.roundHistory.push({ target: r.target, guesses: r.guesses, scores });
 }
 
@@ -127,7 +135,7 @@ function countNextVotes(room: Room): number {
 }
 
 function voteNextRound(room: Room, playerId: string): { handled: boolean; rerolled?: boolean; unchanged?: boolean } {
-  if (!room.round || room.phase !== "result") return { handled: false };
+  if (!room.round || room.phase !== ROOM_PHASE.RESULT) return { handled: false };
   if (!room.players.some(p => p.id === playerId)) return { handled: false };
   const r = round(room);
   const votes = r.nextVotes ?? [];
@@ -144,29 +152,29 @@ function voteNextRound(room: Room, playerId: string): { handled: boolean; reroll
 function maybeAdvance(room: Room): void {
   if (!room?.round) return;
   const r = round(room);
-  if (room.phase === "show") {
+  if (room.phase === PHASE.SHOW) {
     if (Date.now() >= r.showEndsAt) startGuessPhase(room);
     return;
   }
-  if (room.phase !== "guess") return;
+  if (room.phase !== PHASE.GUESS) return;
   const online = room.players.filter(p => p.online);
   if (online.length > 0 && online.every(p => r.guesses[p.id] != null)) finishRound(room);
 }
 
 function forceReadyAndAdvance(room: Room): void {
-  if (room.phase === "show") {
+  if (room.phase === PHASE.SHOW) {
     startGuessPhase(room);
     return;
   }
   // The guess timer ran out — score whoever already submitted, same as the
   // host's manual force_finish_round escape hatch.
-  if (room.phase === "guess") finishRound(room);
+  if (room.phase === PHASE.GUESS) finishRound(room);
 }
 
 function getPhaseTimerEnd(room: Room): number | null {
   if (!room.round) return null;
-  if (room.phase === "show") return round(room).showEndsAt;
-  if (room.phase === "guess") return round(room).guessEndsAt;
+  if (room.phase === PHASE.SHOW) return round(room).showEndsAt;
+  if (room.phase === PHASE.GUESS) return round(room).guessEndsAt;
   return null;
 }
 
@@ -198,7 +206,7 @@ function handleAction(
       return newGame(room, playerId);
 
     case "submit_guess": {
-      if (!room.round || room.phase !== "guess") return { handled: false };
+      if (!room.round || room.phase !== PHASE.GUESS) return { handled: false };
       // Locked in once submitted, same reasoning as Sintonía's submit_guess —
       // a reconnect mid-round shouldn't let someone resend after seeing others' colors.
       if (round(room).guesses[playerId] != null) return { handled: false };
@@ -212,7 +220,7 @@ function handleAction(
     // Sin confirmar: se guarda aparte y solo cuenta si la ronda se cierra
     // antes de que lo confirme (ver finishRound).
     case "draft_guess": {
-      if (!room.round || room.phase !== "guess") return { handled: false };
+      if (!room.round || room.phase !== PHASE.GUESS) return { handled: false };
       if (round(room).guesses[playerId] != null) return { handled: false };
       const value = payload?.value;
       if (typeof value !== "string" || !HEX_RE.test(value)) return { handled: false };
@@ -225,7 +233,7 @@ function handleAction(
     // went offline mid-round.
     case "force_finish_round": {
       if (playerId !== room.hostId) return { handled: false };
-      if (!room.round || room.phase !== "guess") return { handled: false };
+      if (!room.round || room.phase !== PHASE.GUESS) return { handled: false };
       finishRound(room);
       return { handled: true };
     }
@@ -237,7 +245,7 @@ function handleAction(
     // desde un resultado y todos pasan al final, desde donde sale "Nueva partida".
     case "end_match": {
       if (playerId !== room.hostId) return { handled: false };
-      if (room.phase !== "result" || cfg(room).ended) return { handled: false };
+      if (room.phase !== ROOM_PHASE.RESULT || cfg(room).ended) return { handled: false };
       cfg(room).ended = true;
       return { handled: true };
     }
@@ -256,17 +264,17 @@ function getPublicRoundView(room: Room): ColorCorrectoRoundView | null {
   return {
     // Only who already confirmed, never what they picked: during "guess" the
     // colors themselves stay private until the reveal.
-    submittedIds: room.phase === "guess" ? Object.keys(r.guesses) : [],
-    target: room.phase === "show" || room.phase === "result" ? r.target : null,
-    introEndsAt: room.phase === "show" ? (r.introEndsAt ?? null) : null,
-    showEndsAt: room.phase === "show" ? r.showEndsAt : null,
-    guessEndsAt: room.phase === "guess" ? r.guessEndsAt : null,
+    submittedIds: room.phase === PHASE.GUESS ? Object.keys(r.guesses) : [],
+    target: room.phase === PHASE.SHOW || room.phase === ROOM_PHASE.RESULT ? r.target : null,
+    introEndsAt: room.phase === PHASE.SHOW ? (r.introEndsAt ?? null) : null,
+    showEndsAt: room.phase === PHASE.SHOW ? r.showEndsAt : null,
+    guessEndsAt: room.phase === PHASE.GUESS ? r.guessEndsAt : null,
     submittedCount: onlineIds.filter(id => r.guesses[id] != null).length,
     guessersOnline: onlineIds.length,
-    guesses: room.phase === "result" ? r.guesses : null,
-    nextVotes: room.phase === "result" ? (r.nextVotes ?? []) : [],
+    guesses: room.phase === ROOM_PHASE.RESULT ? r.guesses : null,
+    nextVotes: room.phase === ROOM_PHASE.RESULT ? (r.nextVotes ?? []) : [],
     nextVotesNeeded: nextVotesNeeded(room),
-    scores: room.phase === "result" ? r.scores : null,
+    scores: room.phase === ROOM_PHASE.RESULT ? r.scores : null,
     ...gameProgress,
   };
 }

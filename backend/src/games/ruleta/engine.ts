@@ -57,7 +57,7 @@ function startRound(room: Room): { success?: true; error?: string } {
     eliminated: [],
     counts: {},
   } satisfies RuletaRound;
-  room.phase = "round";
+  room.phase = ROOM_PHASE.ROUND;
   return { success: true };
 }
 
@@ -72,7 +72,7 @@ function handleAction(room: Room, playerId: string, action: string, _payload: Re
     // with whatever entries were already loaded.
     case "new_game": {
       if (room.hostId !== playerId) return { handled: false };
-      if (room.phase !== "result") return { handled: false };
+      if (room.phase !== ROOM_PHASE.RESULT) return { handled: false };
       room.round = null;
       room.phase = ROOM_PHASE.LOBBY;
       room.players.forEach(p => {
@@ -82,7 +82,7 @@ function handleAction(room: Room, playerId: string, action: string, _payload: Re
     }
 
     case "spin": {
-      if (!r || room.phase !== "round") return { handled: false };
+      if (!r || room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       if (room.hostId !== playerId) return { handled: false };
       if (r.result) return { handled: false };
       if (r.pool.length < 2) return { handled: false };
@@ -101,7 +101,7 @@ function handleAction(room: Room, playerId: string, action: string, _payload: Re
     }
 
     case "confirm_eliminate": {
-      if (!r || room.phase !== "round") return { handled: false };
+      if (!r || room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       if (room.hostId !== playerId) return { handled: false };
       if (mode !== "eliminate") return { handled: false };
       if (!r.result) return { handled: false };
@@ -119,7 +119,7 @@ function handleAction(room: Room, playerId: string, action: string, _payload: Re
     }
 
     case "spin_again": {
-      if (!r || room.phase !== "round") return { handled: false };
+      if (!r || room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       if (room.hostId !== playerId) return { handled: false };
       if (mode !== "keep") return { handled: false };
       if (!r.result) return { handled: false };
@@ -135,10 +135,10 @@ function handleAction(room: Room, playerId: string, action: string, _payload: Re
 }
 
 function maybeAdvance(room: Room): void {
-  if (!room.round || room.phase !== "round") return;
+  if (!room.round || room.phase !== ROOM_PHASE.ROUND) return;
   const r = round(room);
   if (cfg(room).mode === "eliminate" && r.pool.length < 2 && !r.result) {
-    room.phase = "result";
+    room.phase = ROOM_PHASE.RESULT;
   }
 }
 

@@ -9,8 +9,8 @@
 // entran al final del orden de turno. Termina cuando se acaba el mazo; gana
 // quien tiene menos cartas en su pila, pierde quien tiene más.
 
-import type { Room } from "@juntada/shared-types";
-import type { GameEngine } from "../engineTypes";
+import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import type { Card } from "@juntada/limon-limon-deck";
 
 const { buildDefaultDescriptions, orderedDeck } = require("@juntada/limon-limon-deck") as typeof import("@juntada/limon-limon-deck");
@@ -81,7 +81,7 @@ function endVoteStatus(room: Room): { votes: string[]; threshold: number } {
 }
 
 function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Se necesitan al menos ${MIN_PLAYERS} jugadores` };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
   room.round = {
     deck: buildDeck(),
     current: null, // { suit, value } carta revelada esperando asignación
@@ -90,7 +90,7 @@ function startRound(room: Room): { success?: true; error?: string } {
     history: [], // [{ suit, value, eatenBy }]
     endVotes: [], // ids que votaron terminar la partida antes de vaciar el mazo
   } satisfies LimonLimonRound;
-  room.phase = "round";
+  room.phase = ROOM_PHASE.ROUND;
   return { success: true };
 }
 
@@ -98,7 +98,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
   const r = room.round ? round(room) : null;
   switch (action) {
     case "reveal": {
-      if (!r || room.phase !== "round") return { handled: false };
+      if (!r || room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       if (r.current) return { handled: false };
       if (r.turnId !== playerId) return { handled: false };
       if (r.deck.length === 0) return { handled: false };
@@ -107,7 +107,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
     }
 
     case "assign": {
-      if (!r || room.phase !== "round") return { handled: false };
+      if (!r || room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       if (!r.current) return { handled: false };
       if (r.turnId !== playerId) return { handled: false };
       const targetId = payload?.targetId as string;
@@ -120,7 +120,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
       const finishedTurnId = r.turnId;
       r.current = null;
       if (r.deck.length === 0) {
-        room.phase = "result";
+        room.phase = ROOM_PHASE.RESULT;
       } else {
         r.turnId = nextTurnId(room, finishedTurnId);
       }
@@ -135,10 +135,10 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
     // resultado la muestra aparte, marcada como no repartida, en vez de
     // perderla en silencio.
     case "vote_end": {
-      if (!r || room.phase !== "round") return { handled: false };
+      if (!r || room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       if (!r.endVotes.includes(playerId)) r.endVotes.push(playerId);
       const { votes, threshold } = endVoteStatus(room);
-      if (votes.length >= threshold) room.phase = "result";
+      if (votes.length >= threshold) room.phase = ROOM_PHASE.RESULT;
       return { handled: true };
     }
 
@@ -157,7 +157,7 @@ function handleAction(room: Room, playerId: string, action: string, payload: Rec
 // skipOfflineTurns. If they reconnect, the circular order still comes back
 // around to them on a later lap; nothing here removes them from it.
 function maybeAdvance(room: Room): void {
-  if (!room.round || room.phase !== "round") return;
+  if (!room.round || room.phase !== ROOM_PHASE.ROUND) return;
   const r = round(room);
   const order = getOrder(room);
   if (order.length === 0) return;

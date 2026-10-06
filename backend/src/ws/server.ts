@@ -83,6 +83,7 @@ const RATE_LIMITS: Record<string, { limit: number; windowMs: number }> = {
 // entry above (in-round actions like vote/submit_clue included), so a single
 // client can't hammer the game loop with rapid-fire messages.
 const GLOBAL_MESSAGE_LIMIT = { limit: 30, windowMs: 10_000 };
+const RATE_LIMITED_MESSAGE = "Estás yendo muy rápido, esperá un momento";
 
 // Origin isn't sent by non-browser clients (native apps, test scripts), so
 // only enforce it when present. Browsers always send it on WS handshakes,
@@ -233,7 +234,7 @@ function attachWebSocketServer(httpServer: Server) {
         // a schema safeParse — but with nothing capping the rate) while a
         // well-formed message of the same type gets throttled.
         if (!isAllowed(`${ip}:global`, GLOBAL_MESSAGE_LIMIT.limit, GLOBAL_MESSAGE_LIMIT.windowMs)) {
-          sendError(ws, "RATE_LIMITED", "Estás yendo muy rápido, esperá un momento");
+          sendError(ws, "RATE_LIMITED", RATE_LIMITED_MESSAGE);
           return;
         }
         sendError(ws, "VALIDATION_ERROR", error);
@@ -243,11 +244,11 @@ function attachWebSocketServer(httpServer: Server) {
       const limit = RATE_LIMITS[data.type];
       if (limit) {
         if (!isAllowed(`${ip}:${data.type}`, limit.limit, limit.windowMs)) {
-          sendError(ws, "RATE_LIMITED", "Estás yendo muy rápido, esperá un momento");
+          sendError(ws, "RATE_LIMITED", RATE_LIMITED_MESSAGE);
           return;
         }
       } else if (!isAllowed(`${ip}:global`, GLOBAL_MESSAGE_LIMIT.limit, GLOBAL_MESSAGE_LIMIT.windowMs)) {
-        sendError(ws, "RATE_LIMITED", "Estás yendo muy rápido, esperá un momento");
+        sendError(ws, "RATE_LIMITED", RATE_LIMITED_MESSAGE);
         return;
       }
 

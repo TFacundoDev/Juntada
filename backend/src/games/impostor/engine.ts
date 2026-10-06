@@ -20,7 +20,15 @@
 // impostors and eliminated list.
 
 import { ROOM_PHASE, type Room } from "@juntada/shared-types";
-import type { GameEngine } from "../engineTypes";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
+
+// Fases propias de este juego (las genéricas — lobby, round, result — vienen de
+// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// un literal no fallaría al compilar.
+const PHASE = {
+  DISCUSSION: "discussion",
+  VOTING: "voting",
+} as const;
 
 interface Category {
   label: string;
@@ -232,10 +240,10 @@ function stopRoomTimer(room: Room): void {
 }
 
 function startRound(room: Room, restartedReason?: "word_pool_exhausted"): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Necesitás al menos ${MIN_PLAYERS} jugadores` };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
 
   const activeCats = activeCategoryKeys(room);
-  if (activeCats.length === 0) return { error: "No hay categorías activas" };
+  if (activeCats.length === 0) return { error: ENGINE_ERRORS.noActiveCategories };
   const catKey = activeCats[Math.floor(Math.random() * activeCats.length)];
   const cat = CATEGORIES[catKey];
   const word = pickWord(room, catKey);
@@ -270,7 +278,7 @@ function startRound(room: Room, restartedReason?: "word_pool_exhausted"): { succ
     chat: [],
     restartedReason,
   } satisfies ImpostorRound;
-  room.phase = "round";
+  room.phase = ROOM_PHASE.ROUND;
   room.players.forEach(p => {
     p.ready = false;
   });
@@ -317,7 +325,7 @@ function continueMatch(room: Room): { success?: true; error?: string } {
     revoteCount: 0,
     chat: [],
   } satisfies ImpostorRound;
-  room.phase = "round";
+  room.phase = ROOM_PHASE.ROUND;
   room.players.forEach(p => {
     p.ready = false;
   });
@@ -383,13 +391,13 @@ function rerollWord(room: Room): boolean {
 function abortMatchImpostorLeft(room: Room): void {
   stopRoomTimer(room);
   const r = round(room);
-  const votesDiscarded = room.phase === "voting" && Object.keys(r.votes).length > 0;
+  const votesDiscarded = room.phase === PHASE.VOTING && Object.keys(r.votes).length > 0;
   r.matchOver = true;
   r.winner = null;
   r.revealed = true;
   r.abortedReason = "impostor_disconnected";
   r.votesDiscarded = votesDiscarded;
-  room.phase = "result";
+  room.phase = ROOM_PHASE.RESULT;
   room.roundHistory.push({
     word: r.word,
     categoryLabel: r.categoryLabel,
@@ -427,7 +435,7 @@ function tallyVotes(room: Room): void {
     r.revoteCount += 1;
     r.votes = {};
     r.tally = tally;
-    room.phase = "voting";
+    room.phase = PHASE.VOTING;
     return;
   }
 
@@ -455,7 +463,7 @@ function tallyVotes(room: Room): void {
   // protect, so the full outcome always shows.
   r.revealed = r.matchOver || !!cfg(room).revealOnElimination;
 
-  room.phase = "result";
+  room.phase = ROOM_PHASE.RESULT;
   room.roundHistory.push({
     word: r.word,
     categoryLabel: r.categoryLabel,
@@ -471,7 +479,7 @@ function tallyVotes(room: Room): void {
 }
 
 function enterVoting(room: Room): void {
-  room.phase = "voting";
+  room.phase = PHASE.VOTING;
   round(room).discussionEnd = null;
 }
 
@@ -487,7 +495,7 @@ function enterDiscussionOrVoting(room: Room): void {
     enterVoting(room);
     return;
   }
-  room.phase = "discussion";
+  room.phase = PHASE.DISCUSSION;
   round(room).discussionEnd = unlimited ? null : Date.now() + discussionTime * 1000;
   room.players.forEach(p => {
     p.ready = false;
@@ -531,13 +539,13 @@ function maybeAdvance(room: Room): void {
   const online = room.players.filter(p => p.online && alive.includes(p.id));
   if (online.length === 0) return;
 
-  if (room.phase === "round") {
+  if (room.phase === ROOM_PHASE.ROUND) {
     skipOfflineTurns(room);
     if (round(room).turnIndex >= round(room).turnOrder.length) enterDiscussionOrVoting(room);
-  } else if (room.phase === "discussion" && online.every(p => p.ready)) {
+  } else if (room.phase === PHASE.DISCUSSION && online.every(p => p.ready)) {
     stopRoomTimer(room);
     enterVoting(room);
-  } else if (room.phase === "voting") {
+  } else if (room.phase === PHASE.VOTING) {
     const votedCount = online.filter(p => round(room).votes[p.id] != null).length;
     if (votedCount >= online.length) {
       tallyVotes(room);
@@ -550,7 +558,7 @@ function maybeAdvance(room: Room): void {
 // an implicit pass (no clue) and move to the next turn. Everywhere else it
 // acts as if every online player just pressed "ready".
 function forceReadyAndAdvance(room: Room): void {
-  if (room.phase === "round") {
+  if (room.phase === ROOM_PHASE.ROUND) {
     const r = round(room);
     if (r.turnIndex < r.turnOrder.length) {
       const currentId = r.turnOrder[r.turnIndex];
@@ -594,7 +602,7 @@ function handleAction(
     // this is just their "I said it out loud" confirmation (empty clue).
     // Either way, submitting hands the turn to the next player.
     case "submit_clue": {
-      if (room.phase !== "round") return { handled: false };
+      if (room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       const r = round(room);
       if (r.turnOrder[r.turnIndex] !== playerId) return { handled: false };
       if (cfg(room).writtenClues) {
@@ -609,7 +617,7 @@ function handleAction(
     }
 
     case "player_ready": {
-      if (room.phase !== "discussion") return { handled: false };
+      if (room.phase !== PHASE.DISCUSSION) return { handled: false };
       if (!aliveIds(room).includes(playerId)) return { handled: false };
       const p = room.players.find(p => p.id === playerId);
       if (p) p.ready = true;
@@ -618,7 +626,7 @@ function handleAction(
     }
 
     case "vote": {
-      if (room.phase !== "voting") return { handled: false };
+      if (room.phase !== PHASE.VOTING) return { handled: false };
       const alive = aliveIds(room);
       if (!alive.includes(playerId)) return { handled: false };
       const { revoteCandidates } = round(room);
@@ -631,7 +639,7 @@ function handleAction(
     }
 
     case "skip_word": {
-      if (room.phase !== "round") return { handled: false };
+      if (room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       if (!aliveIds(room).includes(playerId)) return { handled: false };
       if (!round(room).skipVotes.includes(playerId)) round(room).skipVotes.push(playerId);
       if (activeSkipVotes(room).length >= skipThreshold(room)) {
@@ -653,7 +661,7 @@ function handleAction(
     // acted on — otherwise the only way to undo a mis-tap is to wait for
     // either the threshold to be reached or the round to move on its own.
     case "cancel_skip_word": {
-      if (room.phase !== "round") return { handled: false };
+      if (room.phase !== ROOM_PHASE.ROUND) return { handled: false };
       round(room).skipVotes = round(room).skipVotes.filter(id => id !== playerId);
       return { handled: true };
     }
@@ -663,7 +671,7 @@ function handleAction(
     // the server to do here, so the message is simply rejected (the client
     // shouldn't be showing an input in that case at all).
     case "send_chat_message": {
-      if (room.phase !== "discussion") return { handled: false };
+      if (room.phase !== PHASE.DISCUSSION) return { handled: false };
       if (cfg(room).discussionMode !== "chat") return { handled: false };
       if (!aliveIds(room).includes(playerId)) return { handled: false };
       const text = String(payload.text ?? "").trim();
@@ -678,7 +686,7 @@ function handleAction(
     // match after a vote that didn't decide it yet.
     case "continue_round": {
       if (playerId !== room.hostId) return { handled: false };
-      if (room.phase !== "result") return { handled: false };
+      if (room.phase !== ROOM_PHASE.RESULT) return { handled: false };
       if (round(room).matchOver) return { handled: false };
       const res = continueMatch(room);
       return { handled: !!res.success, rerolled: true };
@@ -753,8 +761,8 @@ function getRevealMessage(room: Room): ({ type: string } & Record<string, unknow
 // The phase-relevant timestamp the transport layer should schedule an
 // auto-advance for (see forceReadyAndAdvance), or null if none applies.
 function getPhaseTimerEnd(room: Room): number | null {
-  if (room.phase === "round") return round(room)?.timerEnd ?? null;
-  if (room.phase === "discussion") return round(room)?.discussionEnd ?? null;
+  if (room.phase === ROOM_PHASE.ROUND) return round(room)?.timerEnd ?? null;
+  if (room.phase === PHASE.DISCUSSION) return round(room)?.discussionEnd ?? null;
   return null;
 }
 
@@ -767,7 +775,7 @@ function getPhaseTimerEnd(room: Room): number | null {
 // disconnect elsewhere in the turn order (not yet their turn) doesn't
 // trigger an unrelated phase transition.
 function onPlayerOffline(room: Room, playerId: string): void {
-  if (!room.round || room.phase !== "round") return;
+  if (!room.round || room.phase !== ROOM_PHASE.ROUND) return;
   const r = round(room);
   if (r.turnOrder[r.turnIndex] !== playerId) return;
   // Same implicit-pass treatment as a timed-out turn (forceReadyAndAdvance).

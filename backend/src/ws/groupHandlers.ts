@@ -5,7 +5,7 @@
 // Generic room concerns an instance also needs (timers, broadcast) come from
 // shared.ts; standalone-room-only handlers live in roomHandlers.ts.
 
-import type { Room, Group, ClientMessage } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room, type Group, type ClientMessage } from "@juntada/shared-types";
 import type { ClientInfo } from "../state/roomStore";
 import type { GameEngine } from "../games/engineTypes";
 import { logger } from "../logger";
@@ -100,7 +100,7 @@ function rejoinGroup(ws: WS, msg: Extract<ClientMessage, { type: "rejoin_group" 
     sendTo(ws, { type: "joined", playerId, roomCode: instance.code, room: getRoomPublicState(instance) });
     if (instance.round) sendPrivateInfo(ws, instance, playerId);
     broadcast(instance.code, { type: "state", room: getRoomPublicState(instance) }, ws);
-    if (instance.phase === "result") broadcastRoundReveal(instance);
+    if (instance.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(instance);
     syncPhaseTimer(instance);
   }
 
@@ -174,7 +174,7 @@ function leavePlayerFromInstance(roomCode: string, playerId: string, group: Grou
     cleanupRoomIfEmpty(room);
   } else {
     broadcast(room.code, { type: "state", room: getRoomPublicState(room) });
-    if (room.phase === "result") broadcastRoundReveal(room);
+    if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
     syncPhaseTimer(room);
     // The instance's own list changed even if it's not empty — reflect the
     // new player count on the group screen.

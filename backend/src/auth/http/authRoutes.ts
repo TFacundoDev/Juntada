@@ -9,6 +9,7 @@ import { z } from "zod";
 import type { AuthService } from "../service/authService";
 import { env } from "../../env";
 
+const { REFRESH_TOKEN_TTL_MS } = require("../service/tokenService") as { REFRESH_TOKEN_TTL_MS: number };
 const {
   UsernameTakenError,
   EmailTakenError,
@@ -58,9 +59,6 @@ const completeResetSchema = z.object({
 });
 
 const REFRESH_COOKIE = "refreshToken";
-// Matches JWT_REFRESH_TTL from design.md (30 days), expressed in ms for
-// res.cookie's `maxAge`.
-const REFRESH_COOKIE_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
 function setRefreshCookie(res: Response, token: string): void {
   res.cookie(REFRESH_COOKIE, token, {
@@ -68,7 +66,7 @@ function setRefreshCookie(res: Response, token: string): void {
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/api/auth",
-    maxAge: REFRESH_COOKIE_MAX_AGE_MS,
+    maxAge: REFRESH_TOKEN_TTL_MS,
   });
 }
 

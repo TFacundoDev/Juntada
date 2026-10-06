@@ -11,8 +11,7 @@
 // as a pre-production release gate, not a code change).
 
 import type { EmailSender } from "../ports";
-
-const { env } = require("../../env") as { env: { RESEND_API_KEY?: string; MAIL_FROM: string; APP_URL: string } };
+import { env } from "../../env";
 
 function getClient() {
   if (!env.RESEND_API_KEY) {

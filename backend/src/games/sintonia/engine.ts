@@ -17,7 +17,17 @@
 // count is reached — "new_game" resets the score/history and starts fresh.
 
 import { ROOM_PHASE, type Room } from "@juntada/shared-types";
-import type { GameEngine } from "../engineTypes";
+import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
+
+// Fases propias de este juego (las genéricas — lobby, round, result — vienen de
+// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// un literal no fallaría al compilar.
+const PHASE = {
+  CLUE: "clue",
+  GUESS: "guess",
+  SETUP: "setup",
+  SPECTRUM: "spectrum",
+} as const;
 
 const { SPECTRUMS } = require("@juntada/sintonia-data") as { SPECTRUMS: [string, string][] };
 const { scoreFor } = require("@juntada/sintonia-scoring") as typeof import("@juntada/sintonia-scoring");
@@ -109,13 +119,13 @@ function pickSpectrum(room: Room): { left: string; right: string } {
 // is committed yet — getPublicRoundView derives the suggested defaults live
 // from room state so they always reflect the current player list.
 function startRound(room: Room): { success?: true; error?: string } {
-  if (room.players.length < MIN_PLAYERS) return { error: `Se necesitan al menos ${MIN_PLAYERS} jugadores` };
+  if (room.players.length < MIN_PLAYERS) return { error: ENGINE_ERRORS.notEnoughPlayers(MIN_PLAYERS) };
   const c = cfg(room);
   if (c.playMode === "rounds" && room.roundHistory.length >= c.roundLimit) {
     return { error: "Ya se jugaron todas las rondas configuradas" };
   }
   room.round = null;
-  room.phase = "setup";
+  room.phase = PHASE.SETUP;
   return { success: true };
 }
 
@@ -139,7 +149,7 @@ function finishRound(room: Room): void {
 
   r.pointsByPlayer = pointsByPlayer;
   r.psychicBonus = psychicBonus;
-  room.phase = "result";
+  room.phase = ROOM_PHASE.RESULT;
   room.roundHistory.push({
     left: r.left,
     right: r.right,
@@ -166,13 +176,13 @@ function maybeAdvance(room: Room): void {
   // a finished round already recorded in roundHistory; resetting either of
   // those would yank a working screen out from under everyone else for no
   // reason.
-  if ((room.phase === "spectrum" || room.phase === "clue") && !room.players.some(p => p.id === r.psychicId)) {
+  if ((room.phase === PHASE.SPECTRUM || room.phase === PHASE.CLUE) && !room.players.some(p => p.id === r.psychicId)) {
     room.round = null;
-    room.phase = "setup";
+    room.phase = PHASE.SETUP;
     return;
   }
 
-  if (room.phase !== "guess") return;
+  if (room.phase !== PHASE.GUESS) return;
   const online = room.players.filter(p => p.online && p.id !== r.psychicId);
   if (online.length === 0) return;
   if (online.every(p => r.guesses[p.id] != null)) finishRound(room);
@@ -182,7 +192,7 @@ function maybeAdvance(room: Room): void {
 // psychic (a specific id, or "random"). The spectrum pair itself is chosen
 // next, by the psychic, in the "spectrum" phase (see submit_spectrum below).
 function confirmRoundSetup(room: Room, playerId: string, payload: Record<string, unknown>): { handled: boolean; rerolled?: boolean } {
-  if (room.phase !== "setup") return { handled: false };
+  if (room.phase !== PHASE.SETUP) return { handled: false };
   if (playerId !== room.hostId) return { handled: false };
   // Same round-limit check startRound already makes before ever reaching
   // "setup" — re-checked here too since a gone-psychic reset (see
@@ -207,7 +217,7 @@ function confirmRoundSetup(room: Room, playerId: string, payload: Record<string,
     pointsByPlayer: null,
     psychicBonus: null,
   } satisfies SintoniaRound;
-  room.phase = "spectrum";
+  room.phase = PHASE.SPECTRUM;
   // Clears out any leftover "listo para ver los resultados finales" vote
   // from the round that just ended (see player_ready below) — otherwise it'd
   // still read as confirmed for whichever round turns out to be the next
@@ -222,7 +232,7 @@ function confirmRoundSetup(room: Room, playerId: string, payload: Record<string,
 // random one from the pool, or one they type themselves — which locks it in
 // immediately and moves straight to the clue phase, no approval needed.
 function submitSpectrum(room: Room, playerId: string, payload: Record<string, unknown>): { handled: boolean; rerolled?: boolean } {
-  if (!room.round || room.phase !== "spectrum") return { handled: false };
+  if (!room.round || room.phase !== PHASE.SPECTRUM) return { handled: false };
   if (playerId !== round(room).psychicId) return { handled: false };
 
   const mode = String(payload?.mode || "random");
@@ -247,7 +257,7 @@ function submitSpectrum(room: Room, playerId: string, payload: Record<string, un
   round(room).left = left;
   round(room).right = right;
   round(room).target = randomTarget();
-  room.phase = "clue";
+  room.phase = PHASE.CLUE;
   return { handled: true, rerolled: true }; // fresh private info (target) for everyone
 }
 
@@ -290,17 +300,17 @@ function handleAction(
       return newGame(room, playerId);
 
     case "submit_clue": {
-      if (!room.round || room.phase !== "clue") return { handled: false };
+      if (!room.round || room.phase !== PHASE.CLUE) return { handled: false };
       if (playerId !== round(room).psychicId) return { handled: false };
       const clue = String(payload.clue || "").trim();
       if (!clue) return { handled: false };
       round(room).clue = clue;
-      room.phase = "guess";
+      room.phase = PHASE.GUESS;
       return { handled: true };
     }
 
     case "submit_guess": {
-      if (!room.round || room.phase !== "guess") return { handled: false };
+      if (!room.round || room.phase !== PHASE.GUESS) return { handled: false };
       if (playerId === round(room).psychicId) return { handled: false };
       // Locked in once submitted — otherwise a refresh/reconnect mid-round
       // (which resets the client's own local "already guessed" state, see
@@ -321,7 +331,7 @@ function handleAction(
     // already broadcasts with every state update), nothing here auto-
     // advances since there's no next phase to move to once the match is over.
     case "player_ready": {
-      if (!room.round || room.phase !== "result") return { handled: false };
+      if (!room.round || room.phase !== ROOM_PHASE.RESULT) return { handled: false };
       const p = room.players.find(p => p.id === playerId);
       if (p) p.ready = true;
       return { handled: true };
@@ -335,7 +345,7 @@ function handleAction(
     // just not waiting on stragglers who may never come back.
     case "force_finish_round": {
       if (playerId !== room.hostId) return { handled: false };
-      if (!room.round || room.phase !== "guess") return { handled: false };
+      if (!room.round || room.phase !== PHASE.GUESS) return { handled: false };
       finishRound(room);
       return { handled: true };
     }
@@ -349,7 +359,7 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
   const c = cfg(room);
   const gameProgress = { playMode: c.playMode, roundLimit: c.roundLimit, roundsPlayed: room.roundHistory.length };
 
-  if (room.phase === "setup") {
+  if (room.phase === PHASE.SETUP) {
     const lastRound = room.roundHistory[room.roundHistory.length - 1] as { left?: string; right?: string } | undefined;
     return {
       setup: true,
@@ -361,7 +371,7 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
   if (!room.round) return null;
   const r = round(room);
 
-  if (room.phase === "spectrum") {
+  if (room.phase === PHASE.SPECTRUM) {
     const lastRound = room.roundHistory[room.roundHistory.length - 1] as { left?: string; right?: string } | undefined;
     return {
       psychicId: r.psychicId,
@@ -388,17 +398,17 @@ function getPublicRoundView(room: Room): Record<string, unknown> | null {
     // denominator once they're no longer online.
     submittedCount: onlineGuesserIds.filter(id => r.guesses[id] != null).length,
     guessersOnline: onlineGuesserIds.length,
-    target: room.phase === "result" ? r.target : null,
-    guesses: room.phase === "result" ? r.guesses : null,
-    pointsByPlayer: room.phase === "result" ? r.pointsByPlayer : null,
-    psychicBonus: room.phase === "result" ? r.psychicBonus : null,
+    target: room.phase === ROOM_PHASE.RESULT ? r.target : null,
+    guesses: room.phase === ROOM_PHASE.RESULT ? r.guesses : null,
+    pointsByPlayer: room.phase === ROOM_PHASE.RESULT ? r.pointsByPlayer : null,
+    psychicBonus: room.phase === ROOM_PHASE.RESULT ? r.psychicBonus : null,
     ...gameProgress,
   };
 }
 
 function getPrivateView(room: Room, playerId: string): Record<string, unknown> | null {
   const r = room.round ? round(room) : null;
-  if (!r || room.phase === "setup") return null;
+  if (!r || room.phase === PHASE.SETUP) return null;
   const isPsychic = playerId === r.psychicId;
   // Lets a client that refreshed/reconnected mid-"guess" restore its own
   // "already submitted" UI instead of showing the slider again — submitting

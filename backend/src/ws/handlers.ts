@@ -7,7 +7,7 @@
 // shared.ts. No game rules live in any of these — those go through the
 // engine registered for the room's gameType.
 
-import type { Room, Group, ClientMessage, ClientMessageType } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room, type Group, type ClientMessage, type ClientMessageType } from "@juntada/shared-types";
 import type { ClientInfo } from "../state/roomStore";
 import { logger } from "../logger";
 
@@ -72,7 +72,7 @@ function handleDisconnect(ws: WS): void {
       logger.debug({ roomCode: room.code, playerId: info.playerId }, "player disconnected");
       roomService.markOffline(room, info.playerId);
       broadcastState(room);
-      if (room.phase === "result") broadcastRoundReveal(room);
+      if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
       if (room.round) syncPhaseTimer(room);
       // Gives them a real minute to reconnect on their own (bad signal, or
       // just answering a text) before a game's own onPlayerOffline reaction
