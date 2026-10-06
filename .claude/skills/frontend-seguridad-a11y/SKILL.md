@@ -30,7 +30,7 @@ en `recamara` (`nameOf()` en `LocalGame.tsx` y `backend/src/games/recamara/engin
 
 ### 2. Accesibilidad (ARIA, foco, roles)
 
-Solo ~18% de los componentes tienen algún atributo ARIA. `DialogFrame` (focus trap, roles,
+Una minoría de los componentes tiene atributos ARIA (medilo con `grep -rl "aria-\|role=" frontend/src`). `DialogFrame` (focus trap, roles,
 cierre con Escape) es la referencia de cómo se ve bien hecho — no es la excepción, es el
 objetivo para el resto.
 
@@ -46,8 +46,8 @@ objetivo para el resto.
 
 ### 3. Memoización en renders costosos
 
-Solo 8 de 260 componentes usan `useMemo`/`useCallback`/`React.memo`, pese a que varios
-juegos tienen timers y listas de jugadores re-renderizando seguido.
+Pocos componentes usan `useMemo`/`useCallback`/`React.memo` (39 de ~370 al 2026-10-06), pese a
+que varios juegos tienen timers y listas de jugadores re-renderizando seguido.
 
 - Si el componente que tocás recibe una lista (jugadores, mensajes de chat, rondas) que se
   recalcula o refiltra en cada render, memoizala con `useMemo`.
@@ -59,7 +59,7 @@ juegos tienen timers y listas de jugadores re-renderizando seguido.
 ### 4. `any` disperso pese a `strict: true`
 
 `tsconfig` tiene `strict: true` en frontend y backend, pero hay `any`/`as any` puntuales que
-lo eluden (8 archivos en total al momento de la auditoría).
+lo eluden (3 archivos al 2026-10-06; medilo con `grep -rlE ":\s*any\b|as any"`).
 
 - Si tu cambio toca un archivo con un `any` existente, tipalo correctamente en vez de
   dejarlo pasar — casi siempre alcanza con el tipo real ya disponible en el contexto

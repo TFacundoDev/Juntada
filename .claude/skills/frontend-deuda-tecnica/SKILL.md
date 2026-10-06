@@ -5,7 +5,7 @@ description: Detecta y corrige deuda técnica estructural en frontend/src — CS
 
 # Deuda técnica estructural del frontend — Juntada
 
-Auditoría de 2026-08-31 encontró 6 gaps estructurales en `frontend/src` que las reglas
+Auditoría de 2026-08-31 (estado revisado al 2026-10-06) encontró 6 gaps estructurales en `frontend/src` que las reglas
 generales de `.claude/skills/CLAUDE.md` (DRY, SoC, modularización) no cubren porque son
 específicos de decisiones de este repo. Esta skill los detecta y corrige — de forma gradual,
 no con una migración masiva de una sola vez: **si tu cambio ya toca un archivo que viola una
@@ -16,13 +16,19 @@ a tocar igual.
 
 ### 1. CSS inline → Tailwind
 
-172 archivos usan `style={{...}}` con el objeto `S` de `theme/styles` en vez de clases.
-Decisión tomada: la solución estándar es **Tailwind** (no CSS Modules, no styled-components).
+Todavía quedan archivos con `style={{...}}` (el objeto `S` de `theme/styles`) y `.css` sueltos en
+vez de clases — medilo antes de citar un número: `grep -rl "style={{" frontend/src` y
+`find frontend/src -name "*.css"`. Decisión tomada: la solución estándar es **Tailwind v4**
+(no CSS Modules, no styled-components), ya instalado y configurado en
+`frontend/src/theme/tailwind.css` (`@theme`, sin `tailwind.config.js`).
 
 - Código nuevo: usar clases de Tailwind directamente en el JSX, nunca `style={{}}`.
-- Si Tailwind todavía no está instalado/configurado en el proyecto, es el primer paso antes de
-  escribir la primera clase — instalar, configurar `tailwind.config` y el entry CSS, y
-  confirmarlo con el usuario antes de tocar `theme/styles` (afecta a todo el proyecto).
+- **Única excepción: valores que llegan en runtime** (un color por prop, una posición calculada).
+  Tailwind no genera clases para valores que no conoce al compilar, así que el valor se publica
+  como variable CSS en un solo `style` del contenedor y lo leen clases literales:
+  `style={{ "--podium-1": colors[0] } as CSSProperties}` + `className="text-[var(--podium-1)]"`
+  (referencia: `components/game-kit/PodiumBoard.tsx`). Todo lo que sea fijo (posiciones,
+  tamaños, colores del tema) va como clase, nunca en ese `style`.
 - Archivo legacy que tu cambio ya toca: migrá ese archivo completo de `style={{}}` a Tailwind
   como parte del mismo commit, no dejes una mezcla de ambos estilos en el mismo componente.
 - No migres archivos que no ibas a tocar — la migración es gradual, archivo por archivo, atada
@@ -53,7 +59,8 @@ Decisión tomada: la solución estándar es **Tailwind** (no CSS Modules, no sty
 
 ### 2. Juegos placeholder sin lógica extraída
 
-17 de 28 juegos son solo `index.tsx` sin separar reglas de UI ni tests. Los juegos "maduros"
+Varios de los ~30 juegos siguen siendo solo `index.tsx`, sin separar reglas de UI ni tests
+(medilo: `ls -d frontend/src/games/*/__tests__`). Los juegos "maduros"
 (sintonia, tateti, recamara, tutifruti) extraen su lógica pura a `packages/@juntada/*` (ej.
 `sintonia-scoring`, `tateti-board`) sin dependencia de React, consumida desde `LocalGame.tsx`.
 
@@ -63,10 +70,10 @@ Decisión tomada: la solución estándar es **Tailwind** (no CSS Modules, no sty
   `nuevo-juego-frontend` — esta skill se enfoca en la extracción a packages y en no dejar
   lógica de negocio mezclada en el componente.
 
-### 3. `packages/*` sin tests
+### 3. `packages/*` siempre con tests
 
-La lógica de negocio pura extraída (la más barata de testear, sin React ni DOM) tiene 0
-cobertura hoy.
+La lógica de negocio pura extraída (la más barata de testear, sin React ni DOM) ya tiene tests
+(`pnpm test:packages`); el objetivo es que no aparezca un package nuevo sin ellos.
 
 - Todo package nuevo en `packages/` requiere tests unitarios desde el commit que lo crea, no
   después.

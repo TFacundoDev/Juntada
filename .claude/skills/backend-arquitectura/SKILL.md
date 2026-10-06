@@ -1,14 +1,14 @@
 ---
 name: backend-arquitectura
-description: Principios de arquitectura, separación de responsabilidades, DRY y seguridad que backend/src debe respetar al construir código nuevo, más 9 gaps concretos de deuda técnica ya auditados (mensajes de error sin catálogo, magic strings de fase, duplicación roomHandlers/groupHandlers, constantes desincronizadas, snapshots sin backfill, engines inconsistentes, try/catch faltante). Usar SIEMPRE que se toque un archivo de backend/src/ (nuevo o existente) — tanto para construir algo nuevo como para corregir algo ya escrito de paso, incluso si el pedido no menciona "arquitectura" o "buenas prácticas" explícitamente.
+description: Principios de arquitectura, separación de responsabilidades, DRY y seguridad que backend/src debe respetar al construir código nuevo, más los gaps de deuda técnica auditados (pendientes: duplicación de auto-kick room/group, snapshots sin backfill, mensajes de error que se repiten; y los ya resueltos que no hay que reabrir: catálogo de errores, fases de sala, constantes, env, resetProgress, try/catch). Usar SIEMPRE que se toque un archivo de backend/src/ (nuevo o existente) — tanto para construir algo nuevo como para corregir algo ya escrito de paso, incluso si el pedido no menciona "arquitectura" o "buenas prácticas" explícitamente.
 ---
 
 # Arquitectura y deuda técnica del backend — Juntada
 
 Esta skill tiene dos partes: **cómo construir código nuevo** en `backend/src` (principios,
-no una lista de bugs) y **9 gaps concretos ya auditados** en el código existente (números
-reales, corrección gradual atada a lo que se toca — mismo criterio que
-`frontend-deuda-tecnica`).
+no una lista de bugs) y **los gaps concretos ya auditados** en el código existente (cuáles
+siguen pendientes y cuáles ya se resolvieron; corrección gradual atada a lo que se toca —
+mismo criterio que `frontend-deuda-tecnica`).
 
 No es una migración de arquitectura de una sola vez. Es la referencia que aplicás cada vez
 que tocás `backend/src`, para que el sistema converja de a poco hacia un mismo estilo en vez
@@ -33,7 +33,7 @@ testear contra un fake sin tocar la infra real.
 intercambiar — meter una interfaz `RoomRepository` con un único adaptador "en memoria" es
 indirección sin beneficio, exactamente lo que ya prohíbe `.claude/skills/CLAUDE.md`
 ("no crear abstracciones especulativas"). El patrón que SÍ corresponde ahí ya está aplicado:
-`games/engineTypes.ts` (interfaz `GameEngine`) + `games/registry.js` (selecciona la
+`games/engineTypes.ts` (interfaz `GameEngine`) + `games/registry.ts` (selecciona la
 implementación concreta por `gameType`) es un adaptador/strategy real — cada `engine.ts` es
 una implementación intercambiable del mismo puerto. Un juego nuevo se suma implementando esa
 interfaz, no inventando su propia forma de conectar con `roomService`.
@@ -114,9 +114,11 @@ estos mismos patrones en vez de inventar uno propio:
   humanos curados son lo que cruza la red — nunca un stack trace o un error crudo de
   Drizzle/Redis. Sentry (`sentry.ts`) es donde va el detalle interno, no la respuesta al
   cliente.
-- **CSP deshabilitado a propósito** (`app.ts`, comentario en `helmet({ contentSecurityPolicy:
-false })`): es una decisión consciente y documentada, no un descuido — no la "arregles" sin
-  abordar el motivo real (estilos inline del frontend) como su propio trabajo dedicado.
+- **CSP activa** (`app.ts`, `helmet({ contentSecurityPolicy: {...} })`): `script-src 'self'`,
+  `connect-src` con `ws:`/`wss:`, Google Fonts como único origen externo. La única concesión es
+  `style-src 'unsafe-inline'`, que necesitan los `style={{...}}` que quedan en el frontend: no la
+  saques hasta que el frontend no tenga más estilos inline (ver la skill `frontend-deuda-tecnica`),
+  y no agregues orígenes nuevos sin una razón concreta.
 
 ### 1.5 Tests
 
@@ -126,134 +128,78 @@ ya exige `.claude/skills/CLAUDE.md` para cambios de comportamiento en general, r
 porque la lógica de negocio de este backend es la más barata de testear (sin Express, sin
 sockets reales — ver los tests actuales de `rooms/roomService.ts` como referencia).
 
-## Parte 2 — 9 gaps de deuda técnica ya auditados (código existente)
+## Parte 2 — Gaps de deuda técnica auditados (código existente)
 
-Auditoría de 2026-09-18. Corrección gradual: si tu cambio ya toca uno de estos archivos,
-corregilo ahí mismo — no vayas a buscar violaciones en archivos que no ibas a tocar igual.
+Auditoría original de 2026-09-18, estado actualizado al 2026-10-06. Corrección gradual: si tu
+cambio ya toca uno de estos archivos, corregilo ahí mismo — no vayas a buscar violaciones en
+archivos que no ibas a tocar igual. Los números cambian con el tiempo: medilos con `grep` antes
+de citarlos, no los copies de acá.
 
-### 2.1 Mensajes de error sin catálogo central
+### Pendientes
 
-67 ocurrencias en 15+ archivos, en tres estilos distintos: `return { error: "..." }` en
-`games/*/engine.ts` + `rooms/*.ts` (41), `sendError(ws, code, mensaje)` en `ws/roomHandlers.ts`
-/ `ws/groupHandlers.ts` / `ws/server.ts` (17), `res.status().json({error})` en
-`auth/http/authRoutes.ts` (9, snake_case, un tercer estilo más). `ErrorCode` ya está tipado en
-`packages/shared-types` para el código, pero el texto humano no tiene ninguna fuente única.
-
-Duplicados textuales reales ya encontrados: "Se necesitan al menos..." vs "Necesitás al
-menos..." (mismo caso, 8 archivos, dos frases distintas para lo mismo); "No hay categorías
-activas" repetido literal en 4 engines; `"El servidor está lleno..."` duplicado exacto en
-`rooms/groupService.ts:40` y `rooms/roomService.ts:47,88`; `"Estás yendo muy rápido..."`
-repetido 3 veces en el mismo archivo `ws/server.ts:225,235,239`.
-
-- Si tu cambio ya toca un engine o handler con uno de estos mensajes, extraelo a un objeto
-  compartido (ej. en `games/engineTypes.ts` para mensajes de engine) en vez de dejarlo como
-  literal nuevo.
-- Consolidá primero los duplicados **exactos** (bajo riesgo, no cambian comportamiento) cuando
-  aparezcan en tu diff; los casi-duplicados con redacción distinta solo si el archivo ya está
-  en tu cambio.
-
-### 2.2 Cobertura de tests faltante en módulos de negocio/infra
-
-5 archivos sin test propio: `state/persistence.ts` (167 líneas, snapshot/restore a Redis —
-afecta el estado post-deploy), `ws/messaging.ts` (172 líneas), `ws/groupHandlers.ts` (271
-líneas — solo `create_group` cubierto tangencialmente en `wsServer.test.ts:112-151`;
-`joinInstance`/`leaveInstance`/`kickMember`/`rejoinGroup` sin test), `ws/rateLimiter.ts` (37
-líneas), `rooms/rosterUtils.ts` (24 líneas).
-
-- Si tu cambio toca lógica en alguno de estos archivos, agregá el test que cubra ese cambio en
-  el mismo commit.
-- Prioridad si tenés que elegir dónde invertir tiempo no pedido explícitamente:
-  `persistence.ts` primero (bug ahí = estado corrupto post-deploy), `groupHandlers.ts` segundo.
-
-### 2.3 Fases de sala como magic strings
-
-25 ocurrencias del literal `"lobby"` en 12 archivos; `phase` está tipado como `string` suelto
-en `packages/shared-types/index.ts` (Room, RoomPublicState), no como unión/enum. Ejemplo:
-`ws/roomHandlers.ts` compara el mismo literal 3 veces en el archivo (líneas 138, 151, 215).
-
-- Si tu cambio agrega una comparación nueva contra una fase, preferí una constante compartida
-  — si no existe todavía, proponé agregar un `ROOM_PHASE` (const object, no enum de TS) a
-  `shared-types` como parte de ese mismo cambio.
-- No migres de golpe las 25 ocurrencias existentes.
-
-### 2.4 Duplicación puntual roomHandlers.ts / groupHandlers.ts
+#### 2.4 Duplicación puntual roomHandlers.ts / groupHandlers.ts
 
 No son "casi calcados" función por función — operan sobre entidades de dominio distintas (sala
 standalone vs. instancia de grupo). La duplicación real y barata de extraer es el esqueleto de
-auto-kick: `schedulePlayerKick` (`roomHandlers.ts:277-299`) vs `scheduleGroupMemberKick`
-(`groupHandlers.ts:244-257`) — mismo patrón exacto de `setTimeout` + chequeo de `online` +
-kick + broadcast.
+auto-kick: `schedulePlayerKick` (`ws/roomHandlers.ts`) vs `scheduleGroupMemberKick`
+(`ws/groupHandlers.ts`) — mismo patrón de `setTimeout` + chequeo de `online` + kick + broadcast.
 
 - Si tocás cualquiera de esas dos funciones, evaluá extraer el esqueleto común a `ws/shared.ts`
   (que ya centraliza timers compartidos como `scheduleOfflineReaction`).
 - No fuerces una fusión más amplia de create/join/rejoin entre room y group.
 
-### 2.5 Constantes de timeout/edad calculadas en dos lugares
-
-`REFRESH_COOKIE_MAX_AGE_MS` (`auth/http/authRoutes.ts:57`) y `REFRESH_TOKEN_TTL_MS`
-(`auth/service/tokenService.ts:19`) calculan el **mismo valor** de forma independiente en dos
-archivos — cambiar uno sin el otro los desincroniza en silencio.
-
-- Si tocás cualquiera de esos dos valores, unificalos en una sola constante importada por
-  ambos archivos en ese mismo cambio.
-- No crees un `constants.ts` global para todos los `*_MS` del proyecto — el resto vive cerca
-  de donde se usa (ej. `PLAYER_OFFLINE_TIMEOUT_MS` en `ws/shared.ts`) y no está en riesgo real.
-
-### 2.6 Snapshots (`state/persistence.ts`) sin backfill genérico de schema
+#### 2.6 Snapshots (`state/persistence.ts`) sin backfill genérico de schema
 
 Solo loguea un warning si `SCHEMA_VERSION` no coincide; no hay mecanismo que rellene campos
-nuevos agregados a `Room`/`Group` al restaurar un snapshot viejo. Hoy el único backfill real es
-puntual y manual: `room.waitingPlayers ??= []`. Solo `rayado-libre` implementa
-`migrateRound()` para su propio `round`.
+nuevos agregados a `Room`/`Group` al restaurar un snapshot viejo. El backfill es puntual:
+`room.waitingPlayers ??= []`, y `migrateRound()` en los engines que lo necesitan (rayado-libre).
 
 - No construyas un framework de migraciones genérico.
-- Si tu cambio agrega un campo nuevo a `Room`, `Group`, o a algún `Player`/`round` de engine
-  que pueda faltar en un snapshot restaurado desde antes de tu cambio, sumá el backfill puntual
-  en `persistence.ts` junto al de `waitingPlayers`.
+- Si agregás un campo **obligatorio** a `Room`, `Group`, o a algún `Player`/`round` de engine que
+  pueda faltar en un snapshot restaurado, sumá el backfill puntual en `persistence.ts` (o en el
+  `migrateRound` del engine). Un campo **opcional** que el código ya trata como ausente (ej.
+  `round.tiebreak` de Tutifrutti) no necesita backfill.
 
-### 2.7 Inconsistencia `require()` / `import` para el mismo módulo (`env`)
+#### 2.1 (resto) Mensajes de error
 
-`env` se importa con `require("../env")` en 4 archivos (`auth/service/resendMailer.ts:15`,
-`auth/service/tokenService.ts:14`, `auth/index.ts:16`, `db/client.ts:10`) y con
-`import { env }` en otros 4. El patrón `require(...) as {...}` que sí es deliberado en este
-repo existe para evitar ciclos de módulos entre backend core y `ws/`/`rooms/` — `env` no
-participa de ese ciclo, así que acá la inconsistencia es real.
+Ya existe el catálogo: `ENGINE_ERRORS` (`games/engineTypes.ts`) para los engines y
+`ROOM_ERRORS` (`rooms/constants.ts`) para sala/grupo. Quedan literales de un solo uso a propósito
+(no hace falta catalogar un mensaje que aparece una sola vez).
 
-- Si tocás cualquiera de los 4 archivos con `require("../env")`, normalizalo a `import { env }
-from "../env"` en el mismo cambio.
+- Antes de escribir un mensaje de error nuevo, buscá si ya está en uno de esos dos catálogos.
+- Si un literal pasa a repetirse en 2+ lugares, movelo al catálogo que corresponda.
+- Los `error` de `auth/http/authRoutes.ts` (`username_taken`, etc.) son códigos para el cliente,
+  no mensajes: no van a estos catálogos.
 
-### 2.8 Engines inconsistentes en hooks opcionales de `GameEngine`
+### Resueltos (no reabrir sin motivo)
 
-- `offlineKickTimeoutMs` no lo implementa ningún engine hoy, pero el comentario en
-  `engineTypes.ts` (líneas 53-56) describe un comportamiento de Impostor que ya no existe
-  (se sacó en el commit `fix(reconexion)` de la sesión donde se bajó el grace period a 1
-  minuto) — documentación desactualizada sobre una feature removida.
-- `torneo-futbol` y `recamara` no implementan `resetProgress` pese a acumular estado entre
-  rondas — un "Volver al lobby" en esos dos juegos puede dejar estado viejo sin limpiar.
-
-- Si tocás `engineTypes.ts` o cualquier engine, corregí el comentario desactualizado de
-  `offlineKickTimeoutMs`.
-- Si tocás `torneo-futbol` o `recamara` y el cambio toca su manejo de "volver al
-  lobby"/estado entre rondas, evaluá si les falta `resetProgress`.
-
-### 2.9 `try/catch` faltante en lecturas de DB (`auth/repository/userRepository.ts`)
-
-`findByIdentifier`, `findById`, `findByEmail` no tienen `try/catch`, a diferencia de
-`createUser`/`updateProfile` en el mismo archivo. No crashea el proceso (Express + Sentry ya
-capturan como 500 genérico) pero rompe la consistencia de shape de error del resto del
-archivo. Mismo patrón en `auth/service/resendMailer.ts:30`.
-
-- Si tocás cualquiera de esas funciones, envolvela con el mismo patrón try/catch que ya usan
-  sus vecinas del mismo archivo.
+- **2.2 Tests faltantes**: `ws/messaging.ts`, `ws/rateLimiter.ts`, `rooms/rosterUtils.ts`,
+  `state/persistence.ts` y los handlers de `ws/groupHandlers.ts` tienen tests.
+  `pnpm --filter @juntada/backend test:coverage` exige un mínimo de cobertura: si un cambio lo
+  baja, falta un test.
+- **2.3 Fases de sala**: `ROOM_PHASE` (`shared-types`: `LOBBY`, `ROUND`, `RESULT`) para las
+  genéricas y un `PHASE` local en cada engine para las propias. Código nuevo: nunca comparar
+  `phase` contra un texto suelto.
+- **2.5 Constante duplicada**: la cookie de refresh usa `REFRESH_TOKEN_TTL_MS` de
+  `auth/service/tokenService.ts`. Mismo criterio para cualquier valor que dos módulos necesiten
+  igual: una sola constante importada.
+- **2.7 `require`/`import` de `env`**: todo usa `import { env }`. El `require(...) as {...}` sigue
+  siendo válido solo donde evita un ciclo de módulos real (ws/rooms).
+- **2.8 Hooks opcionales de `GameEngine`**: `resetProgress` solo hace falta si el engine guarda
+  progreso **fuera** de `room.round` (puntaje en `config`, historial): "Volver al lobby" ya pone
+  `room.round = null`. `torneo-futbol` y `recamara` no lo necesitan por eso.
+- **2.9 `try/catch` en lecturas de `userRepository`**: descartado. El `try/catch` de
+  `createUser`/`updateProfile` existe para traducir la violación de clave única a
+  `username_taken`/`email_taken`; una lectura no tiene nada que traducir, y Express + Sentry ya
+  capturan el error. No agregues `catch` que solo relancen lo mismo.
 
 ## Flujo de trabajo
 
 1. Identificá qué archivo(s) de `backend/src/` vas a tocar (nuevo o existente).
 2. Si es código nuevo: aplicá la Parte 1 (capas solo donde corresponde, separación
    infra/negocio, DRY, seguridad, tests) desde el primer commit.
-3. Si es un archivo existente: revisalo contra los 9 gaps de la Parte 2, en el orden en que
-   están listados, y corregí lo que encuentres ahí — no busques violaciones en el resto del
-   repo.
+3. Si es un archivo existente: revisalo contra los gaps pendientes de la Parte 2 y corregí lo
+   que encuentres ahí — no busques violaciones en el resto del repo.
 4. Si la corrección es grande o ambigua (framework de migraciones, catálogo global de errores,
    enum de fases en todo el repo, aplicar ports/adapters a un módulo que hoy no los tiene),
    explicá el trade-off y preguntá antes de aplicarla.

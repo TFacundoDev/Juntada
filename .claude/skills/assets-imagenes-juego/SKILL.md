@@ -25,7 +25,8 @@ cwebp -q 85 Logo-recamara.jpg -o assets/logo.webp
 cwebp -q 85 Background-recamara.jpg -o assets/background.webp
 ```
 
-`cwebp` ya está instalado en el sistema (`webp-tools`). Calidad 85 es el punto ya validado en
+`cwebp` viene del paquete `webp` (`apt install webp` / `brew install webp`); si no está en la
+máquina, instalalo antes de convertir — no subas el jpg/png original "por ahora". Calidad 85 es el punto ya validado en
 este repo (recamara: 2.2MB→228KB, 2.8MB→460KB) — no bajar de ahí sin revisar visualmente el
 resultado. Borrar el jpg/png original una vez confirmada la conversión; no dejar ambos.
 
@@ -53,8 +54,11 @@ transparente ahí, porque se renderiza tenue sin tinte.
 
 ## ¿Local o servicio externo?
 
-Local, en el repo. Vite importa estos webp como asset estático: los hashea y cachea en el build
-igual que cualquier otro chunk, sin infra adicional. Un CDN/S3 solo se justifica si el total de
-assets de imagen del proyecto crece a varios MB reales o si se necesita reemplazar arte sin
-rebuild — ninguno de los dos es el caso hoy (cada asset webp pesa ~200–500KB). No proponer
-migrar a un servicio externo salvo que esa condición aparezca.
+**Hoy: local, en el repo.** Vite importa estos webp como asset estático: los hashea y cachea en
+el build igual que cualquier otro chunk, sin infra adicional.
+
+**Decisión a futuro (2026-10-06): pasar a un servicio externo de imágenes** (Cloudinary,
+Cloudflare Images o similar), para no seguir sumando binarios a git a medida que los ~30 juegos
+tengan arte propio. Está anotado en `docs/MEJORAS_PENDIENTES.md`; hasta que esa migración se
+encare como trabajo propio, este flujo local sigue siendo el correcto. No migres un juego suelto
+al servicio externo de paso: cuando se haga, se hace para todos y este skill se reescribe.

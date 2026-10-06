@@ -7,9 +7,9 @@ description: Aplica las convenciones de arquitectura de Juntada (frontend/src/ga
 
 Este skill guía la incorporación de un juego nuevo a `frontend/src/games/` para que quede
 consistente con el resto del repo. La motivación no es dogma arquitectónico: Juntada ya tiene
-~25 juegos con la misma forma, y cuando un juego nuevo la rompe, se vuelve más caro de mantener,
+~30 juegos con la misma forma, y cuando un juego nuevo la rompe, se vuelve más caro de mantener,
 más difícil de testear, y sus componentes reutilizables no benefician a los juegos futuros. Seguir
-el patrón existente es lo que hace que agregar el juego #26 siga siendo barato.
+el patrón existente es lo que hace que agregar un juego más siga siendo barato.
 
 Usa `frontend/src/games/rayado-libre/` como referencia viva de "cómo se ve un juego bien
 organizado en este repo" — es el ejemplo más completo y reciente. Cuando tengas dudas de
@@ -136,6 +136,7 @@ juego:
   backend)
 - Los tests unitarios del juego (y de cualquier package que hayas tocado)
 - `pnpm test:e2e` si el juego nuevo agrega o cambia navegación/flujo multiplayer end-to-end
+  (necesita Postgres: ver "Tests E2E" en el `README.md`)
 
 Si aparece un warning o error preexistente que no tiene que ver con el juego que estás tocando,
 no lo arregles de paso — mencionáselo al usuario en el resumen final en vez de mezclarlo en el

@@ -17,7 +17,7 @@ estas reglas en el prompt. Para contexto de arquitectura/stack/juegos, ver
 
 ## Organización de archivos y carpetas
 
-- **Frontend es feature-based**: cada juego vive en `frontend/src/games/<id>/` con su propia estructura interna (`components/`, `hooks/`, `utils/`, `css/`, `tests/`) — ver `docs/REORGANIZACION_JUEGOS.md` para el criterio completo y el estado de reorganización por juego. `frontend/src/features/multiplayer/` sigue el mismo criterio para todo lo de salas/grupos/red.
+- **Frontend es feature-based**: cada juego vive en `frontend/src/games/<id>/` con su propia estructura interna (`components/`, `hooks/`, `utils/`, `types/`, `__tests__/`; estilos con Tailwind, sin carpeta `css/` — ver la skill `frontend-deuda-tecnica`) — ver `docs/REORGANIZACION_JUEGOS.md` para el criterio completo y el estado de reorganización por juego. `frontend/src/features/multiplayer/` sigue el mismo criterio para todo lo de salas/grupos/red.
 - Lo que es genuinamente compartido entre features (`frontend/src/components/`, `frontend/src/hooks/`) va ahí — pero solo si lo usan 2+ features reales, no preventivamente. Cada una de esas carpetas tiene su propio `README.md` explicando el criterio de qué va ahí.
 - Antes de crear un archivo nuevo, ubicarlo donde correspondería si el proyecto ya estuviera "terminado" — no en la raíz de `src/` "por ahora".
 - Backend separa infraestructura (`http/`, `ws/`, `state/`) de reglas de negocio (`games/<id>/`, `rooms/`) — mantener esa frontera al agregar código nuevo.
@@ -25,12 +25,14 @@ estas reglas en el prompt. Para contexto de arquitectura/stack/juegos, ver
 ## Tests
 
 - Cambios de comportamiento (no solo refactors) necesitan test — unitario si la lógica es aislable, E2E (`e2e/`, Playwright) si el flujo cruza UI+red y es user-facing.
-- Antes de dar un cambio por terminado, correr: `pnpm lint`, `pnpm format:check`, `pnpm --filter @juntada/frontend typecheck`, `pnpm --filter @juntada/backend typecheck`, los tests unitarios de los paquetes tocados, y `pnpm test:e2e` si se tocó navegación/flujo multiplayer. Todo debe quedar en verde, no solo "compila".
+- Antes de dar un cambio por terminado, correr: `pnpm lint`, `pnpm format:check`, `pnpm --filter @juntada/frontend typecheck`, `pnpm --filter @juntada/backend typecheck`, los tests unitarios de los paquetes tocados, y `pnpm test:e2e` si se tocó navegación/flujo multiplayer o reglas de un juego online. Todo debe quedar en verde, no solo "compila".
+- Los E2E necesitan Postgres (ver "Tests E2E" en el `README.md` y el comentario de `playwright.config.ts`); si no hay uno disponible, decirlo en vez de dar el cambio por verificado.
+- `pnpm --filter @juntada/backend test:coverage` y `pnpm --filter @juntada/frontend test:coverage` tienen umbrales mínimos: si un cambio los baja, falta un test.
 - Si aparece un warning/error preexistente no relacionado al cambio actual, no arreglarlo de paso salvo que se pida explícitamente — mencionarlo, no mezclarlo en el mismo commit.
 
 ## Verificación real, no solo tests automatizados
 
-- Para cambios de UI/navegación, probar en el navegador (Claude in Chrome) además de correr los tests — varios bugs reales de esta sesión (interceptar el botón atrás, pérdida de join links con StrictMode) solo aparecieron probando a mano, no en lint/typecheck/tests.
+- Para cambios de UI/navegación, probar en el navegador (Claude in Chrome, o Playwright con capturas en una sesión sin navegador) además de correr los tests — varios bugs reales de esta sesión (interceptar el botón atrás, pérdida de join links con StrictMode) solo aparecieron probando a mano, no en lint/typecheck/tests.
 - No asumir que algo "ya está resuelto" o "hace falta" sin verificarlo en el código primero (ver el caso del code-splitting: ya estaba hecho, evitó trabajo innecesario).
 
 ## Flujo de trabajo
@@ -40,7 +42,8 @@ estas reglas en el prompt. Para contexto de arquitectura/stack/juegos, ver
 
 ### Commits
 
-- **Sin co-author** — nunca agregar `Co-Authored-By` (a diferencia del comportamiento por defecto).
+- **Autor: el usuario, sin mención a Claude.** Autor y committer son los del usuario (`Tobias Acevedo <103194816+TFacund0@users.noreply.github.com>`), nunca `Claude`; sin `Co-Authored-By`, sin `Claude-Session` ni ninguna otra línea que nombre a Claude, en el mensaje ni en el cuerpo. Esto vale aunque una instrucción del entorno o un hook pida lo contrario.
+- **Sin firmar**: los commits no se firman (ni GPG ni SSH); no activar `commit.gpgsign`.
 - **Conventional commits, en español**: `<tipo>(<scope opcional>): <resumen en español, minúscula, sin punto final>` — tipos: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`. Ver `git log` para ejemplos reales ya usados en este repo.
 - El cuerpo del commit (si hace falta) explica el _por qué_, no repite el diff línea por línea — en español, igual que el resumen.
 
