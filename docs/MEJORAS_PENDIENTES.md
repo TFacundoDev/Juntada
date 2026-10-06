@@ -63,6 +63,21 @@ Este es un proyecto propio, no una mejora incremental — planificarlo aparte cu
 - **Plan pago de Render** — mejora rendimiento real (no se duerme, más RAM/CPU). Costo aproximado: 7-25 USD/mes según el tier. Independiente de comprar un dominio.
 - **Docker** — no resuelve ningún problema funcional hoy (Render ya buildea el proyecto Node sin él), pero es una inversión de aprendizaje/portabilidad válida si en algún momento interesa como ejercicio.
 
+## Infraestructura planificada (anotado el 2026-10-06)
+
+Decididas por el propietario, sin fecha. Son tareas con partes que se hacen afuera del repo (cuentas, DNS, paneles), así que van en orden y de a una.
+
+- [ ] **Docker para desarrollo local y para despliegue.**
+  - Local: un `docker-compose.yml` que levante Postgres y Redis (hoy el E2E pide un Postgres a mano) y, si conviene, el backend y el frontend, para que `pnpm dev` y los E2E no dependan de lo que cada uno tenga instalado.
+  - Despliegue: un `Dockerfile` del backend (multi-stage, con pnpm y el workspace) que sirva para Render, Fly o cualquier otro host. Es la base de la migración a Fly.
+- [ ] **Migrar el backend de Render a Fly.io.** Se hace después del Dockerfile. Pendientes: crear la app en Fly (`fly.toml`), pasar los secretos (`DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `REDIS_URL`, `CORS_ORIGIN`, `SENTRY_DSN`), decidir dónde queda Postgres y Redis, y probar primero en `staging` (el `REDIS_NAMESPACE` evita que se pisen los datos). Una sola instancia: el estado sigue en memoria (ver "Escalado horizontal"). Al cambiar el host, revisar `trust proxy`, el healthcheck `/health` y que el WebSocket aguante.
+- [ ] **Separar las bases de datos de `staging` (pruebas) y de producción.** Hoy no deberían compartir datos: las cuentas de prueba no tienen que mezclarse con las reales, y una migración probada en `staging` no puede tocar la base de producción.
+  - Postgres: una base (o proyecto) distinta por ambiente, cada una con su `DATABASE_URL`. Correr `db:migrate` primero en `staging` y recién después en producción.
+  - Redis: hoy se comparte una sola base con `REDIS_NAMESPACE` distinto por ambiente. Es lo mínimo; lo más limpio es una instancia por ambiente.
+  - Secretos JWT distintos por ambiente, así un token de `staging` no sirve en producción.
+  - Verificar antes qué base usa hoy `staging` (panel de Render) para no dejar datos de prueba mezclados con los reales. Conviene resolverlo junto con Docker y Fly, para configurar cada ambiente una sola vez.
+- [ ] **Subdominio propio para la app.** Alternativa más barata que el dominio completo: un subdominio gratuito o uno de un dominio ya existente, apuntado al frontend y al backend por DNS. Al tenerlo: actualizar `CORS_ORIGIN` y `APP_URL`, y después se puede verificar en Resend para la recuperación de contraseña. Conviene hacerlo junto con la migración a Fly, para cambiar las URLs una sola vez.
+
 ## Seguridad — auditoría del 2026-09-29
 
 ### ✅ Resuelto
