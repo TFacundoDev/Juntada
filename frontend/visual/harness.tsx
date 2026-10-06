@@ -2,6 +2,9 @@
 // playwright.visual.config.ts): monta un componente aislado según `?c=`, sin
 // backend ni login. No forma parte del build de la app (vite solo compila
 // index.html) y vive fuera de src/ a propósito.
+// Antes que cualquier componente: algunos deciden en el momento de importarse
+// si hay hoja nativa de compartir (ver QRDialog/ShareLinkDialog).
+import { name } from "./stubs";
 import { createRoot } from "react-dom/client";
 import type { ReactNode } from "react";
 import "../src/theme/sharedChrome.css";
@@ -11,6 +14,10 @@ import { ConfirmDialog } from "../src/components/dialogs/ConfirmDialog";
 import { AlertDialog } from "../src/components/dialogs/AlertDialog";
 import { Toast } from "../src/components/ui/Toast";
 import { ErrorBanner } from "../src/components/ui/ErrorBanner";
+import { DialogFrame } from "../src/components/dialogs/DialogFrame";
+import { QRDialog } from "../src/components/dialogs/QRDialog";
+import { QRScannerDialog } from "../src/components/dialogs/QRScannerDialog";
+import { ShareLinkDialog } from "../src/components/dialogs/ShareLinkDialog";
 
 const noop = () => {};
 
@@ -20,6 +27,37 @@ const CASES: Record<string, ReactNode> = {
   ),
   "confirm-back": <ConfirmDialog tone="back" title="¿Volver atrás?" message="Podés volver a entrar." onConfirm={noop} onCancel={noop} />,
   alert: <AlertDialog title="Fuiste expulsado" message="El anfitrión te sacó del grupo." onClose={noop} />,
+  "frame-blur": (
+    <>
+      <p style={{ color: "#fff", padding: 24 }}>Contenido de fondo que queda borroso detrás del diálogo</p>
+      <DialogFrame
+        onClose={noop}
+        titleId="t"
+        maxWidth={420}
+        padding={0}
+        overlayBlur={10}
+        overlayOpacity={0.5}
+        cardStyle={{ overflow: "hidden", borderRadius: 24 }}
+      >
+        <p id="t" style={{ padding: 24, margin: 0 }}>
+          Diálogo sin padding y con fondo borroso
+        </p>
+      </DialogFrame>
+    </>
+  ),
+  "qr-dialog": <QRDialog title="Código de la sala" subtitle="Escanealo para entrar" value="https://juntada.app/sala/ABCD" onClose={noop} />,
+  "qr-dialog-readonly": <QRDialog title="Código del grupo" value="https://juntada.app/grupo/WXYZ" showShare={false} onClose={noop} />,
+  "qr-dialog-native": (
+    <QRDialog title="Código de la sala" subtitle="Escanealo para entrar" value="https://juntada.app/sala/ABCD" onClose={noop} />
+  ),
+  "share-link": (
+    <ShareLinkDialog title="Invitar a la sala" subtitle="Mandá este enlace" value="https://juntada.app/sala/ABCD" onClose={noop} />
+  ),
+  "share-link-native": (
+    <ShareLinkDialog title="Invitar a la sala" subtitle="Mandá este enlace" value="https://juntada.app/sala/ABCD" onClose={noop} />
+  ),
+  "qr-scan": <QRScannerDialog title="Escaneá el código" onScan={noop} onClose={noop} />,
+  "qr-scan-error": <QRScannerDialog title="Escaneá el código" onScan={noop} onClose={noop} />,
   toast: <Toast message="Ana se desconectó" duration={600000} onExpire={noop} />,
   "error-banner": (
     <div style={{ padding: 20, width: 420 }}>
@@ -29,5 +67,4 @@ const CASES: Record<string, ReactNode> = {
   ),
 };
 
-const name = new URLSearchParams(location.search).get("c") ?? "";
 createRoot(document.getElementById("root")!).render(CASES[name] ?? <p style={{ color: "#fff" }}>Caso desconocido: {name}</p>);
