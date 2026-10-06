@@ -18,7 +18,7 @@ Probado de punta a punta en local y en un ambiente real de Render (staging): sal
 
 ## ✅ Testing — resuelto (actualizado)
 
-497 tests backend, 1263 tests frontend y 16 tests E2E con Playwright (`e2e/`, raíz del monorepo) que cubren flujos reales de punta a punta: registro e inicio de sesión por pantalla, dos jugadores reales en el mismo grupo, una ronda completa de Rayado Libre, Tutifrutti y Recámara, la reconexión por WebSocket y el "atrás" del navegador en medio de una partida.
+518 tests backend, 1289 tests frontend y 21 tests E2E (2026-10-06) con Playwright (`e2e/`, raíz del monorepo) que cubren flujos reales de punta a punta: registro e inicio de sesión por pantalla, dos jugadores reales en el mismo grupo, una ronda completa de Rayado Libre, Tutifrutti (con podio final y desempate) y Recámara, la reconexión por WebSocket y el "atrás" del navegador en medio de una partida.
 
 El CI corre lint (con tope de 0 warnings), formato, typecheck, build y los tests unitarios. **Los E2E no corren en el CI**: necesitan Postgres y suman varios minutos a cada push, y se decidió dejarlos afuera. Se corren en local antes de mergear cambios de auth, navegación, salas o grupos (ver "Tests E2E" en el `README.md`).
 
