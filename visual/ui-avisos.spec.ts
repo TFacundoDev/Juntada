@@ -20,6 +20,9 @@ const CASES = [
   "share-link-native",
   "qr-scan",
   "qr-scan-error",
+  "welcome",
+  "app-update",
+  "game-load-error",
 ];
 
 test.use({ reducedMotion: "reduce" });

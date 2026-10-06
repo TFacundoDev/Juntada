@@ -17,9 +17,16 @@ import { ErrorBanner } from "../src/components/ui/ErrorBanner";
 import { DialogFrame } from "../src/components/dialogs/DialogFrame";
 import { QRDialog } from "../src/components/dialogs/QRDialog";
 import { QRScannerDialog } from "../src/components/dialogs/QRScannerDialog";
+import { WelcomeDialog } from "../src/components/shell/WelcomeDialog";
+import { AppUpdateOverlay } from "../src/components/shell/AppUpdateOverlay";
+import { GameLoadErrorBoundary } from "../src/components/shell/GameLoadErrorBoundary";
 import { ShareLinkDialog } from "../src/components/dialogs/ShareLinkDialog";
 
 const noop = () => {};
+
+function Crash(): never {
+  throw new Error("fallo de render de prueba");
+}
 
 const CASES: Record<string, ReactNode> = {
   "confirm-exit": (
@@ -58,6 +65,13 @@ const CASES: Record<string, ReactNode> = {
   ),
   "qr-scan": <QRScannerDialog title="Escaneá el código" onScan={noop} onClose={noop} />,
   "qr-scan-error": <QRScannerDialog title="Escaneá el código" onScan={noop} onClose={noop} />,
+  welcome: <WelcomeDialog playerName="Ana" onClose={noop} />,
+  "app-update": <AppUpdateOverlay />,
+  "game-load-error": (
+    <GameLoadErrorBoundary>
+      <Crash />
+    </GameLoadErrorBoundary>
+  ),
   toast: <Toast message="Ana se desconectó" duration={600000} onExpire={noop} />,
   "error-banner": (
     <div style={{ padding: 20, width: 420 }}>
