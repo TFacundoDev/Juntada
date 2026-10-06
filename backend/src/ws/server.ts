@@ -6,6 +6,7 @@ import type { IncomingMessage } from "http";
 import type { Server } from "http";
 import { logger } from "../logger";
 import { env } from "../env";
+import { isAllowedOrigin } from "./origin";
 
 const { WebSocketServer } = require("ws");
 const { clients } = require("../state/roomStore");
@@ -85,24 +86,6 @@ const RATE_LIMITS: Record<string, { limit: number; windowMs: number }> = {
 const GLOBAL_MESSAGE_LIMIT = { limit: 30, windowMs: 10_000 };
 const RATE_LIMITED_MESSAGE = "Estás yendo muy rápido, esperá un momento";
 
-// Origin isn't sent by non-browser clients (native apps, test scripts), so
-// only enforce it when present. Browsers always send it on WS handshakes,
-// which is what we actually care about blocking here — some other site's
-// page opening a socket to this backend on a visitor's behalf.
-function isAllowedOrigin(req: IncomingMessage): boolean {
-  const origin = req.headers.origin;
-  if (!origin) return true;
-  if (env.CORS_ORIGIN) return origin === env.CORS_ORIGIN;
-  // No CORS_ORIGIN configured means frontend and backend share an origin
-  // (see env.ts/app.ts) — so the Origin header's host must match the Host
-  // header the socket was actually opened against.
-  try {
-    return new URL(origin).host === req.headers.host;
-  } catch {
-    return false;
-  }
-}
-
 // The access JWT travels as the WS subprotocol value `jwt.<token>` (see
 // design.md "Token transport") — a browser can't set custom headers on the
 // WS handshake, and a `?token=` query param would land in Render/proxy
@@ -178,7 +161,7 @@ function attachWebSocketServer(httpServer: Server) {
   wss.on("close", () => clearInterval(heartbeat));
 
   wss.on("connection", (ws: HeartbeatSocket, req: IncomingMessage) => {
-    if (!isAllowedOrigin(req)) {
+    if (!isAllowedOrigin(req.headers.origin, req.headers.host, { corsOrigin: env.CORS_ORIGIN, nodeEnv: env.NODE_ENV })) {
       ws.close(1008, "Origin not allowed");
       return;
     }

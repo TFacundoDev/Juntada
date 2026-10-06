@@ -65,9 +65,10 @@ export default defineConfig({
             // Cada spec registra 1-3 cuentas desde la misma IP; el default (10
             // cada 15 min) las dejaría en 429 a partir del quinto spec.
             AUTH_RATE_LIMIT_MAX: "1000",
-            // Front (5173) y back (3011) son orígenes distintos: sin esto el
-            // backend rechaza el WebSocket ("Origin not allowed") y ninguna
-            // sala ni grupo online llega a conectar.
+            // Front (5173) y back (3011) son orígenes distintos. En desarrollo el
+            // backend ya acepta cualquier origen (ver backend/src/ws/origin.ts),
+            // pero se fija igual para correr con la misma política estricta que
+            // producción con CORS_ORIGIN.
             CORS_ORIGIN: process.env.E2E_BASE_URL ?? "http://localhost:5173",
           },
           reuseExistingServer: !process.env.CI,
