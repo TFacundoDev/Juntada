@@ -35,7 +35,7 @@ const BASE_DESCRIPTIONS: Record<number, string> = {
   7: "Todos se tocan la nariz a la vez — el último en tocársela se come la carta.",
   10: CARD_10,
   11: 'Palito: quien reveló dice "palito", el de la derecha "palito, palito", el siguiente "palito, palito, palito", sumando uno cada vez. Quien se confunde, se come la carta.',
-  12: 'Se repite el juego del limón (como en el 6): arranca en "un limón, medio limón, tres limones" y sigue sumando de a uno hacia la derecha. Quien se traba, se come la carta.',
+  12: 'El juego del limón: arranca en "un limón, medio limón, tres limones" y sigue sumando de a uno hacia la derecha. Quien se traba, se come la carta.',
 };
 
 const ORO_OVERRIDES: Record<number, string> = {
@@ -61,9 +61,8 @@ export function getDescription(descriptions: Record<string, string> | undefined,
   return typeof value === "string" ? value : "";
 }
 
-// Unshuffled — every consumer already has its own shuffle utility
-// (backend/src/utils/shuffle.ts, frontend/src/utils/shuffle.ts), so this
-// package doesn't need its own PRNG dependency.
+// Unshuffled — every consumer shuffles it with @juntada/core-utils' shuffle,
+// so this package doesn't need its own PRNG dependency.
 export function orderedDeck(): Card[] {
   const deck: Card[] = [];
   for (const suit of SUIT_IDS) for (const value of VALUES) deck.push({ suit, value });
