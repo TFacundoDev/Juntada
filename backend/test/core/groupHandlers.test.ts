@@ -7,9 +7,14 @@
 
 const { test, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
+// createGroup/joinGroup resolve the username through authService.getSelf —
+// swapped for an in-memory fake before groupHandlers first requires it.
+const { installFakeAuthService, testAccounts } = require("../wsAuthTestUtils");
+installFakeAuthService();
 const { rooms, groups, clients, activeSockets, accountSockets } = require("../../src/state/roomStore");
 const groupHandlers = require("../../src/ws/groupHandlers");
 const groupService = require("../../src/rooms/groupService");
+const roomService = require("../../src/rooms/roomService");
 const { fakeSocket, recordingSocket } = require("../testUtils");
 
 beforeEach(() => {
@@ -232,4 +237,114 @@ test("rejoinGroup reports REJOIN_GROUP_FAILED when the group is gone or the acco
   const anonymousWs = recordingSocket();
   groupHandlers.rejoinGroup(anonymousWs, { type: "rejoin_group", groupCode: group.code }, {} as any);
   assert.equal(anonymousWs.sent.length, 0, "no authenticated account, nothing to do");
+});
+
+test("rejoinGroup restores a member who was waiting in an instance's waitingPlayers", () => {
+  const { group, room, betoWs, betoId } = makeGroupWithInstance();
+  room.phase = "round";
+  roomService.benchPlayer(room, betoId);
+  roomService.markOffline(room, betoId);
+  group.members.find((m: any) => m.id === betoId).online = false;
+  clients.delete(betoWs);
+
+  const newWs = recordingSocket();
+  clients.set(newWs, { groupCode: null, roomCode: null, playerId: null, accountId: "acc-beto" });
+  groupHandlers.rejoinGroup(newWs, { type: "rejoin_group", groupCode: group.code }, clients.get(newWs));
+
+  const seat = room.waitingPlayers.find((p: any) => p.id === betoId);
+  assert.equal(seat.online, true, "a waiting seat comes back online too, so it isn't auto-kicked later");
+  assert.equal(seat.offlineSince, undefined);
+  assert.equal(clients.get(newWs).roomCode, room.code);
+  assert.equal(lastOf(newWs, "joined").roomCode, room.code);
+});
+
+test("rejoinGroup clears offlineSince on the restored instance seat", () => {
+  const { group, room, betoId } = makeGroupWithInstance();
+  roomService.markOffline(room, betoId);
+  group.members.find((m: any) => m.id === betoId).online = false;
+
+  const newWs = recordingSocket();
+  clients.set(newWs, { groupCode: null, roomCode: null, playerId: null, accountId: "acc-beto" });
+  groupHandlers.rejoinGroup(newWs, { type: "rejoin_group", groupCode: group.code }, clients.get(newWs));
+
+  assert.equal(room.players.find((p: any) => p.id === betoId).offlineSince, undefined);
+});
+
+test("rejoinGroup into another group releases the membership the socket held before", () => {
+  const { group: groupA, betoWs, betoId } = makeGroupWithInstance();
+  const { group: groupB } = groupService.createGroup(fakeSocket(), { accountId: "acc-caro", username: "Caro" });
+  groupService.joinGroup(fakeSocket(), { code: groupB.code, accountId: "acc-beto", username: "Beto" });
+
+  groupHandlers.rejoinGroup(betoWs, { type: "rejoin_group", groupCode: groupB.code }, clients.get(betoWs));
+
+  assert.equal(clients.get(betoWs).groupCode, groupB.code);
+  assert.equal(
+    groupA.members.some((m: any) => m.id === betoId),
+    false,
+    "the old group membership shouldn't stay behind online with no socket",
+  );
+});
+
+test("rejoinGroup into the same group keeps the member and their instance seat", () => {
+  const { group, room, betoWs, betoId } = makeGroupWithInstance();
+
+  groupHandlers.rejoinGroup(betoWs, { type: "rejoin_group", groupCode: group.code }, clients.get(betoWs));
+
+  assert.ok(group.members.some((m: any) => m.id === betoId));
+  assert.ok(room.players.some((p: any) => p.id === betoId));
+  assert.equal(clients.get(betoWs).roomCode, room.code);
+});
+
+// ─── createInstance while already in an instance ────────────────────────────
+
+test("createInstance leaves the instance the member was already seated in", () => {
+  const { group, room: oldRoom, betoWs, betoId } = makeGroupWithInstance();
+
+  groupHandlers.createInstance(betoWs, { type: "create_instance", gameType: "impostor" }, clients.get(betoWs));
+
+  const newRoomCode = clients.get(betoWs).roomCode;
+  assert.notEqual(newRoomCode, oldRoom.code);
+  assert.equal(
+    oldRoom.players.some((p: any) => p.id === betoId),
+    false,
+    "the old seat shouldn't stay behind online with no socket",
+  );
+  assert.ok(rooms.get(newRoomCode).players.some((p: any) => p.id === betoId));
+  assert.ok(group.members.some((m: any) => m.id === betoId));
+});
+
+test("createInstance keeps the member's current instance when the new one can't be opened", () => {
+  const { room, betoWs, betoId } = makeGroupWithInstance();
+
+  groupHandlers.createInstance(betoWs, { type: "create_instance", gameType: "no-such-game" }, clients.get(betoWs));
+
+  assert.ok(room.players.some((p: any) => p.id === betoId));
+  assert.equal(clients.get(betoWs).roomCode, room.code);
+  assert.equal(lastOf(betoWs, "error").code, "CREATE_INSTANCE_FAILED");
+});
+
+// ─── createGroup / joinGroup across the username lookup ─────────────────────
+
+test("createGroup sent twice back-to-back on one socket leaves only the last group behind", async () => {
+  testAccounts.set("acc-ana", "Ana");
+  const ws = recordingSocket();
+  clients.set(ws, { groupCode: null, roomCode: null, playerId: null, accountId: "acc-ana" });
+
+  await Promise.all([
+    groupHandlers.createGroup(ws, { type: "create_group" }, clients.get(ws)),
+    groupHandlers.createGroup(ws, { type: "create_group" }, clients.get(ws)),
+  ]);
+
+  assert.equal(groups.size, 1, "the first group's membership was released when the second one replaced it");
+  assert.equal([...groups.values()][0].code, clients.get(ws).groupCode);
+});
+
+test("joinGroup for the group the socket is already in keeps the membership", async () => {
+  testAccounts.set("acc-beto", "Beto");
+  const { group, betoWs, betoId } = makeGroupWithInstance();
+
+  await groupHandlers.joinGroup(betoWs, { type: "join_group", code: group.code }, clients.get(betoWs));
+
+  assert.ok(group.members.some((m: any) => m.id === betoId));
+  assert.equal(clients.get(betoWs).playerId, betoId);
 });

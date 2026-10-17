@@ -111,6 +111,9 @@ const PLAYER_OFFLINE_TIMEOUT_MS = 60 * 1000;
 // whole-room/whole-group cleanup takes over instead). Kept in one place so
 // those rules can't drift between rooms and groups.
 interface OfflineKick<C> {
+  // Identifies whose countdown this is (e.g. "room:ABCDE:<playerId>"): a new
+  // one for the same key replaces the pending one instead of stacking on it.
+  key: string;
   timeoutMs: number;
   // Looked up again when the timer fires: the room/group may be gone by then.
   getContainer: () => C | undefined;
@@ -119,15 +122,27 @@ interface OfflineKick<C> {
   kick: (container: C) => void;
 }
 
-function scheduleOfflineKick<C>({ timeoutMs, getContainer, getEntry, isFullyOffline, kick }: OfflineKick<C>): void {
-  setTimeout(() => {
+// Pending kick per OfflineKick.key. The fire-time "still offline?" check alone
+// isn't enough: disconnect → reconnect → disconnect again at 55s left the
+// first countdown armed, so it fired at 60s and kicked someone who had only
+// been gone 5s. Each new disconnect restarts the countdown instead.
+const offlineKickTimers = new Map<string, NodeJS.Timeout>();
+
+function scheduleOfflineKick<C>({ key, timeoutMs, getContainer, getEntry, isFullyOffline, kick }: OfflineKick<C>): void {
+  const existing = offlineKickTimers.get(key);
+  if (existing) clearTimeout(existing);
+
+  const t = setTimeout(() => {
+    offlineKickTimers.delete(key);
     const container = getContainer();
     if (!container) return;
     const entry = getEntry(container);
     if (!entry || entry.online) return;
     if (isFullyOffline(container)) return;
     kick(container);
-  }, timeoutMs).unref();
+  }, timeoutMs);
+  t.unref();
+  offlineKickTimers.set(key, t);
 }
 
 // Keyed by "roomCode:playerId" — a flaky connection can disconnect and
@@ -194,11 +209,19 @@ function cleanupRoomIfEmpty(room: Room): void {
 // etc (which overwrite the socket's entry immediately on success), and must
 // only call this once that call has actually succeeded. Releasing on a
 // failed join (bad code, room full, ...) would strand the caller with
-// neither their old identity nor a new one.
-function releaseStaleIdentity(info: ClientInfo | undefined): void {
+// neither their old identity nor a new one. Async handlers must take that
+// snapshot *after* their await, not before: two requests in flight on one
+// socket would otherwise both release the same original binding and the
+// first one's new seat would never be released.
+//
+// `next` is the binding the socket ended up with: whatever part of the old
+// identity it still holds (same room or same group under the same playerId,
+// e.g. a rejoin into the instance it was already in) is kept, not released.
+function releaseStaleIdentity(info: ClientInfo | undefined, next?: ClientInfo): void {
   if (!info?.playerId) return;
+  const samePlayer = next?.playerId === info.playerId;
 
-  if (info.roomCode) {
+  if (info.roomCode && !(samePlayer && next?.roomCode === info.roomCode)) {
     const room = rooms.get(info.roomCode);
     if (room) {
       roomService.removePlayer(room, info.playerId);
@@ -218,7 +241,7 @@ function releaseStaleIdentity(info: ClientInfo | undefined): void {
     }
   }
 
-  if (info.groupCode) {
+  if (info.groupCode && !(samePlayer && next?.groupCode === info.groupCode)) {
     const group = groups.get(info.groupCode);
     if (group) {
       groupService.leaveGroup(group, info.playerId);

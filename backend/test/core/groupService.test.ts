@@ -126,6 +126,23 @@ test("scheduleGroupCleanup deletes a fully-offline group once the grace period e
   assert.equal(groups.has(group.code), false);
 });
 
+test("scheduleGroupCleanup restarts the grace period when the group goes fully offline again", (t: any) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { group, playerId } = groupService.createGroup(fakeSocket(), { accountId: "acc-ana", username: "Ana" });
+  groupService.markMemberOffline(group, playerId);
+  groupService.scheduleGroupCleanup(group.code);
+  t.mock.timers.tick(60 * 1000);
+  groupService.rejoinGroup(fakeSocket(), { groupCode: group.code, accountId: "acc-ana" });
+  t.mock.timers.tick(3 * 60 * 1000);
+  groupService.markMemberOffline(group, playerId);
+  groupService.scheduleGroupCleanup(group.code);
+
+  t.mock.timers.tick(60 * 1000);
+  assert.equal(groups.has(group.code), true, "only a minute into the second outage");
+  t.mock.timers.tick(4 * 60 * 1000);
+  assert.equal(groups.has(group.code), false);
+});
+
 test("scheduleGroupCleanup leaves the group alone if someone reconnected in time", (t: any) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const { group, playerId } = groupService.createGroup(fakeSocket(), { accountId: "acc-ana", username: "Ana" });

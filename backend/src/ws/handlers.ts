@@ -13,11 +13,12 @@ import { logger } from "../logger";
 
 type WS = import("ws").WebSocket;
 
-const { rooms, groups, clients, activeSockets } = require("../state/roomStore") as {
+const { rooms, groups, clients, activeSockets, forgetSocket } = require("../state/roomStore") as {
   rooms: Map<string, Room>;
   groups: Map<string, Group>;
   clients: Map<WS, ClientInfo>;
   activeSockets: Map<string, WS>;
+  forgetSocket: (ws: WS) => void;
 };
 const roomService = require("../rooms/roomService");
 const groupService = require("../rooms/groupService");
@@ -64,6 +65,7 @@ function handleDisconnect(ws: WS): void {
   // socket that currently owns the playerId gets to report it as gone.
   if (info?.playerId && activeSockets.get(info.playerId) !== ws) {
     clients.delete(ws);
+    forgetSocket(ws);
     return;
   }
   if (info?.roomCode && info.playerId) {
@@ -105,6 +107,7 @@ function handleDisconnect(ws: WS): void {
     }
   }
   clients.delete(ws);
+  forgetSocket(ws);
 }
 
 type Handler = (ws: WS, msg: ClientMessage, info: ClientInfo) => void | Promise<void>;

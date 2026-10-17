@@ -38,8 +38,11 @@ const { syncPhaseTimer, cleanupRoomIfEmpty, releaseStaleIdentity, scheduleOfflin
 
 async function createGroup(ws: WS, msg: Extract<ClientMessage, { type: "create_group" }>, info: ClientInfo): Promise<void> {
   if (!info.accountId) return;
-  const prevInfo = clients.get(ws);
   const self = await authService.getSelf(info.accountId);
+  // Read only after the await (see releaseStaleIdentity); no entry means the
+  // socket closed during the lookup, and nothing should be bound to it.
+  const prevInfo = clients.get(ws);
+  if (!prevInfo) return;
   const { group, playerId, error } = groupService.createGroup(ws, {
     accountId: info.accountId,
     username: self.username,
@@ -49,14 +52,16 @@ async function createGroup(ws: WS, msg: Extract<ClientMessage, { type: "create_g
     sendError(ws, "CREATE_GROUP_FAILED", error);
     return;
   }
-  releaseStaleIdentity(prevInfo);
+  releaseStaleIdentity(prevInfo, clients.get(ws));
   sendTo(ws, { type: "group_joined", playerId, groupCode: group.code, group: getGroupPublicState(group) });
 }
 
 async function joinGroup(ws: WS, msg: Extract<ClientMessage, { type: "join_group" }>, info: ClientInfo): Promise<void> {
   if (!info.accountId) return;
-  const prevInfo = clients.get(ws);
   const self = await authService.getSelf(info.accountId);
+  // Same post-await read as createGroup.
+  const prevInfo = clients.get(ws);
+  if (!prevInfo) return;
   const { group, playerId, error } = groupService.joinGroup(ws, {
     code: msg.code,
     accountId: info.accountId,
@@ -67,7 +72,7 @@ async function joinGroup(ws: WS, msg: Extract<ClientMessage, { type: "join_group
     sendError(ws, "JOIN_GROUP_FAILED", error);
     return;
   }
-  releaseStaleIdentity(prevInfo);
+  releaseStaleIdentity(prevInfo, clients.get(ws));
   sendTo(ws, { type: "group_joined", playerId, groupCode: group.code, group: getGroupPublicState(group) });
   broadcastGroupState(group);
 }
@@ -76,9 +81,10 @@ async function joinGroup(ws: WS, msg: Extract<ClientMessage, { type: "join_group
 // authenticated accountId (handshake JWT) — no client-supplied playerId
 // anymore. Since a group member's current instance isn't tracked on the
 // group itself, it's re-derived by checking whether any room still has them
-// in its player list.
+// in its player list (seated or waiting for the round to end).
 function rejoinGroup(ws: WS, msg: Extract<ClientMessage, { type: "rejoin_group" }>, info: ClientInfo): void {
   if (!info.accountId) return;
+  const prevInfo = clients.get(ws);
   const { group, playerId, error } = groupService.rejoinGroup(ws, { groupCode: msg.groupCode, accountId: info.accountId });
   if (error) {
     sendError(ws, "REJOIN_GROUP_FAILED", error);
@@ -86,10 +92,11 @@ function rejoinGroup(ws: WS, msg: Extract<ClientMessage, { type: "rejoin_group" 
   }
   sendTo(ws, { type: "group_joined", playerId, groupCode: group.code, group: getGroupPublicState(group) });
 
-  const instance = [...rooms.values()].find(r => r.groupCode === group.code && r.players.some(p => p.id === playerId));
+  const instance = [...rooms.values()].find(r => r.groupCode === group.code && roomService.findPlayer(r, playerId));
   if (instance) {
-    const player = instance.players.find(p => p.id === playerId)!;
-    player.online = true;
+    const seat = roomService.findPlayer(instance, playerId);
+    seat.online = true;
+    seat.offlineSince = undefined;
     clients.set(ws, { groupCode: group.code, roomCode: instance.code, playerId, accountId: info.accountId });
 
     // Same re-check as the standalone-room rejoin (see roomHandlers.rejoin):
@@ -104,6 +111,10 @@ function rejoinGroup(ws: WS, msg: Extract<ClientMessage, { type: "rejoin_group" 
     syncPhaseTimer(instance);
   }
 
+  // Whatever this socket was bound to before and no longer is (another
+  // group, or an instance it isn't seated in anymore) would otherwise stay
+  // behind online with nothing left to ever mark it offline.
+  releaseStaleIdentity(prevInfo, clients.get(ws));
   broadcastGroupState(group);
 }
 
@@ -131,6 +142,9 @@ function createInstance(ws: WS, msg: Extract<ClientMessage, { type: "create_inst
     sendError(ws, "CREATE_INSTANCE_FAILED", error);
     return;
   }
+  // Same one-instance-at-a-time rule as joinInstance, but only once the new
+  // one actually exists — a failed create keeps them where they were.
+  if (info.roomCode) leavePlayerFromInstance(info.roomCode, member.id, group);
   clients.set(ws, { groupCode: group.code, roomCode: room.code, playerId: member.id, accountId: member.accountId });
   sendTo(ws, { type: "joined", playerId: member.id, roomCode: room.code, room: getRoomPublicState(room) });
   broadcastGroupState(group);
@@ -251,6 +265,7 @@ function sendGroupChat(ws: WS, msg: Extract<ClientMessage, { type: "send_group_c
 
 function scheduleGroupMemberKick(groupCode: string, playerId: string): void {
   scheduleOfflineKick({
+    key: `group:${groupCode}:${playerId}`,
     timeoutMs: PLAYER_OFFLINE_TIMEOUT_MS,
     getContainer: () => groups.get(groupCode),
     getEntry: (group: Group) => group.members.find(m => m.id === playerId),

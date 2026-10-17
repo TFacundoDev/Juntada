@@ -48,8 +48,11 @@ const {
 // create/join via the already-authenticated accountId from the handshake.
 async function createRoom(ws: WS, msg: Extract<ClientMessage, { type: "create_room" }>, info: ClientInfo): Promise<void> {
   if (!info.accountId) return;
-  const prevInfo = clients.get(ws);
   const self = await authService.getSelf(info.accountId);
+  // Read only after the await (see releaseStaleIdentity); no entry means the
+  // socket closed during the lookup, and nothing should be bound to it.
+  const prevInfo = clients.get(ws);
+  if (!prevInfo) return;
   const { room, error } = roomService.createRoom(ws, {
     accountId: info.accountId,
     username: self.username,
@@ -60,7 +63,7 @@ async function createRoom(ws: WS, msg: Extract<ClientMessage, { type: "create_ro
     sendError(ws, "CREATE_ROOM_FAILED", error);
     return;
   }
-  releaseStaleIdentity(prevInfo);
+  releaseStaleIdentity(prevInfo, clients.get(ws));
   sendTo(ws, { type: "joined", playerId: room.hostId, roomCode: room.code, room: getRoomPublicState(room) });
 }
 
@@ -85,14 +88,16 @@ function checkRoomCode(ws: WS, msg: Extract<ClientMessage, { type: "check_room_c
 
 async function joinRoom(ws: WS, msg: Extract<ClientMessage, { type: "join_room" }>, info: ClientInfo): Promise<void> {
   if (!info.accountId) return;
-  const prevInfo = clients.get(ws);
   const self = await authService.getSelf(info.accountId);
+  // Same post-await read as createRoom.
+  const prevInfo = clients.get(ws);
+  if (!prevInfo) return;
   const { room, playerId, error } = roomService.joinRoom(ws, { code: msg.code, accountId: info.accountId, username: self.username });
   if (error) {
     sendError(ws, "JOIN_ROOM_FAILED", error);
     return;
   }
-  releaseStaleIdentity(prevInfo);
+  releaseStaleIdentity(prevInfo, clients.get(ws));
   // A join mid-round lands the player in room.waitingPlayers (see
   // roomService.joinRoom) instead of getting rejected — there's still never
   // private round info to send them, since they're invisible to the engine
@@ -106,11 +111,15 @@ async function joinRoom(ws: WS, msg: Extract<ClientMessage, { type: "join_room" 
 // account-reconnection delta).
 function rejoin(ws: WS, msg: Extract<ClientMessage, { type: "rejoin" }>, info: ClientInfo): void {
   if (!info.accountId) return;
+  const prevInfo = clients.get(ws);
   const { room, playerId, error } = roomService.rejoinRoom(ws, { roomCode: msg.roomCode, accountId: info.accountId });
   if (error) {
     sendError(ws, "REJOIN_FAILED", error);
     return;
   }
+  // A socket still bound to another seat (a different room, or another
+  // instance of the same group) would otherwise leave it behind online.
+  releaseStaleIdentity(prevInfo, clients.get(ws));
   // Coming back online can be exactly what a phase was waiting on — e.g. this
   // player was the last (or only) guesser still marked online when they
   // dropped mid-round, which made markOffline's online-count check bail out
@@ -249,14 +258,17 @@ function leaveRound(ws: WS, msg: ClientMessage, info: ClientInfo): void {
 // no-group counterpart of groupHandlers.leaveInstance. Removes them right
 // away (reassigning host if needed) instead of leaving the rest of the room
 // waiting on the 1-minute offline-kick grace period a plain disconnect would
-// trigger.
+// trigger. Sent from an instance under a group it only leaves the instance:
+// the socket stays bound to the group as the same member (like
+// leave_instance), otherwise nothing would ever mark that membership offline.
 function leaveRoom(ws: WS, msg: ClientMessage, info: ClientInfo): void {
   const room = rooms.get(info.roomCode ?? "");
   if (!room || !info.playerId) return;
   roomService.removePlayer(room, info.playerId);
   const engine = getEngine(room.gameType);
   engine?.maybeAdvance(room);
-  clients.set(ws, { groupCode: null, roomCode: null, playerId: null, accountId: info.accountId });
+  const groupCode = info.groupCode;
+  clients.set(ws, { groupCode, roomCode: null, playerId: groupCode ? info.playerId : null, accountId: info.accountId });
   sendTo(ws, { type: "left_room" });
   if (room.players.length === 0) {
     cleanupRoomIfEmpty(room);
@@ -265,6 +277,10 @@ function leaveRoom(ws: WS, msg: ClientMessage, info: ClientInfo): void {
   broadcastStateAndPrivateInfo(room);
   if (room.phase === ROOM_PHASE.RESULT) broadcastRoundReveal(room);
   syncPhaseTimer(room);
+  if (groupCode) {
+    const group = groups.get(groupCode);
+    if (group) broadcastGroupState(group);
+  }
 }
 
 function kickPlayer(ws: WS, msg: Extract<ClientMessage, { type: "kick_player" }>, info: ClientInfo): void {
@@ -320,6 +336,7 @@ function schedulePlayerKick(roomCode: string, playerId: string): void {
   const room = rooms.get(roomCode);
   const timeoutMs = getEngine(room?.gameType)?.offlineKickTimeoutMs?.(room!, playerId) ?? PLAYER_OFFLINE_TIMEOUT_MS;
   scheduleOfflineKick({
+    key: `room:${roomCode}:${playerId}`,
     timeoutMs,
     getContainer: () => rooms.get(roomCode),
     getEntry: (room: Room) => roomService.findPlayer(room, playerId),

@@ -62,4 +62,19 @@ function evictPreviousAccountSocket(scopeCode: string, accountId: string, newWs:
   accountSockets.set(key, newWs);
 }
 
-module.exports = { groups, rooms, clients, timers, activeSockets, accountSockets, evictPreviousAccountSocket };
+// Drops every activeSockets/accountSockets entry still pointing at a socket
+// that just closed — both maps are only written on bind, so without this each
+// closed socket stayed referenced for the life of the process. Scans by value
+// because a socket may have been bound to several scopes/playerIds over its
+// life (switching rooms, leaving an instance); entries already taken over by a
+// newer socket are left alone.
+function forgetSocket(ws: WebSocket): void {
+  for (const [playerId, owner] of activeSockets) {
+    if (owner === ws) activeSockets.delete(playerId);
+  }
+  for (const [key, owner] of accountSockets) {
+    if (owner === ws) accountSockets.delete(key);
+  }
+}
+
+module.exports = { groups, rooms, clients, timers, activeSockets, accountSockets, evictPreviousAccountSocket, forgetSocket };

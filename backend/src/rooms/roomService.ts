@@ -295,17 +295,27 @@ function isRoomFullyOffline(room: Room): boolean {
   return [...room.players, ...room.waitingPlayers].every(p => !p.online);
 }
 
+// Pending cleanup per room code. A room that goes fully offline, comes back,
+// and goes fully offline again restarts its grace period — the first timer
+// used to stay armed and reap the room a few seconds into the second outage.
+const cleanupTimers = new Map<string, NodeJS.Timeout>();
+
 function scheduleRoomCleanup(roomCode: string): void {
+  const existing = cleanupTimers.get(roomCode);
+  if (existing) clearTimeout(existing);
   // unref'd so this background grace-period timer never keeps the process
   // itself alive (matters for clean shutdown / tests) — the server process
   // otherwise stays up regardless, so the timer still fires normally.
-  setTimeout(() => {
+  const t = setTimeout(() => {
+    cleanupTimers.delete(roomCode);
     const r = rooms.get(roomCode);
     if (r && isRoomFullyOffline(r)) {
       rooms.delete(roomCode);
       logger.info({ roomCode, remainingRooms: rooms.size }, "room closed: fully offline past grace period");
     }
-  }, ONLINE_CLEANUP_DELAY_MS).unref();
+  }, ONLINE_CLEANUP_DELAY_MS);
+  t.unref();
+  cleanupTimers.set(roomCode, t);
 }
 
 module.exports = {

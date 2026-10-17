@@ -277,6 +277,26 @@ test("scheduleRoomCleanup deletes a fully-offline room once the grace period ela
   assert.equal(rooms.has(room.code), false);
 });
 
+// Everyone drops, comes back, then drops again just before the first grace
+// period ends: the first (untracked) timer used to still fire and reap the
+// room after only a few seconds of the second outage.
+test("scheduleRoomCleanup restarts the grace period when the room goes fully offline again", (t: any) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { room, playerId } = roomService.createRoom(fakeSocket(), { accountId: "acc-ana", username: "Ana", gameType: "impostor" });
+  roomService.markOffline(room, playerId);
+  roomService.scheduleRoomCleanup(room.code);
+  t.mock.timers.tick(60 * 1000);
+  roomService.rejoinRoom(fakeSocket(), { roomCode: room.code, accountId: "acc-ana" });
+  t.mock.timers.tick(3 * 60 * 1000);
+  roomService.markOffline(room, playerId);
+  roomService.scheduleRoomCleanup(room.code);
+
+  t.mock.timers.tick(60 * 1000);
+  assert.equal(rooms.has(room.code), true, "only a minute into the second outage");
+  t.mock.timers.tick(4 * 60 * 1000);
+  assert.equal(rooms.has(room.code), false);
+});
+
 test("scheduleRoomCleanup leaves the room alone if someone reconnected in time", (t: any) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const { room, playerId } = roomService.createRoom(fakeSocket(), { accountId: "acc-ana", username: "Ana", gameType: "impostor" });

@@ -133,17 +133,26 @@ function isGroupFullyOffline(group: Group): boolean {
   return group.members.every(m => !m.online);
 }
 
+// Pending cleanup per group code — same restart-on-reschedule rule as
+// roomService's scheduleRoomCleanup.
+const cleanupTimers = new Map<string, NodeJS.Timeout>();
+
 function scheduleGroupCleanup(groupCode: string): void {
+  const existing = cleanupTimers.get(groupCode);
+  if (existing) clearTimeout(existing);
   // unref'd so this background grace-period timer never keeps the process
   // itself alive (matters for clean shutdown / tests) — the server process
   // otherwise stays up regardless, so the timer still fires normally.
-  setTimeout(() => {
+  const t = setTimeout(() => {
+    cleanupTimers.delete(groupCode);
     const g = groups.get(groupCode);
     if (g && isGroupFullyOffline(g)) {
       groups.delete(groupCode);
       logger.info({ groupCode, remainingGroups: groups.size }, "group closed: fully offline past grace period");
     }
-  }, ONLINE_CLEANUP_DELAY_MS).unref();
+  }, ONLINE_CLEANUP_DELAY_MS);
+  t.unref();
+  cleanupTimers.set(groupCode, t);
 }
 
 module.exports = {

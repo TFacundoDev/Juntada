@@ -6,14 +6,27 @@
 
 const { test, beforeEach } = require("node:test");
 const assert = require("node:assert/strict");
-const { rooms, clients } = require("../../src/state/roomStore");
+// createRoom/joinRoom resolve the username through authService.getSelf —
+// swapped for an in-memory fake before roomHandlers first requires it.
+const { installFakeAuthService, testAccounts } = require("../wsAuthTestUtils");
+installFakeAuthService();
+const { rooms, groups, clients, activeSockets, accountSockets } = require("../../src/state/roomStore");
 const roomHandlers = require("../../src/ws/roomHandlers");
 const roomService = require("../../src/rooms/roomService");
-const { fakeSocket } = require("../testUtils");
+const groupService = require("../../src/rooms/groupService");
+const groupHandlers = require("../../src/ws/groupHandlers");
+const { handleDisconnect } = require("../../src/ws/handlers");
+const { fakeSocket, recordingSocket } = require("../testUtils");
+
+testAccounts.set("acc-ana", "Ana");
+testAccounts.set("acc-beto", "Beto");
 
 beforeEach(() => {
   rooms.clear();
+  groups.clear();
   clients.clear();
+  activeSockets.clear();
+  accountSockets.clear();
 });
 
 test("kickPlayer ignores a host targeting their own playerId instead of emptying the room", () => {
@@ -126,4 +139,131 @@ test("leaveRound does nothing from the lobby", () => {
   roomHandlers.leaveRound(betoWs, { type: "leave_round" }, clients.get(betoWs));
 
   assert.equal(room.players.length, 3);
+});
+
+// ─── ws/roomHandlers.ts: createRoom / joinRoom across the username lookup ────
+// Both await authService.getSelf before binding the socket. The identity the
+// socket held before has to be read after that await: two requests sent
+// back-to-back on one socket used to both snapshot the same original binding,
+// so the room created by the first one was never released and kept a ghost
+// "online" seat with no socket behind it.
+
+test("createRoom sent twice back-to-back on one socket leaves only the last room behind", async () => {
+  const ws = recordingSocket();
+  clients.set(ws, { groupCode: null, roomCode: null, playerId: null, accountId: "acc-ana" });
+
+  await Promise.all([
+    roomHandlers.createRoom(ws, { type: "create_room", gameType: "impostor" }, clients.get(ws)),
+    roomHandlers.createRoom(ws, { type: "create_room", gameType: "impostor" }, clients.get(ws)),
+  ]);
+
+  assert.equal(rooms.size, 1, "the first room's seat was released when the second one replaced it");
+  assert.equal([...rooms.values()][0].code, clients.get(ws).roomCode);
+});
+
+test("joinRoom sent twice back-to-back on one socket only keeps the socket seated once", async () => {
+  const { room } = roomService.createRoom(fakeSocket(), { accountId: "acc-ana", username: "Ana", gameType: "impostor" });
+  const ws = recordingSocket();
+  clients.set(ws, { groupCode: null, roomCode: null, playerId: null, accountId: "acc-beto" });
+
+  await Promise.all([
+    roomHandlers.joinRoom(ws, { type: "join_room", code: room.code }, clients.get(ws)),
+    roomHandlers.joinRoom(ws, { type: "join_room", code: room.code }, clients.get(ws)),
+  ]);
+
+  assert.equal(room.players.filter((p: any) => p.accountId === "acc-beto").length, 1);
+});
+
+test("createRoom does nothing if the socket closed while the username was being resolved", async () => {
+  const ws = recordingSocket();
+  clients.set(ws, { groupCode: null, roomCode: null, playerId: null, accountId: "acc-ana" });
+
+  const pending = roomHandlers.createRoom(ws, { type: "create_room", gameType: "impostor" }, clients.get(ws));
+  handleDisconnect(ws);
+  await pending;
+
+  assert.equal(rooms.size, 0, "no room should be opened for a socket that's already gone");
+  assert.equal(clients.has(ws), false);
+});
+
+// ─── ws/roomHandlers.ts: rejoin ──────────────────────────────────────────────
+
+test("rejoin into a different room releases the seat the socket held before", () => {
+  const { room: roomA } = roomService.createRoom(fakeSocket(), { accountId: "acc-ana", username: "Ana", gameType: "impostor" });
+  const { room: roomB } = roomService.createRoom(fakeSocket(), { accountId: "acc-ana", username: "Ana", gameType: "impostor" });
+  // Beto holds a seat in B from an earlier connection, and this socket is
+  // currently seated in A.
+  roomService.joinRoom(fakeSocket(), { code: roomB.code, accountId: "acc-beto", username: "Beto" });
+  const ws = recordingSocket();
+  const { playerId: seatInA } = roomService.joinRoom(ws, { code: roomA.code, accountId: "acc-beto", username: "Beto" });
+
+  roomHandlers.rejoin(ws, { type: "rejoin", roomCode: roomB.code }, clients.get(ws));
+
+  assert.equal(clients.get(ws).roomCode, roomB.code);
+  assert.equal(
+    roomA.players.some((p: any) => p.id === seatInA),
+    false,
+    "the old seat in A shouldn't stay behind online with no socket",
+  );
+});
+
+test("rejoin into the room the socket is already seated in keeps that seat", () => {
+  const { room } = roomService.createRoom(fakeSocket(), { accountId: "acc-ana", username: "Ana", gameType: "impostor" });
+  const ws = recordingSocket();
+  const { playerId } = roomService.joinRoom(ws, { code: room.code, accountId: "acc-beto", username: "Beto" });
+
+  roomHandlers.rejoin(ws, { type: "rejoin", roomCode: room.code }, clients.get(ws));
+
+  assert.ok(room.players.some((p: any) => p.id === playerId));
+  assert.equal(clients.get(ws).playerId, playerId);
+});
+
+// ─── ws/roomHandlers.ts: leaveRoom from a group instance ────────────────────
+
+test("leaveRoom from a group instance leaves the instance but keeps the socket bound to the group", () => {
+  const anaWs = recordingSocket();
+  const { group } = groupService.createGroup(anaWs, { accountId: "acc-ana", username: "Ana" });
+  groupHandlers.createInstance(anaWs, { type: "create_instance", gameType: "impostor" }, clients.get(anaWs));
+  const room = [...rooms.values()][0];
+  const betoWs = recordingSocket();
+  const { playerId: betoId } = groupService.joinGroup(betoWs, { code: group.code, accountId: "acc-beto", username: "Beto" });
+  groupHandlers.joinInstance(betoWs, { type: "join_instance", roomCode: room.code }, clients.get(betoWs));
+
+  roomHandlers.leaveRoom(betoWs, { type: "leave_room" }, clients.get(betoWs));
+
+  assert.ok(!room.players.some((p: any) => p.id === betoId));
+  assert.deepEqual(clients.get(betoWs), { groupCode: group.code, roomCode: null, playerId: betoId, accountId: "acc-beto" });
+
+  // The group membership still follows the socket's lifecycle: closing it
+  // marks the member offline instead of leaving them "online" forever.
+  handleDisconnect(betoWs);
+  assert.equal(group.members.find((m: any) => m.id === betoId).online, false);
+});
+
+// ─── ws/handlers.ts: handleDisconnect socket bookkeeping ────────────────────
+// activeSockets/accountSockets used to only ever be written, so every closed
+// socket stayed referenced from them for the life of the process.
+
+test("handleDisconnect drops the closing socket from activeSockets and accountSockets", () => {
+  const ws = recordingSocket();
+  const { room, playerId } = roomService.createRoom(ws, { accountId: "acc-ana", username: "Ana", gameType: "impostor" });
+  roomService.joinRoom(fakeSocket(), { code: room.code, accountId: "acc-beto", username: "Beto" });
+
+  handleDisconnect(ws);
+
+  assert.equal(activeSockets.has(playerId), false);
+  assert.equal([...accountSockets.values()].includes(ws), false);
+  assert.equal(accountSockets.size, 1, "Beto's socket is still open and stays tracked");
+});
+
+test("a stale socket's late close leaves the newer socket's entries alone", () => {
+  const oldWs = recordingSocket();
+  const { room, playerId } = roomService.createRoom(oldWs, { accountId: "acc-ana", username: "Ana", gameType: "impostor" });
+  const newWs = recordingSocket();
+  roomService.rejoinRoom(newWs, { roomCode: room.code, accountId: "acc-ana" });
+
+  handleDisconnect(oldWs);
+
+  assert.equal(activeSockets.get(playerId), newWs);
+  assert.equal(accountSockets.get(`${room.code}:acc-ana`), newWs);
 });

@@ -92,6 +92,8 @@ test("repeated disconnects within the grace period only ever end the turn once, 
 
 // ─── scheduleOfflineKick: the shared auto-kick skeleton ─────────────────────
 
+let kickSeq = 0;
+
 function kickSetup(overrides: Record<string, unknown> = {}) {
   const kicked: string[] = [];
   const container = {
@@ -100,7 +102,9 @@ function kickSetup(overrides: Record<string, unknown> = {}) {
       { id: "b", online: true },
     ],
   };
+  kickSeq += 1;
   scheduleOfflineKick({
+    key: `test:${kickSeq}`,
     timeoutMs: 1000,
     getContainer: () => container,
     getEntry: (c: any) => c.entries.find((e: any) => e.id === "a"),
@@ -156,6 +160,58 @@ test("schedulePlayerKick removes a player who stays offline from a standalone ro
 
   assert.equal(
     room.players.some((p: any) => p.id === betoId),
+    false,
+  );
+});
+
+// Disconnect → reconnect → disconnect again at 55s: the first countdown used
+// to stay armed (nothing tracked or cleared it), so it fired at 60s and
+// kicked a player who had only been offline for 5s this time around.
+test("schedulePlayerKick restarts the countdown when the player drops again after reconnecting", (t: any) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { room } = roomService.createRoom(fakeSocket(), { accountId: "acc-ana", username: "Ana", gameType: "impostor" });
+  const { playerId: betoId } = roomService.joinRoom(fakeSocket(), { code: room.code, accountId: "acc-beto", username: "Beto" });
+  const beto = room.players.find((p: any) => p.id === betoId);
+
+  beto.online = false;
+  roomHandlers.schedulePlayerKick(room.code, betoId);
+  t.mock.timers.tick(10_000);
+  beto.online = true;
+  t.mock.timers.tick(45_000);
+  beto.online = false;
+  roomHandlers.schedulePlayerKick(room.code, betoId);
+
+  t.mock.timers.tick(5_000);
+  assert.ok(
+    room.players.some((p: any) => p.id === betoId),
+    "only 5s offline this time — the stale first countdown must not kick",
+  );
+  t.mock.timers.tick(PLAYER_OFFLINE_TIMEOUT_MS);
+  assert.equal(
+    room.players.some((p: any) => p.id === betoId),
+    false,
+  );
+});
+
+test("scheduleGroupMemberKick restarts the countdown when the member drops again after reconnecting", (t: any) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const { group } = groupService.createGroup(fakeSocket(), { accountId: "acc-ana", username: "Ana" });
+  const { playerId: betoId } = groupService.joinGroup(fakeSocket(), { code: group.code, accountId: "acc-beto", username: "Beto" });
+  const beto = group.members.find((m: any) => m.id === betoId);
+
+  beto.online = false;
+  groupHandlers.scheduleGroupMemberKick(group.code, betoId);
+  t.mock.timers.tick(10_000);
+  beto.online = true;
+  t.mock.timers.tick(45_000);
+  beto.online = false;
+  groupHandlers.scheduleGroupMemberKick(group.code, betoId);
+
+  t.mock.timers.tick(5_000);
+  assert.ok(group.members.some((m: any) => m.id === betoId));
+  t.mock.timers.tick(PLAYER_OFFLINE_TIMEOUT_MS);
+  assert.equal(
+    group.members.some((m: any) => m.id === betoId),
     false,
   );
 });
