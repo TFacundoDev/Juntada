@@ -15,6 +15,11 @@ export interface MultiplayerSocketServiceConfig {
   // (not a value) so the service — constructed once and never recreated —
   // always reads AuthContext's latest token instead of a stale closure.
   getAccessToken: () => string | null;
+  // Fired on close code 4000 "unauthorized" (expired/invalid JWT): must get a
+  // fresh token that getAccessToken() will then return — resolve on success,
+  // reject if the session can't be renewed. Injected (not imported) so this
+  // service stays decoupled from auth.
+  onUnauthorized?: () => Promise<unknown>;
   onOpen?: () => void;
   onMessage: (raw: string) => void;
   onClose?: () => void;
@@ -51,6 +56,7 @@ export function createMultiplayerSocketService(config: MultiplayerSocketServiceC
     getRejoinMessage,
     shouldReconnect,
     getAccessToken,
+    onUnauthorized,
     onOpen: onOpenConfig,
     onMessage,
     onClose,
@@ -83,6 +89,28 @@ export function createMultiplayerSocketService(config: MultiplayerSocketServiceC
   // socket closes before opening, the queue is dropped rather than carried
   // to the reconnect socket: callers already surface their own timeout/error.
   let pendingOnOpen: Array<(ws: WebSocket) => void> = [];
+  // One token refresh per 4000 streak: if the socket opened with the fresh
+  // token is rejected again, refreshing once more would just loop.
+  let unauthorizedRefreshUsed = false;
+
+  // Close 4000: retrying with the same token can only fail again, so instead
+  // of the backoff loop, refresh once and reconnect; otherwise give up.
+  function handleUnauthorizedClose(): void {
+    onClose?.();
+    if (!onUnauthorized || unauthorizedRefreshUsed) {
+      onReconnectFailed?.();
+      return;
+    }
+    unauthorizedRefreshUsed = true;
+    onUnauthorized().then(
+      () => {
+        if (!disposed && shouldReconnect()) connect();
+      },
+      () => {
+        if (!disposed) onReconnectFailed?.();
+      },
+    );
+  }
 
   function connect(explicitOnOpen?: (ws: WebSocket) => void): void {
     if (ws?.readyState === WebSocket.OPEN) {
@@ -117,6 +145,9 @@ export function createMultiplayerSocketService(config: MultiplayerSocketServiceC
     socket.onmessage = e => {
       if (socket !== ws) return;
       lastMessageAt = Date.now();
+      // Not on open: the server verifies the JWT after the upgrade, so "open"
+      // still precedes a 4000. A message proves the token was accepted.
+      unauthorizedRefreshUsed = false;
       onMessage(e.data);
     };
     socket.onclose = event => {
@@ -133,6 +164,10 @@ export function createMultiplayerSocketService(config: MultiplayerSocketServiceC
         return;
       }
       if (!shouldReconnect()) return;
+      if (event.code === 4000) {
+        handleUnauthorizedClose();
+        return;
+      }
       onClose?.();
       const attempt = reconnectAttempt + 1;
       reconnectAttempt = attempt;
@@ -180,6 +215,7 @@ export function createMultiplayerSocketService(config: MultiplayerSocketServiceC
     if (reconnectTimer) clearTimeout(reconnectTimer);
     reconnectTimer = null;
     reconnectAttempt = 0;
+    unauthorizedRefreshUsed = false;
   }
 
   function dispose(): void {

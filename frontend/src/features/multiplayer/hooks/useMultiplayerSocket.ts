@@ -12,7 +12,7 @@ import {
 } from "../services/multiplayerMessageHandlers";
 import { useMultiplayerSession } from "./useMultiplayerSession";
 import { useReconnectOverlay, type OverlayMode } from "./useReconnectOverlay";
-import { getAccessToken } from "../../auth/context/AuthContext";
+import { getAccessToken, refreshAccessToken } from "../../auth/context/AuthContext";
 
 // What SessionRecoveryOverlay should show, if anything — see useReconnectOverlay.
 export type { OverlayMode };
@@ -160,6 +160,7 @@ export function useMultiplayerSocket({
       getRejoinMessage: session.getRejoinMessage,
       shouldReconnect: session.readHasActiveSession,
       getAccessToken,
+      onUnauthorized: refreshAccessToken,
       onMessage: handleInboundMessage,
       onClose: overlay.onSocketClosed,
       onError: () => flashError("No se pudo conectar al servidor"),

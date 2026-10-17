@@ -295,6 +295,85 @@ describe("multiplayerSocketService", () => {
     service.dispose();
   });
 
+  describe("close code 4000 (unauthorized)", () => {
+    it("refreshes the token once via onUnauthorized and reconnects with the fresh token", async () => {
+      let token = "expired";
+      const onUnauthorized = vi.fn(async () => {
+        token = "fresh";
+      });
+      const service = createMultiplayerSocketService(makeConfig({ getAccessToken: () => token, onUnauthorized }));
+      service.connect();
+      MockWebSocket.instances[0].simulateClose(4000);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(onUnauthorized).toHaveBeenCalledTimes(1);
+      expect(MockWebSocket.instances).toHaveLength(2);
+      expect(MockWebSocket.instances[1].protocols).toEqual(["jwt.fresh"]);
+      service.dispose();
+    });
+
+    it("gives up (onReconnectFailed) when the refresh itself fails — no reconnect with the dead token", async () => {
+      const onReconnectFailed = vi.fn();
+      const onUnauthorized = vi.fn(() => Promise.reject(new Error("invalid_refresh_token")));
+      const service = createMultiplayerSocketService(makeConfig({ getAccessToken: () => "expired", onUnauthorized, onReconnectFailed }));
+      service.connect();
+      MockWebSocket.instances[0].simulateClose(4000);
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      expect(onReconnectFailed).toHaveBeenCalledTimes(1);
+      expect(MockWebSocket.instances).toHaveLength(1);
+      service.dispose();
+    });
+
+    it("a second 4000 right after the refresh stops instead of looping", async () => {
+      const onReconnectFailed = vi.fn();
+      const onUnauthorized = vi.fn(async () => {});
+      const service = createMultiplayerSocketService(makeConfig({ getAccessToken: () => "tok", onUnauthorized, onReconnectFailed }));
+      service.connect();
+      // Like the real server: the upgrade completes (open fires) and only
+      // then is the socket closed with 4000.
+      MockWebSocket.instances[0].simulateOpen();
+      MockWebSocket.instances[0].simulateClose(4000);
+      await vi.advanceTimersByTimeAsync(0);
+      MockWebSocket.instances[1].simulateOpen();
+      MockWebSocket.instances[1].simulateClose(4000);
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      expect(onUnauthorized).toHaveBeenCalledTimes(1);
+      expect(onReconnectFailed).toHaveBeenCalledTimes(1);
+      expect(MockWebSocket.instances).toHaveLength(2);
+      service.dispose();
+    });
+
+    it("without onUnauthorized it gives up right away instead of retrying the same token", async () => {
+      const onReconnectFailed = vi.fn();
+      const service = createMultiplayerSocketService(makeConfig({ getAccessToken: () => "expired", onReconnectFailed }));
+      service.connect();
+      MockWebSocket.instances[0].simulateClose(4000);
+      await vi.advanceTimersByTimeAsync(60_000);
+
+      expect(onReconnectFailed).toHaveBeenCalledTimes(1);
+      expect(MockWebSocket.instances).toHaveLength(1);
+      service.dispose();
+    });
+
+    it("a socket the server accepted (sent a message) earns a fresh refresh attempt on a later 4000", async () => {
+      const onUnauthorized = vi.fn(async () => {});
+      const service = createMultiplayerSocketService(makeConfig({ getAccessToken: () => "tok", onUnauthorized }));
+      service.connect();
+      MockWebSocket.instances[0].simulateClose(4000);
+      await vi.advanceTimersByTimeAsync(0);
+      MockWebSocket.instances[1].simulateOpen();
+      MockWebSocket.instances[1].simulateMessage('{"type":"pong"}');
+      MockWebSocket.instances[1].simulateClose(4000);
+      await vi.advanceTimersByTimeAsync(0);
+
+      expect(onUnauthorized).toHaveBeenCalledTimes(2);
+      expect(MockWebSocket.instances).toHaveLength(3);
+      service.dispose();
+    });
+  });
+
   it("imports nothing from react", async () => {
     const [fs, path] = await Promise.all([import("node:fs/promises"), import("node:path")]);
     const filePath = path.join(__dirname, "multiplayerSocketService.ts");

@@ -17,10 +17,27 @@ export function getAccessToken(): string | null {
   return accessTokenRef.current;
 }
 
+// Set by AuthProvider while mounted. Lets the WS layer renew an access token
+// the server rejected at handshake (close 4000) without depending on React.
+const socketRefreshRef: { current: (() => Promise<string>) | null } = { current: null };
+
+export function refreshAccessToken(): Promise<string> {
+  return socketRefreshRef.current ? socketRefreshRef.current() : Promise.reject(new Error("AuthProvider not mounted"));
+}
+
+// 401 from /auth/refresh: the refresh token expired or was revoked — the
+// session is gone, as opposed to a network error or 5xx that may recover.
+function isSessionDead(err: unknown): boolean {
+  return err instanceof authApi.AuthApiError && err.status === 401;
+}
+
 // Margen antes de que el access token venza para disparar el refresh
 // silencioso — no justo al filo, para no perder la ventana si el timer del
 // navegador se atrasa un poco (tabs en background lo throttlean).
 const REFRESH_MARGIN_SECONDS = 60;
+// Espera antes de reintentar un refresh programado que falló sin que el
+// backend diga que la sesión murió (sin red, 5xx).
+const REFRESH_RETRY_SECONDS = 30;
 
 interface AuthContextValue {
   user: SelfUser | null;
@@ -58,12 +75,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // dos perdería la carrera contra el otro.
   const refreshInFlightRef = useRef<Promise<string> | null>(null);
 
+  // Un refresh programado puede seguir en vuelo cuando su schedule ya no es
+  // el vigente (logout, o login/refresh que programó otro). Cada clear sube
+  // la generación, y el refresh viejo la compara antes de reintentar o
+  // desloguear, para no rearmar un timer huérfano.
+  const scheduleGenRef = useRef(0);
+  // Sube en cada clearSession: un refresh que resuelve después de un logout
+  // no debe volver a guardar un token para una sesión que ya no existe.
+  const sessionEpochRef = useRef(0);
+
   const clearRefreshTimer = useCallback(() => {
+    scheduleGenRef.current++;
     if (refreshTimerRef.current) {
       clearTimeout(refreshTimerRef.current);
       refreshTimerRef.current = null;
     }
   }, []);
+
+  // Deja la sesión local en "deslogueado" — lo comparten logout() y el
+  // refresh programado cuando el backend da la sesión por muerta.
+  const clearSession = useCallback(() => {
+    sessionEpochRef.current++;
+    clearRefreshTimer();
+    setAccessToken(null);
+    setUser(null);
+  }, [setAccessToken, clearRefreshTimer]);
 
   // Programa el próximo refresh automático `REFRESH_MARGIN_SECONDS` antes de
   // que el access token actual venza — usado tras cada login/register/
@@ -71,9 +107,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const scheduleRefresh = useCallback(
     (expiresIn: number) => {
       clearRefreshTimer();
-      refreshTimerRef.current = setTimeout(() => void doRefreshRef.current(), Math.max(0, expiresIn - REFRESH_MARGIN_SECONDS) * 1000);
+      const generation = scheduleGenRef.current;
+      const runAfter = (delayMs: number) => {
+        refreshTimerRef.current = setTimeout(() => {
+          doRefreshRef.current().catch(err => {
+            if (generation !== scheduleGenRef.current) return;
+            // Seguir "logueado" con un access token muerto solo rompe más tarde.
+            if (isSessionDead(err)) clearSession();
+            // Red caída o 5xx: no prueba que la sesión haya muerto; reintentar.
+            else runAfter(REFRESH_RETRY_SECONDS * 1000);
+          });
+        }, delayMs);
+      };
+      runAfter(Math.max(0, expiresIn - REFRESH_MARGIN_SECONDS) * 1000);
     },
-    [clearRefreshTimer],
+    [clearRefreshTimer, clearSession],
   );
 
   // Ref (no useCallback) porque scheduleRefresh se define antes que
@@ -86,9 +134,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // reactivo de 401 (registrado más abajo) lo llaman por igual.
   const doRefresh = useCallback((): Promise<string> => {
     if (refreshInFlightRef.current) return refreshInFlightRef.current;
+    const epoch = sessionEpochRef.current;
     const promise = (async () => {
       try {
         const { accessToken: token, expiresIn } = await authApi.refresh();
+        if (epoch !== sessionEpochRef.current) throw new Error("session ended during refresh");
         setAccessToken(token);
         scheduleRefresh(expiresIn);
         return token;
@@ -109,6 +159,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     authApi.registerUnauthorizedHandler(doRefresh);
     return () => authApi.registerUnauthorizedHandler(null);
   }, [doRefresh]);
+
+  // Same refresh for the WS layer (see refreshAccessToken above). Unlike the
+  // HTTP retry, a 401 here ends the local session: the socket has no other
+  // request left whose failure would surface it.
+  useEffect(() => {
+    socketRefreshRef.current = () =>
+      doRefresh().catch((err: unknown) => {
+        if (isSessionDead(err)) clearSession();
+        throw err;
+      });
+    return () => {
+      socketRefreshRef.current = null;
+    };
+  }, [doRefresh, clearSession]);
 
   // Boot: try a silent refresh (the httpOnly cookie travels automatically).
   // Success means a valid session persisted across a reload — fetch the
@@ -165,11 +229,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await authApi.logout();
     } finally {
-      clearRefreshTimer();
-      setAccessToken(null);
-      setUser(null);
+      clearSession();
     }
-  }, [setAccessToken, clearRefreshTimer]);
+  }, [clearSession]);
 
   const updateProfile = useCallback(async (payload: authApi.UpdateProfilePayload): Promise<{ ok: true } | { ok: false; error: string }> => {
     if (!accessTokenRef.current) return { ok: false, error: "not_authenticated" };

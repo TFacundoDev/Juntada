@@ -1,7 +1,7 @@
 import { StrictMode } from "react";
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, act } from "@testing-library/react";
-import { AuthProvider, useAuth } from "./AuthContext";
+import { AuthProvider, useAuth, refreshAccessToken, getAccessToken } from "./AuthContext";
 
 function Probe() {
   const { user, loading, accessToken } = useAuth();
@@ -89,6 +89,141 @@ describe("AuthProvider — boot-time silent refresh", () => {
     );
 
     await waitFor(() => expect(screen.getByText("logged-out")).toBeInTheDocument());
+    vi.unstubAllGlobals();
+  });
+
+  // expiresIn 61 → el refresh programado corre 1s después del boot (margen de 60s).
+  function bootThenScheduledRefresh(secondRefresh: () => Response | Promise<Response>) {
+    let refreshCalls = 0;
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url.includes("/auth/refresh")) {
+        refreshCalls++;
+        if (refreshCalls === 1) return { ok: true, status: 200, json: async () => ({ accessToken: "tok-1", expiresIn: 61 }) } as Response;
+        return secondRefresh();
+      }
+      if (url.includes("/auth/logout")) return { ok: true, status: 204, json: async () => ({}) } as Response;
+      if (url.includes("/me")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ user: { id: "u1", username: "Ana", email: "a@a.com", firstName: "Ana", lastName: "L" } }),
+        } as Response;
+      }
+      throw new Error(`unexpected fetch ${url}`);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    return { refreshCount: () => refreshCalls };
+  }
+
+  test("si el refresh programado recibe 401 (sesión revocada/vencida), queda deslogueado", async () => {
+    const { refreshCount } = bootThenScheduledRefresh(
+      () => ({ ok: false, status: 401, json: async () => ({ error: "invalid_refresh_token" }) }) as Response,
+    );
+
+    const { unmount } = render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText("logged-in:Ana:tok-1")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("logged-out")).toBeInTheDocument(), { timeout: 3000 });
+    expect(refreshCount()).toBe(2);
+    unmount();
+    vi.unstubAllGlobals();
+  });
+
+  test("si el refresh programado falla por red, no desloguea (se reintenta más tarde)", async () => {
+    const { refreshCount } = bootThenScheduledRefresh(() => {
+      throw new TypeError("Failed to fetch");
+    });
+
+    const { unmount } = render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText("logged-in:Ana:tok-1")).toBeInTheDocument());
+    await waitFor(() => expect(refreshCount()).toBe(2), { timeout: 3000 });
+    // Le damos una vuelta al event loop para que el rechazo se procese.
+    await act(async () => {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    });
+    expect(screen.getByText("logged-in:Ana:tok-1")).toBeInTheDocument();
+    unmount();
+    vi.unstubAllGlobals();
+  });
+
+  describe("logout mientras el refresh programado está en vuelo", () => {
+    function LogoutProbe() {
+      const { user, logout } = useAuth();
+      return (
+        <div>
+          <button onClick={() => void logout()}>salir</button>
+          <span>{user ? "logged-in" : "logged-out"}</span>
+        </div>
+      );
+    }
+
+    async function logoutDuringScheduledRefresh(settle: (release: { ok: (r: Response) => void; fail: (e: unknown) => void }) => void) {
+      let release!: { ok: (r: Response) => void; fail: (e: unknown) => void };
+      const { refreshCount } = bootThenScheduledRefresh(() => new Promise<Response>((ok, fail) => (release = { ok, fail })));
+      const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+      const { unmount } = render(
+        <AuthProvider>
+          <LogoutProbe />
+        </AuthProvider>,
+      );
+      await waitFor(() => expect(screen.getByText("logged-in")).toBeInTheDocument());
+      await waitFor(() => expect(refreshCount()).toBe(2), { timeout: 3000 });
+      await act(async () => {
+        screen.getByText("salir").click();
+      });
+      expect(screen.getByText("logged-out")).toBeInTheDocument();
+      await act(async () => {
+        settle(release);
+        await new Promise(resolve => setTimeout(resolve, 50));
+      });
+      return { setTimeoutSpy, unmount };
+    }
+
+    test("si después falla por red, no rearma el reintento ni guarda token", async () => {
+      const { setTimeoutSpy, unmount } = await logoutDuringScheduledRefresh(r => r.fail(new TypeError("Failed to fetch")));
+      expect(setTimeoutSpy.mock.calls.some(([, delay]) => delay === 30_000)).toBe(false);
+      expect(getAccessToken()).toBeNull();
+      expect(screen.getByText("logged-out")).toBeInTheDocument();
+      unmount();
+      vi.unstubAllGlobals();
+    });
+
+    test("si después resuelve bien, el token tardío no revive la sesión", async () => {
+      const { setTimeoutSpy, unmount } = await logoutDuringScheduledRefresh(r =>
+        r.ok({ ok: true, status: 200, json: async () => ({ accessToken: "tok-late", expiresIn: 900 }) } as Response),
+      );
+      expect(getAccessToken()).toBeNull();
+      expect(setTimeoutSpy.mock.calls.some(([, delay]) => delay === 840_000)).toBe(false);
+      unmount();
+      vi.unstubAllGlobals();
+    });
+  });
+
+  test("refreshAccessToken() (usado por el WS ante close 4000) rechaza y desloguea si el refresh da 401", async () => {
+    bootThenScheduledRefresh(() => ({ ok: false, status: 401, json: async () => ({ error: "invalid_refresh_token" }) }) as Response);
+
+    const { unmount } = render(
+      <AuthProvider>
+        <Probe />
+      </AuthProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByText("logged-in:Ana:tok-1")).toBeInTheDocument());
+    await act(async () => {
+      await expect(refreshAccessToken()).rejects.toThrow("invalid_refresh_token");
+    });
+    expect(screen.getByText("logged-out")).toBeInTheDocument();
+    unmount();
+    await expect(refreshAccessToken()).rejects.toThrow("AuthProvider not mounted");
     vi.unstubAllGlobals();
   });
 
