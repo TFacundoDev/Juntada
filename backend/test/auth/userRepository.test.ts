@@ -1,6 +1,74 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const { isUniqueViolation } = require("../../src/auth/repository/userRepository");
+const { users, credentials } = require("../../src/db/schema");
+
+// No live Postgres in this environment (see test/db/client.test.ts): getDb()
+// is swapped for an in-memory fake BEFORE userRepository is first required,
+// because the repository destructures getDb at load time. The fake mimics
+// only what createUser uses — insert().values()[.returning()] and
+// transaction() — with Postgres semantics: writes on `db` commit right away,
+// writes on a transaction's `tx` commit only if the callback resolves.
+type Row = Record<string, unknown>;
+interface FakeDb {
+  committed: Map<unknown, Row[]>;
+  failOn: unknown;
+  insert: (table: unknown) => { values: (v: Row) => Promise<Row[]> & { returning: () => Promise<Row[]> } };
+  transaction: <T>(cb: (tx: FakeDb) => Promise<T>) => Promise<T>;
+}
+
+function createFakeDb(failOn: unknown): FakeDb {
+  const committed = new Map<unknown, Row[]>();
+  const writeTo = (store: Map<unknown, Row[]>) => (table: unknown) => ({
+    values(v: Row) {
+      const result = (async (): Promise<Row[]> => {
+        if (table === failOn) throw new Error("simulated insert failure");
+        const row = { id: `id-${(store.get(table)?.length ?? 0) + 1}`, ...v };
+        store.set(table, [...(store.get(table) ?? []), row]);
+        return [row];
+      })();
+      return Object.assign(result, { returning: () => result });
+    },
+  });
+  const db: FakeDb = {
+    committed,
+    failOn,
+    insert: writeTo(committed),
+    async transaction(cb) {
+      const pending = new Map<unknown, Row[]>();
+      const result = await cb({ ...db, insert: writeTo(pending) });
+      for (const [table, rows] of pending) committed.set(table, [...(committed.get(table) ?? []), ...rows]);
+      return result;
+    },
+  };
+  return db;
+}
+
+let fakeDb: FakeDb = createFakeDb(null);
+require("../../src/db/client").getDb = () => fakeDb;
+
+const { userRepository, isUniqueViolation } = require("../../src/auth/repository/userRepository");
+
+const newUser = {
+  username: "ana",
+  email: "ana@example.com",
+  firstName: "Ana",
+  lastName: "Pérez",
+  passwordHash: "hash",
+};
+
+test("createUser: si falla el insert de credenciales no queda un usuario huérfano", async () => {
+  fakeDb = createFakeDb(credentials);
+  await assert.rejects(userRepository.createUser(newUser), /simulated insert failure/);
+  assert.equal(fakeDb.committed.get(users)?.length ?? 0, 0);
+});
+
+test("createUser: el camino feliz persiste el usuario y sus credenciales", async () => {
+  fakeDb = createFakeDb(null);
+  const user = await userRepository.createUser(newUser);
+  assert.equal(user.username, "ana");
+  assert.equal(fakeDb.committed.get(users)?.length, 1);
+  assert.equal(fakeDb.committed.get(credentials)?.[0]?.userId, user.id);
+});
 
 // Error tal como lo devuelve el driver `postgres` cuando falla un UNIQUE.
 function pgUniqueViolation(constraint: string) {

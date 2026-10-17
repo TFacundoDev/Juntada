@@ -57,21 +57,27 @@ function toUserRecord(row: typeof users.$inferSelect): UserRecord {
 async function createUser(input: CreateUserInput): Promise<UserRecord> {
   const db = getDb();
   try {
-    const [row] = await db
-      .insert(users)
-      .values({
-        username: input.username,
-        email: input.email,
-        firstName: input.firstName,
-        lastName: input.lastName,
-      })
-      .returning();
+    // One transaction: if the credentials insert fails, the users row must not
+    // survive — it would hold the username/email while login (innerJoin on
+    // credentials in findByIdentifier) could never find it.
+    const row = await db.transaction(async tx => {
+      const [created] = await tx
+        .insert(users)
+        .values({
+          username: input.username,
+          email: input.email,
+          firstName: input.firstName,
+          lastName: input.lastName,
+        })
+        .returning();
 
-    await db.insert(credentials).values({
-      userId: row.id,
-      provider: "password",
-      passwordHash: input.passwordHash,
-      algorithm: "argon2id",
+      await tx.insert(credentials).values({
+        userId: created.id,
+        provider: "password",
+        passwordHash: input.passwordHash,
+        algorithm: "argon2id",
+      });
+      return created;
     });
 
     return toUserRecord(row);
