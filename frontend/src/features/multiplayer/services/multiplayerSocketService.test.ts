@@ -38,6 +38,71 @@ describe("multiplayerSocketService", () => {
     service.dispose();
   });
 
+  it("connect() while the socket is still CONNECTING reuses it — one socket, and the explicit onOpen runs once it opens", () => {
+    const getRejoinMessage = vi.fn(() => ({ type: "rejoin", roomCode: "ABCD" }));
+    const service = createMultiplayerSocketService(makeConfig({ getRejoinMessage }));
+    service.connect();
+    const onOpen = vi.fn();
+    service.connect(onOpen);
+    expect(MockWebSocket.instances).toHaveLength(1);
+    expect(onOpen).not.toHaveBeenCalled();
+
+    MockWebSocket.instances[0].simulateOpen();
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(onOpen).toHaveBeenCalledWith(MockWebSocket.instances[0]);
+    // The explicit onOpen takes the place of the default rejoin, same as a
+    // single connect(onOpen) call would.
+    expect(getRejoinMessage).not.toHaveBeenCalled();
+    service.dispose();
+  });
+
+  it("queues every explicit onOpen passed while CONNECTING and runs them in call order on the one socket", () => {
+    const service = createMultiplayerSocketService(makeConfig());
+    service.connect(ws => ws.send("join"));
+    service.connect(ws => ws.send("preview"));
+    expect(MockWebSocket.instances).toHaveLength(1);
+
+    MockWebSocket.instances[0].simulateOpen();
+    expect(MockWebSocket.instances[0].sent).toEqual(["join", "preview"]);
+    service.dispose();
+  });
+
+  it("drops queued onOpen callbacks when the socket closes before opening — they never run on the reconnect socket", () => {
+    const onOpen = vi.fn();
+    const service = createMultiplayerSocketService(makeConfig());
+    service.connect(onOpen);
+    MockWebSocket.instances[0].simulateClose();
+    vi.runOnlyPendingTimers();
+    expect(MockWebSocket.instances).toHaveLength(2);
+
+    MockWebSocket.instances[1].simulateOpen();
+    expect(onOpen).not.toHaveBeenCalled();
+    service.dispose();
+  });
+
+  it("ignores close/message events from a socket that is no longer the current one", () => {
+    const onClose = vi.fn();
+    const onMessage = vi.fn();
+    const onReconnectAttempt = vi.fn();
+    const service = createMultiplayerSocketService(makeConfig({ onClose, onMessage, onReconnectAttempt }));
+    service.connect();
+    const stale = MockWebSocket.instances[0];
+    stale.simulateOpen();
+    // Still mid-close (CLOSING) when a fresh connect() replaces it.
+    stale.readyState = MockWebSocket.CLOSING;
+    service.connect();
+    expect(MockWebSocket.instances).toHaveLength(2);
+
+    stale.simulateMessage({ type: "state" });
+    stale.simulateClose();
+    expect(onMessage).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(onReconnectAttempt).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(60_000);
+    expect(MockWebSocket.instances).toHaveLength(2);
+    service.dispose();
+  });
+
   it("sends the default rejoin message from getRejoinMessage() on open when no explicit onOpen is given", () => {
     const getRejoinMessage = vi.fn(() => ({ type: "rejoin", roomCode: "ABCD", playerId: "p1" }));
     const service = createMultiplayerSocketService(makeConfig({ getRejoinMessage }));

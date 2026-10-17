@@ -74,30 +74,54 @@ export function createMultiplayerSocketService(config: MultiplayerSocketServiceC
   // Guards against dispose()'s own ws.close() re-entering onclose and
   // scheduling a fresh reconnect right after teardown.
   let disposed = false;
+  // Explicit onOpen callbacks queued for the socket currently being opened.
+  // Kept outside the socket's own closure so a connect(onOpen) that arrives
+  // while it's still CONNECTING joins that in-flight socket instead of
+  // opening a second one (which the server would treat as a second session
+  // and evict with 4001). All of them run, in call order, once it opens — a
+  // join followed by a room-code preview must both reach the server. If the
+  // socket closes before opening, the queue is dropped rather than carried
+  // to the reconnect socket: callers already surface their own timeout/error.
+  let pendingOnOpen: Array<(ws: WebSocket) => void> = [];
 
   function connect(explicitOnOpen?: (ws: WebSocket) => void): void {
     if (ws?.readyState === WebSocket.OPEN) {
       explicitOnOpen?.(ws);
       return;
     }
+    if (ws?.readyState === WebSocket.CONNECTING) {
+      if (explicitOnOpen) pendingOnOpen.push(explicitOnOpen);
+      return;
+    }
     const token = getAccessToken();
     const socket = token ? new WebSocket(WS_URL, [`jwt.${token}`]) : new WebSocket(WS_URL);
     ws = socket;
+    pendingOnOpen = explicitOnOpen ? [explicitOnOpen] : [];
+    // Every handler below ignores events from a socket that's been replaced
+    // (e.g. a CLOSING one superseded by a fresh connect()) — otherwise its
+    // late close would bump reconnectAttempt and schedule a duplicate socket.
     socket.onopen = () => {
+      if (socket !== ws) return;
       lastMessageAt = Date.now();
       onOpenConfig?.();
-      if (explicitOnOpen) explicitOnOpen(socket);
+      const queued = pendingOnOpen;
+      pendingOnOpen = [];
+      // Any explicit callback replaces the default rejoin (e.g. the QR
+      // auto-join sends join_room itself).
+      if (queued.length > 0) queued.forEach(cb => cb(socket));
       else {
         const rejoinMessage = getRejoinMessage();
         if (rejoinMessage) socket.send(JSON.stringify(rejoinMessage));
       }
     };
     socket.onmessage = e => {
+      if (socket !== ws) return;
       lastMessageAt = Date.now();
       onMessage(e.data);
     };
     socket.onclose = event => {
-      if (disposed) return;
+      if (disposed || socket !== ws) return;
+      pendingOnOpen = [];
       // 4001 "session_replaced" — a newer device authenticated as the same
       // account and took over the seat (see design's multi-device eviction
       // policy). This is a deliberate takeover, not a dropped connection:
@@ -121,7 +145,9 @@ export function createMultiplayerSocketService(config: MultiplayerSocketServiceC
         if (shouldReconnect()) connect();
       }, reconnectDelayMs(attempt));
     };
-    socket.onerror = () => onError?.();
+    socket.onerror = () => {
+      if (socket === ws) onError?.();
+    };
   }
 
   function send(msg: unknown): boolean {
@@ -158,6 +184,7 @@ export function createMultiplayerSocketService(config: MultiplayerSocketServiceC
 
   function dispose(): void {
     disposed = true;
+    pendingOnOpen = [];
     ws?.close();
     ws = null;
     if (reconnectTimer) clearTimeout(reconnectTimer);
