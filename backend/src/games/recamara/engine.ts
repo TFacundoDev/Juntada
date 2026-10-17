@@ -29,6 +29,7 @@ import { ROOM_PHASE, type Room } from "@juntada/shared-types";
 import { escapeHtml } from "@juntada/core-utils";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import {
+  canFireAt,
   canUseItem,
   createInitialState,
   dropPlayer,
@@ -156,10 +157,12 @@ function maybeAdvance(room: Room): void {
     if (room.players.some(p => p.id === roomId)) return;
     if ((r.state.players.find(p => p.id === engineId)?.lives ?? 0) <= 0) return;
     const name = r.state.players.find(p => p.id === engineId)?.name ?? "?";
-    const { state, winner } = dropPlayer(r.state, engineId);
+    const playersBefore: Player[] = r.state.players;
+    const { state, winner, skippedIds } = dropPlayer(r.state, engineId);
     r.state = state;
     r.readyForDuel = r.readyForDuel.filter(id => id !== roomId);
     addLog(r, { text: `<b>${escapeHtml(name)}</b> salió de la partida.` });
+    skippedIds.forEach(id => addLog(r, describeSkippedTurn(id, nameOf(playersBefore))));
     if (winner && room.phase === PHASE.PLAYING) {
       r.winnerRoomId = roomIdFor(r, winner.id);
       room.phase = ROOM_PHASE.RESULT;
@@ -183,7 +186,8 @@ function fire(room: Room, playerId: string, payload: Record<string, unknown>): {
   const targetRoomId = payload.targetId;
   if (typeof targetRoomId !== "string") return { handled: false };
   const targetEngineId = r.seatOrder.indexOf(targetRoomId);
-  if (targetEngineId === -1) return { handled: false };
+  // A seat that's already out (eliminated or left) — see canFireAt.
+  if (targetEngineId === -1 || !canFireAt(r.state, targetEngineId)) return { handled: false };
 
   const playersBefore: Player[] = r.state.players;
   const result = fireShot(r.state, targetEngineId);

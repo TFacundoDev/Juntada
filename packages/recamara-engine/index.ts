@@ -45,7 +45,7 @@ export interface Player {
   lives: number;
   items: ItemKind[];
   // Set by 🔒 — cleared (and the turn skipped) the next time turn
-  // resolution would land on this player, see fireShot's skip loop below.
+  // resolution would land on this player, see passTurn below.
   cuffed?: boolean;
   // Exactly which items (0..ITEMS_PER_RELOAD) the most recent reload
   // actually granted this player — see reloadIfNeeded. An inventory already
@@ -173,17 +173,44 @@ function nextAliveTurnPos(fromPos: number, dir: 1 | -1, order: number[], players
   return fromPos;
 }
 
+// Hands the turn to the next player alive. A cuffed player's turn never
+// actually happens — clear the cuff and keep advancing past them. Bounded
+// by order.length so an (unreachable in practice) all-cuffed table can't
+// loop forever. Shared by fireShot and dropPlayer so both pass the turn
+// under the exact same rules.
+function passTurn(
+  state: Pick<GameState, "turnPos" | "direction" | "order">,
+  players: Player[],
+): { turnPos: number; players: Player[]; skippedIds: number[] } {
+  let turnPos = nextAliveTurnPos(state.turnPos, state.direction, state.order, players);
+  let finalPlayers = players;
+  const skippedIds: number[] = [];
+  for (let i = 0; i < state.order.length; i++) {
+    const landedId = state.order[turnPos];
+    const landed = finalPlayers.find(p => p.id === landedId);
+    if (!landed?.cuffed) break;
+    skippedIds.push(landedId);
+    finalPlayers = finalPlayers.map(p => (p.id === landedId ? { ...p, cuffed: false } : p));
+    turnPos = nextAliveTurnPos(turnPos, state.direction, state.order, finalPlayers);
+  }
+  return { turnPos, players: finalPlayers, skippedIds };
+}
+
 // A seat whose player left the match (walked out with "Volver", or got
 // removed from the room): out of the duel like an elimination, so the turn
-// never lands on them again. If it was their turn it passes to the next one
-// alive; with a single survivor left, that one wins.
-export function dropPlayer(state: GameState, playerId: number): { state: GameState; winner: Player | null } {
+// never lands on them again. If it was their turn it passes on exactly like
+// after a shot (cuffs skipped, their 🪚 and 🧤-this-turn gone with them);
+// with a single survivor left, that one wins.
+export function dropPlayer(state: GameState, playerId: number): { state: GameState; winner: Player | null; skippedIds: number[] } {
   const players = state.players.map(p => (p.id === playerId ? { ...p, lives: 0, items: [], cuffed: false } : p));
   const alive = players.filter(p => p.lives > 0);
+  const winner = alive.length === 1 ? alive[0] : null;
   const wasTurn = state.order[state.turnPos] === playerId;
-  const turnPos = wasTurn ? nextAliveTurnPos(state.turnPos, state.direction, state.order, players) : state.turnPos;
-  const next = { ...state, players, turnPos, stealUsedThisTurn: wasTurn ? false : state.stealUsedThisTurn };
-  return { state: next, winner: alive.length === 1 ? alive[0] : null };
+  // Game over (same as fireShot): no turn to pass, so no cuff to skip.
+  if (!wasTurn || winner) return { state: { ...state, players }, winner, skippedIds: [] };
+  const passed = passTurn(state, players);
+  const next = { ...state, players: passed.players, turnPos: passed.turnPos, sawedOff: false, stealUsedThisTurn: false };
+  return { state: next, winner, skippedIds: passed.skippedIds };
 }
 
 // Bumps the oldest items off the front once the total would exceed
@@ -234,7 +261,16 @@ export interface FireResult {
   skippedIds: number[];
 }
 
+// Only a player still in the duel can be shot — the UI only ever offers
+// those, and the online engine checks this before applying a client's
+// `fire` (a modified client could otherwise waste the bullet on an empty
+// seat and pass the turn). Same check-first contract as canUseItem.
+export function canFireAt(state: Pick<GameState, "players">, targetId: number): boolean {
+  return state.players.some(p => p.id === targetId && p.lives > 0);
+}
+
 export function fireShot(state: GameState, targetId: number): FireResult {
+  if (!canFireAt(state, targetId)) throw new Error(`recamara: can't fire at ${targetId} (check canFireAt first)`);
   const shooter = currentPlayer(state);
   const shell = state.shells[state.idx];
   const damage = shell.kind === "live" ? (state.sawedOff ? 2 : 1) : 0;
@@ -261,32 +297,16 @@ export function fireShot(state: GameState, targetId: number): FireResult {
 
   const reload = reloadIfNeeded(shells, players);
   const keepsTurn = targetId === shooter.id && shell.kind === "blank";
-  let turnPos = keepsTurn ? state.turnPos : nextAliveTurnPos(state.turnPos, state.direction, state.order, reload.players);
-  let finalPlayers = reload.players;
-  const skippedIds: number[] = [];
-
-  // A cuffed player's turn never actually happens — clear the cuff and keep
-  // advancing past them. Bounded by order.length so an (unreachable in
-  // practice) all-cuffed table can't loop forever.
-  if (!keepsTurn) {
-    for (let i = 0; i < state.order.length; i++) {
-      const landedId = state.order[turnPos];
-      const landed = finalPlayers.find(p => p.id === landedId);
-      if (!landed?.cuffed) break;
-      skippedIds.push(landedId);
-      finalPlayers = finalPlayers.map(p => (p.id === landedId ? { ...p, cuffed: false } : p));
-      turnPos = nextAliveTurnPos(turnPos, state.direction, state.order, finalPlayers);
-    }
-  }
+  const passed = keepsTurn ? { turnPos: state.turnPos, players: reload.players, skippedIds: [] } : passTurn(state, reload.players);
 
   return {
     state: {
       ...state,
-      players: finalPlayers,
+      players: passed.players,
       shells: reload.shells,
       idx: reload.idx,
       sawedOff: false,
-      turnPos,
+      turnPos: passed.turnPos,
       stealUsedThisTurn: keepsTurn ? state.stealUsedThisTurn : false,
     },
     shooterId: shooter.id,
@@ -296,7 +316,7 @@ export function fireShot(state: GameState, targetId: number): FireResult {
     reloaded: reload.reloaded,
     gameOver: false,
     winner: null,
-    skippedIds,
+    skippedIds: passed.skippedIds,
   };
 }
 
@@ -384,7 +404,9 @@ export function useItem(state: GameState, item: ItemKind, options?: UseItemOptio
       if (state.stealUsedThisTurn) throw new Error("recamara: only one 🧤 per turn (check canUseItem first)");
       // Once it's used — even with nothing to steal — this turn's steal is spent.
       const after = { ...state, stealUsedThisTurn: true };
-      const others = state.players.filter(p => p.id !== player.id && stealableItems(p).length > 0);
+      // Only from someone still in the duel — an eliminated player's leftover
+      // items are out of play (the UI only ever offers living rivals).
+      const others = state.players.filter(p => p.id !== player.id && p.lives > 0 && stealableItems(p).length > 0);
       if (others.length === 0) {
         return { state: { ...after, players: consumeItem(state, player.id, item) }, playerId: player.id, item, victimId: null };
       }

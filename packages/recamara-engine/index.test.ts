@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   dropPlayer,
   buildShells,
+  canFireAt,
   canUseItem,
   createInitialState,
   describeFireOutcome,
@@ -67,6 +68,16 @@ describe("fireShot", () => {
     const result = fireShot(state, state.players[2].id);
     expect(result.skippedIds).toContain(1);
     expect(result.state.players.find(p => p.id === 1)?.cuffed).toBe(false);
+  });
+
+  it("refuses a target that is already eliminated (or doesn't exist)", () => {
+    const state = createInitialState(["A", "B", "C"]);
+    state.players[2].lives = 0;
+    expect(canFireAt(state, 1)).toBe(true);
+    expect(canFireAt(state, 0)).toBe(true);
+    expect(canFireAt(state, 2)).toBe(false);
+    expect(canFireAt(state, 99)).toBe(false);
+    expect(() => fireShot(state, 2)).toThrow();
   });
 });
 
@@ -151,6 +162,19 @@ describe("useItem", () => {
     expect(canUseItem(state, "🚬")).toBe(false);
   });
 
+  it("🧤 never steals from an eliminated player", () => {
+    const state: GameState = { ...createInitialState(["A", "B", "C"]), shells: [{ kind: "live", spent: false, revealed: false }] };
+    state.players[0].items = ["🧤"];
+    state.players[2].items = ["🚬"];
+    state.players[2].lives = 0;
+    const result = useItem(state, "🧤", { targetId: 2, stolenItem: "🚬" });
+    expect(result.victimId).toBeNull();
+    expect(result.state.players[2].items).toEqual(["🚬"]);
+
+    state.players[1].items = ["🔍"];
+    for (let i = 0; i < 20; i++) expect(useItem(state, "🧤", { targetId: 2, stolenItem: "🚬" }).victimId).toBe(1);
+  });
+
   it("🔒 falls back to a random valid target when the requested one is invalid", () => {
     const state = baseState();
     state.players[0].items = ["🔒"];
@@ -196,5 +220,35 @@ describe("dropPlayer", () => {
     const state = createInitialState(["Ana", "Beto"]);
     const { winner } = dropPlayer(state, 1);
     expect(winner?.id).toBe(0);
+  });
+
+  it("clears the leaver's 🪚 so the next player doesn't inherit double damage", () => {
+    const state = { ...createInitialState(["Ana", "Beto", "Caro"]), sawedOff: true };
+    const { state: next } = dropPlayer(state, state.order[state.turnPos]);
+    expect(next.sawedOff).toBe(false);
+  });
+
+  it("keeps the current player's 🪚 when someone else leaves", () => {
+    const state = { ...createInitialState(["Ana", "Beto", "Caro"]), sawedOff: true };
+    const { state: next } = dropPlayer(state, 2);
+    expect(next.sawedOff).toBe(true);
+    expect(next.turnPos).toBe(state.turnPos);
+  });
+
+  it("doesn't skip a cuffed sole survivor's turn when the leaver hands them the win", () => {
+    const state = createInitialState(["Ana", "Beto"]);
+    state.players[1].cuffed = true;
+    const { winner, skippedIds } = dropPlayer(state, state.order[state.turnPos]);
+    expect(winner?.id).toBe(1);
+    expect(skippedIds).toEqual([]);
+  });
+
+  it("skips a cuffed player the turn lands on, same as a normal turn pass", () => {
+    const state = createInitialState(["Ana", "Beto", "Caro"]);
+    state.players[1].cuffed = true;
+    const { state: next, skippedIds } = dropPlayer(state, 0);
+    expect(skippedIds).toEqual([1]);
+    expect(next.order[next.turnPos]).toBe(2);
+    expect(next.players[1].cuffed).toBe(false);
   });
 });

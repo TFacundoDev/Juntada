@@ -279,6 +279,53 @@ function threeSeatDuel(): TestRoom {
   return room;
 }
 
+test("fire at an eliminated seat is rejected without spending the shell or passing the turn", () => {
+  const room = threeSeatDuel();
+  const shooterEngineId = room.round.state.order[room.round.state.turnPos];
+  const shooterId = room.round.seatOrder[shooterEngineId];
+  const deadEngineId = (shooterEngineId + 1) % 3;
+  room.round.state.players[deadEngineId].lives = 0;
+  const idxBefore = room.round.state.idx;
+
+  const res = engine.handleAction(room, shooterId, "fire", { targetId: room.round.seatOrder[deadEngineId] });
+
+  assert.equal(res.handled, false);
+  assert.equal(room.round.state.idx, idxBefore);
+  assert.equal(room.round.state.shells[idxBefore].spent, false);
+  assert.equal(room.round.state.order[room.round.state.turnPos], shooterEngineId);
+  assert.equal(room.round.pendingFire, null);
+});
+
+test("maybeAdvance logs a cuffed player's skipped turn when the leaver's turn passes to them", () => {
+  const room = threeSeatDuel();
+  const leaverEngineId = room.round.state.order[room.round.state.turnPos];
+  const nextEngineId = (leaverEngineId + 1) % 3;
+  room.round.state.players[nextEngineId].cuffed = true;
+  room.players = room.players.filter(p => p.id !== room.round.seatOrder[leaverEngineId]);
+
+  engine.maybeAdvance(room);
+
+  assert.equal(room.round.state.order[room.round.state.turnPos], (leaverEngineId + 2) % 3);
+  assert.equal(room.round.state.players[nextEngineId].cuffed, false);
+  assert.ok(
+    room.round.log.some((l: { text: string }) => l.text.includes(room.round.state.players[nextEngineId].name) && /turno/i.test(l.text)),
+  );
+});
+
+test("maybeAdvance doesn't log a skipped turn for a cuffed sole survivor who just won", () => {
+  const room = makeRoom();
+  engine.startRound(room);
+  room.round.subPhase = "duel";
+  const leaverEngineId = room.round.state.order[room.round.state.turnPos];
+  room.round.state.players[1 - leaverEngineId].cuffed = true;
+  room.players = room.players.filter(p => p.id !== room.round.seatOrder[leaverEngineId]);
+
+  engine.maybeAdvance(room);
+
+  assert.equal(room.phase, "result");
+  assert.ok(!room.round.log.some((l: { text: string }) => l.text.includes("pierde su turno")));
+});
+
 test("maybeAdvance passes the turn on when whoever had it left the match", () => {
   const room = threeSeatDuel();
   const current = room.round.seatOrder[room.round.state.order[room.round.state.turnPos]];
