@@ -57,7 +57,9 @@ const GAMES: Record<string, GameEngine> = {
 };
 
 function getEngine(gameType: string | null | undefined): GameEngine | undefined {
-  return gameType ? GAMES[gameType] : undefined;
+  // gameType comes straight from create_room/create_instance — an own-property
+  // check keeps inherited names ("toString", "constructor") from resolving.
+  return gameType && Object.hasOwn(GAMES, gameType) ? GAMES[gameType] : undefined;
 }
 
 module.exports = { GAMES, getEngine };

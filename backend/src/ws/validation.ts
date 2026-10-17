@@ -11,8 +11,10 @@ type ValidateResult = { ok: true; data: ClientMessage } | { ok: false; error: st
 
 function validateMessage(msg: unknown): ValidateResult {
   const type = (msg as { type?: unknown })?.type;
+  // Own-property check: a bare SCHEMAS[type] would resolve inherited names
+  // like "toString" or "constructor" to functions and safeParse would throw.
+  if (typeof type !== "string" || !Object.hasOwn(SCHEMAS, type)) return { ok: false, error: "Tipo de mensaje desconocido" };
   const schema = SCHEMAS[type as ClientMessageType];
-  if (!schema) return { ok: false, error: "Tipo de mensaje desconocido" };
   const result = schema.safeParse(msg);
   if (!result.success) return { ok: false, error: "Mensaje inválido" };
   return { ok: true, data: result.data as ClientMessage };
