@@ -303,7 +303,8 @@ export function LocalGame({
 
       // otherwise there's another round of clue-giving to go (continueMatch)
       // — see @juntada/impostor-match-rules for the actual win condition.
-      const winner = matchWinner(round!.impostors, matchEliminated, players.length);
+      const alive = players.filter(p => !matchEliminated.includes(p.id)).map(p => p.id);
+      const winner = matchWinner(round!.impostors, alive);
 
       const resolved: Round = {
         ...round!,

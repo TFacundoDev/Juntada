@@ -421,6 +421,30 @@ test("eliminating enough innocents that impostors reach parity ends the match wi
   assert.equal(room.round.winner, "impostors");
 });
 
+test("an eliminated player who then leaves the room doesn't count twice toward the impostors' win", () => {
+  const room = makeRoom({
+    players: [1, 2, 3, 4, 5].map(n => ({ id: `p${n}`, name: `P${n}`, ready: false, online: true })),
+    config: { ...engine.createConfig(), enabledCategories: allCategoriesEnabled(), numImpostors: 1 },
+  });
+  engine.startRound(room);
+  const impostorId = room.round.impostors[0];
+  const [firstOut, secondOut] = room.players.filter((p: TestPlayer) => p.id !== impostorId && p.id !== room.hostId).map(p => p.id);
+
+  room.phase = "voting";
+  for (const p of room.players) engine.handleAction(room, p.id, "vote", { suspectId: firstOut });
+  assert.equal(room.round.matchOver, false);
+  engine.handleAction(room, room.hostId, "continue_round", {});
+  // Kicked after the grace period — out of room.players, still in matchEliminated.
+  room.players = room.players.filter((p: TestPlayer) => p.id !== firstOut);
+
+  room.phase = "voting";
+  for (const p of room.players) engine.handleAction(room, p.id, "vote", { suspectId: secondOut });
+
+  assert.equal(room.round.eliminated, secondOut);
+  assert.equal(room.round.matchOver, false, "1 impostor vs 2 innocents still playing — not decided yet");
+  assert.equal(room.round.winner, null);
+});
+
 test("continue_round refuses once the match is already over", () => {
   const room = makeRoom({ hostId: "p1" });
   engine.startRound(room);

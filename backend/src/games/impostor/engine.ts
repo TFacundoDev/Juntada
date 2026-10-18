@@ -149,7 +149,7 @@ const MIN_PLAYERS = 3;
 // between the three.
 const { maxImpostors, matchWinner } = require("@juntada/impostor-match-rules") as {
   maxImpostors: (playerCount: number) => number;
-  matchWinner: (impostors: string[], matchEliminated: string[], totalPlayers: number) => "innocents" | "impostors" | null;
+  matchWinner: (impostors: string[], alivePlayerIds: string[]) => "innocents" | "impostors" | null;
 };
 // A tie at the top keeps re-voting among just the tied suspects rather than
 // eliminating one at random — but cap it so a stubborn 1-1 tie between two
@@ -454,7 +454,7 @@ function tallyVotes(room: Room): void {
 
   // otherwise there's another round of clue-giving to go (continueMatch) —
   // see @juntada/impostor-match-rules for the actual win condition.
-  const winner = matchWinner(r.impostors, r.matchEliminated, room.players.length);
+  const winner = matchWinner(r.impostors, aliveIds(room));
 
   r.matchOver = winner !== null;
   r.winner = winner;

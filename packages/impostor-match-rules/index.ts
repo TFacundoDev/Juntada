@@ -18,10 +18,12 @@ export function maxImpostors(playerCount: number): number {
 // (impostors win, since they can no longer be outvoted) — otherwise it's
 // null and another round of clue-giving is needed. Generic over the id type
 // since the backend uses uuid strings and local mode uses numeric ids.
-export function matchWinner<T>(impostors: T[], matchEliminated: T[], totalPlayers: number): "innocents" | "impostors" | null {
-  const aliveImpostorCount = impostors.filter(id => !matchEliminated.includes(id)).length;
-  const aliveTotal = totalPlayers - matchEliminated.length;
-  const aliveInnocentCount = aliveTotal - aliveImpostorCount;
+// Takes the ids actually still playing (in the room and not voted out)
+// rather than a total minus the eliminated count: an eliminated player who
+// then leaves the room would otherwise be subtracted twice.
+export function matchWinner<T>(impostors: T[], alivePlayerIds: T[]): "innocents" | "impostors" | null {
+  const aliveImpostorCount = alivePlayerIds.filter(id => impostors.includes(id)).length;
+  const aliveInnocentCount = alivePlayerIds.length - aliveImpostorCount;
   if (aliveImpostorCount === 0) return "innocents";
   if (aliveImpostorCount >= aliveInnocentCount) return "impostors";
   return null;
