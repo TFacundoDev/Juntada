@@ -1,5 +1,5 @@
-import { describe, test, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { afterEach, describe, test, expect, vi } from "vitest";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LocalGame } from "../LocalGame";
 
@@ -27,6 +27,10 @@ async function guessAllPlayers(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe("Sintonía LocalGame", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   test("renders the setup screen with the 3 default players and start enabled", () => {
     render(<LocalGame />);
     expect(screen.getByText("Jugadores (3)")).toBeInTheDocument();
@@ -56,7 +60,8 @@ describe("Sintonía LocalGame", () => {
   });
 
   test("plays a full round from setup through result", async () => {
-    const user = userEvent.setup();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(<LocalGame />);
 
     await startRound(user);
@@ -67,15 +72,16 @@ describe("Sintonía LocalGame", () => {
 
     await guessAllPlayers(user);
 
-    // The result view holds behind a few-second reveal countdown
+    // The result view holds behind a 3-second reveal countdown
     // (RevealCountdown/useRevealCountdown) before showing the actual
-    // scores — findByText waits it out instead of asserting synchronously.
+    // scores — fake timers skip it instead of waiting it out in real time.
     // Default playMode is "endless", which shows only the scoreboard
     // (this round's own points included next to the running total) —
     // "Puntos de la ronda" is a separate block only shown in "rounds" mode.
-    expect(await screen.findByText("Tabla de puntuación", {}, { timeout: 4000 })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(3000));
+    expect(screen.getByText("Tabla de puntuación")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Siguiente ronda" })).toBeInTheDocument();
-  }, 8000);
+  });
 
   test("the psychic can type their own pair of concepts instead of a random one", async () => {
     const user = userEvent.setup();

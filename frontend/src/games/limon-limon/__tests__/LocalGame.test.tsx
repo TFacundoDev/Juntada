@@ -1,5 +1,5 @@
-import { describe, test, expect } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { afterEach, describe, test, expect, vi } from "vitest";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LocalGame } from "../LocalGame";
 
@@ -12,6 +12,10 @@ function clickDeck(container: HTMLElement) {
 }
 
 describe("Limón Limón LocalGame", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   test("renders the setup screen with the 3 default players and start enabled", () => {
     render(<LocalGame />);
     expect(screen.getByText("Jugadores (3)")).toBeInTheDocument();
@@ -44,7 +48,8 @@ describe("Limón Limón LocalGame", () => {
   });
 
   test("'Revelar cartas' mode uses a 3-tap cycle per card (reveal, hide, advance) and confirms before ending early", async () => {
-    const user = userEvent.setup();
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     const { container } = render(<LocalGame />);
     await user.click(screen.getByRole("button", { name: "Configuración" }));
     await user.click(screen.getByRole("button", { name: "Revelar cartas" }));
@@ -60,13 +65,13 @@ describe("Limón Limón LocalGame", () => {
     expect(screen.getByText(/toquen para pasar a la siguiente/)).toBeInTheDocument();
     expect(screen.getByText(/Carta 1 de 40/)).toBeInTheDocument(); // still the same card
 
-    // Only the 3rd tap slides the card away — that runs on a timer before
-    // "Carta 2" shows up. The real animation is SLIDE_MS (350ms — see
-    // LocalGame.tsx), but this timeout is generous because the full suite
-    // runs many test files in parallel, and CPU contention under that load
-    // can delay this specific test's event loop well past the real delay.
+    // Only the 3rd tap slides the card away — that runs on a SLIDE_MS (350ms,
+    // see LocalGame.tsx) timer before "Carta 2" shows up. Fake timers jump
+    // straight past it instead of waiting real time, which under the full
+    // suite's CPU load could stretch well beyond the test timeout.
     await user.click(clickDeck(container));
-    expect(await screen.findByText(/Carta 2 de 40/, {}, { timeout: 8000 })).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(350));
+    expect(screen.getByText(/Carta 2 de 40/)).toBeInTheDocument();
     expect(screen.getByText(/toquen para revelar/)).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Ver puntaje" }));
