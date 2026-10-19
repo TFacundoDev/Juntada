@@ -1,0 +1,18 @@
+{
+  // Typecheck de packages/*: ni frontend/tsconfig.json ni backend/tsconfig.json
+  // los incluyen (cada uno solo mira su propio src), así que sin esto la lógica
+  // compartida y sus tests nunca pasaban por tsc. Mismo patrón que
+  // vitest.config.ts: un solo config en la raíz para todos los paquetes.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "esModuleInterop": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "types": []
+  },
+  "include": ["packages/*/*.ts"]
+}

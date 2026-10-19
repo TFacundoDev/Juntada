@@ -2,6 +2,7 @@
   "name": "juntada",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Juntada — plataforma de juegos para jugar en grupo",
   "packageManager": "pnpm@11.1.2",
   "engines": {
@@ -21,6 +22,7 @@
     "test:visual": "playwright test -c playwright.visual.config.ts",
     "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots",
     "test:packages": "vitest run",
+    "typecheck:packages": "tsc -p tsconfig.packages.json",
     "prepare": "husky"
   },
   "license": "UNLICENSED",
