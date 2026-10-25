@@ -18,3 +18,6 @@ frontend/*.timestamp-*.mjs
 .codegraph/
 # Cache local del registro de skills (se regenera solo)
 .atl/
+
+# TypeScript incremental build info
+*.tsbuildinfo
