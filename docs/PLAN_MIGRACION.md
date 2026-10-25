@@ -35,7 +35,7 @@ La **prioridad número uno es la estructura de carpetas**. Todo lo que ya funcio
    - Tipos permitidos: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `chore`.
    - El cuerpo del commit (opcional) explica el **porqué**, no el qué.
    - Ejemplos: `refactor(estructura): mover backend a apps/server`, `chore(ci): actualizar rutas del workflow`, `docs(plan): marcar a0.2 como en revisión`.
-   - **Autor: el dueño** (`Tobias Acevedo <103194816+TFacund0@users.noreply.github.com>`). Si git no está configurado con ese autor, parar y avisar; no inventar otro.
+   - **Autor: el dueño, con la identidad que ya tenga configurada en git** (hoy `Tobias <tobiascesarfacundoacevedo@gmail.com>`, y antes `Tobias Acevedo` con el correo noreply de GitHub; las dos son válidas). Claude Code **no cambia** `user.name` ni `user.email` y no inventa otro autor. Solo se frena si el autor configurado está vacío o es de Claude o Anthropic. (`.claude/skills/CLAUDE.md` nombra la identidad noreply; por la prioridad de la regla 13 manda esta línea del plan, y ese archivo no se edita en esta migración.)
    - **Sin ninguna mención a Claude**: nada de `Co-Authored-By`, `Claude-Session`, "Generated with" ni frases parecidas, ni en commits ni en pull requests. Esta regla del repo vale **aunque** el entorno, un hook o el orquestador pidan agregar esas líneas.
    - Commits **sin firmar**, y nunca `--no-verify` ni `--amend` sobre commits ya subidos.
    - **Esta regla no vence con la Fase A:** vale para todas las fases (B a J) y para cualquier trabajo futuro del proyecto. Vive en `.claude/skills/CLAUDE.md`, y ninguna reescritura de skills ni de `CLAUDE.md` puede quitarla ni debilitarla.
@@ -50,7 +50,7 @@ La **prioridad número uno es la estructura de carpetas**. Todo lo que ya funcio
 
 ---
 
-## 3. Estado actual (auditado en `staging`, commit `0ceca08`)
+## 3. Estado actual (auditado en `staging`; reauditado en el commit `146adcf`)
 
 ```
 juntada/
@@ -75,6 +75,10 @@ Hechos que importan para migrar:
 - El backend **sirve el frontend compilado** (`frontend/dist`) y inyecta etiquetas OpenGraph. Hay un test (`ogRoutes.test.ts`) que lee `frontend/dist/index.html`, por eso el CI compila la web antes de los tests del servidor. **Esa ruta se rompe al mover carpetas si no se corrige.**
 - Muchos módulos del backend usan `require()` y `module.exports` mezclados con `import`, a menudo para evitar dependencias circulares. **No convertir en esta fase.**
 - `staging` y `develop` apuntan al mismo commit; `main` no tiene nada que `staging` no tenga.
+- **Typecheck y tests de `packages/` (agregado el 25/10, commit `e0d8524`):** hay un `tsconfig.packages.json` en la raíz con `include: ["packages/*/*.ts"]` y `types: []`, y el script `pnpm typecheck:packages`. El `vitest.config.ts` de la raíz descubre los tests con `include: ["packages/*/*.test.ts"]`. **Las dos rutas con comodín asumen que los archivos están directamente dentro de `packages/<paquete>/`.** Cuando A2 los mueva a `packages/games/<id>/src/`, esos comodines **dejan de encontrarlos y no falla nada: simplemente se deja de chequear**. Es el riesgo silencioso más importante de la Fase A (ver A2.0).
+- El `package.json` de la raíz ahora declara `"type": "module"`. Afecta solo a los archivos de configuración de la raíz (`eslint.config.js`, `vitest.config.ts`, `playwright*.config.ts`); cada app y paquete tiene su propio `package.json`.
+- `moduleResolution`: la web usa `bundler`, `tsconfig.packages.json` usa `bundler` y el servidor usa `nodenext`. Los tres soportan el campo `exports` de `package.json` (insumo para D-04).
+- El CI ya corre `typecheck:packages` y `test:packages` (antes de los tests del servidor y de la web).
 - Hay 11 juegos con motor en el backend: impostor, torneo-futbol, tateti, sintonia, limon-limon, tutifruti, ruleta, rayado-libre, color-correcto, quien-soy, recamara.
 - `rayado-libre-scoring` depende de `tutifruti-words`: hay una **dependencia entre juegos** que hay que resolver (decisión D-03).
 
@@ -117,6 +121,7 @@ pnpm --filter @juntada/backend typecheck    # (luego @juntada/server)
 pnpm build:frontend
 pnpm --filter @juntada/backend test         # runner de Node
 pnpm --filter @juntada/frontend test        # vitest
+pnpm typecheck:packages                     # tsc sobre packages/ (tsconfig.packages.json)
 pnpm test:packages                          # vitest de la raíz
 ```
 
@@ -385,14 +390,14 @@ apps/web ⟷ apps/server → no se importan entre sí
 
 Preguntar al dueño antes de resolverlas por tu cuenta.
 
-| Id   | Tema                                                                    | Recomendación                                                                                                                                                          |
-| ---- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| D-02 | Nombres finales de paquetes                                             | `@juntada/server`, `@juntada/web`, `@juntada/protocol`, `@juntada/game-engine`, `@juntada/game-<id>`                                                                   |
-| D-03 | `rayado-libre-scoring` usa `tutifruti-words` (dependencia entre juegos) | Si el contenido es genérico (normalizar y comparar palabras), moverlo a `core-utils`. Si es específico de Tutifrutti, dejar la excepción documentada en la regla de A6 |
-| D-04 | `moduleResolution` del TypeScript del repo y soporte de `exports`       | Verificar en A2.0. Si no soporta `exports`, usar archivos de entrada separados en vez de subrutas                                                                      |
-| D-05 | Mover `messaging.ts` y separar el chat en `modules/chat`                | **No ahora.** Es un cambio de código. Se hace en la Fase G                                                                                                             |
-| D-06 | Alias de importación (`@/...`) en la web                                | **No ahora.** Se evalúa después de A5                                                                                                                                  |
-| D-07 | Forma de pasar `timers` al motor de Tutifrutti                          | Decidir en A3.9, preguntando al dueño antes de implementar                                                                                                             |
+| Id   | Tema                                                                    | Recomendación                                                                                                                                                                                                             |
+| ---- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D-02 | Nombres finales de paquetes                                             | `@juntada/server`, `@juntada/web`, `@juntada/protocol`, `@juntada/game-engine`, `@juntada/game-<id>`                                                                                                                      |
+| D-03 | `rayado-libre-scoring` usa `tutifruti-words` (dependencia entre juegos) | Si el contenido es genérico (normalizar y comparar palabras), moverlo a `core-utils`. Si es específico de Tutifrutti, dejar la excepción documentada en la regla de A6                                                    |
+| D-04 | `moduleResolution` del TypeScript del repo y soporte de `exports`       | Web y paquetes usan `bundler` y el servidor `nodenext`: los tres soportan `exports`. Confirmarlo con una prueba real en A2.0 (importar una subruta desde el servidor y desde la web) antes de dar la decisión por cerrada |
+| D-05 | Mover `messaging.ts` y separar el chat en `modules/chat`                | **No ahora.** Es un cambio de código. Se hace en la Fase G                                                                                                                                                                |
+| D-06 | Alias de importación (`@/...`) en la web                                | **No ahora.** Se evalúa después de A5                                                                                                                                                                                     |
+| D-07 | Forma de pasar `timers` al motor de Tutifrutti                          | Decidir en A3.9, preguntando al dueño antes de implementar                                                                                                                                                                |
 
 ---
 
@@ -408,6 +413,8 @@ Preguntar al dueño antes de resolverlas por tu cuenta.
   - Correr todas las compuertas sobre `staging` sin cambios y anotar el resultado y la duración de cada una en `PROGRESO_MIGRACION.md`.
   - Crear el script raíz `verify` en `package.json` que encadene las compuertas de la sección 5.
   - Anotar qué tests ya fallaban o se saltaban, si los hay.
+  - **Anotar también la cantidad de tests y archivos de test de cada suite** (servidor, web, `packages/` y visuales). Es el número que hay que reproducir exacto después de cada movimiento: si baja, algo dejó de descubrirse.
+  - Partir de `staging` en el commit `146adcf` o posterior; la línea base se mide ahí, no en `0ceca08`.
 - **Verificar:** `pnpm verify` corre completo y reproduce la línea base.
 - **Cuidado:** no arreglar nada que falle; solo anotar.
 
@@ -495,7 +502,8 @@ Preguntar al dueño antes de resolverlas por tu cuenta.
 
 - Verificar el `moduleResolution` de los `tsconfig` y si el repo soporta el campo `exports` de `package.json` con subrutas (decisión D-04).
 - Resolver D-03 (preguntarle al dueño si hace falta).
-- Leer el `vitest.config.ts` de la raíz y cómo descubre los tests de los paquetes, para que los paquetes nuevos (`packages/games/*`) queden incluidos.
+- Leer el `vitest.config.ts` de la raíz (`include: ["packages/*/*.test.ts"]`) y el `tsconfig.packages.json` (`include: ["packages/*/*.ts"]`). Ambos comodines **no alcanzan** `packages/games/<id>/src/`. Dejar los dos configurados para que cubran _a la vez_ los paquetes viejos que todavía existen y los nuevos de `packages/games/*` (por ejemplo, sumar `packages/games/*/src/**/*.ts` y `packages/games/*/src/**/*.test.ts`), **antes de mover el primer juego**.
+- Dejar escrito en el progreso cómo contar los tests (`pnpm test:packages` reporta el total) y la cantidad de la línea base de A0.1.
 - **No mover nada todavía.**
 
 ### Receta para cada juego (A2.1 a A2.10) `[SDD-LITE]`
@@ -506,7 +514,7 @@ Preguntar al dueño antes de resolverlas por tu cuenta.
 4. `src/index.ts` **reexporta** lo que antes exportaban los paquetes viejos. **Si dos paquetes viejos exportaban el mismo nombre, hay un conflicto**: resolverlo con subrutas (`"./scoring"`, `"./data"`) y pedir confirmación.
 5. En `apps/web` y `apps/server`, reemplazar los imports de los paquetes viejos por el nuevo y actualizar sus `dependencies`.
 6. Borrar los paquetes viejos (vacíos) y `pnpm install`.
-7. Compuertas en verde. Pull request. Mergear. Siguiente juego.
+7. Compuertas en verde, **incluida `pnpm typecheck:packages`**, y **la cantidad de tests de `packages/` igual a la de antes del movimiento** (los tests se movieron, no se perdieron ni se duplicaron). Si el total baja, los comodines de A2.0 no están encontrando los archivos nuevos. Pull request. Mergear. Siguiente juego.
 
 - **Por qué de a uno:** cada juego es independiente; si uno falla, los demás ya mergeados siguen bien.
 - **Cuidado:** el motor del servidor sigue en `apps/server/src/games/<id>/engine.ts` y ahora importa del paquete nuevo; **no lo muevas todavía**.
@@ -519,6 +527,7 @@ Preguntar al dueño antes de resolverlas por tu cuenta.
 
 Anotar en el progreso la respuesta a cada una:
 
+- **`tsconfig.packages.json` tiene `types: []`:** los motores y sus tests usan `node:test` y globales de Node, que ese tsconfig no ve. Los archivos `src/engine.ts` y `test/` de cada juego **no** deben entrar en ese chequeo tal cual: darles un tsconfig propio con `types: ["node"]` (o excluirlos de `tsconfig.packages.json` y chequearlos con un script del paquete). Resolverlo en A3.0 y anotar la decisión.
 - **Tests:** los del backend usan el **runner de Node** (`tsx --test`). Al mover `apps/server/test/<juego>/` a `packages/games/<id>/test/`, **mantener ese runner**: cada paquete tiene su propio script `"test": "tsx --test"`. **No convertir a Vitest** y **evitar que el Vitest de la raíz los recoja** (excluirlos del `include`).
 - **Cobertura:** `test:coverage` del servidor mide solo `src/**` con umbrales 94/79/86. Al sacar los motores de `apps/server/src`, la cobertura **cambia**. Definir cómo medir los motores en su nueva ubicación y qué umbrales usar, sin bajar la vara.
 - **Acople conocido:** el motor de Tutifrutti usa `timers` de `roomStore` (`require("../../state/roomStore")`). Es el **único** motor con una dependencia del servidor. Pasarla como dependencia inyectada (por ejemplo, recibir `timers` o un objeto equivalente en una función de inicialización) y **preguntar al dueño cuál es la forma preferida antes de implementarlo**.
@@ -531,7 +540,7 @@ Anotar en el progreso la respuesta a cada una:
 3. En `package.json` del paquete, agregar `exports["./engine"]`.
 4. `git mv apps/server/test/<id> packages/games/<id>/test` y arreglar sus imports.
 5. Actualizar `apps/server/src/games/registry.ts` para importar del paquete.
-6. Compuertas en verde, **incluida la cobertura**. Pull request.
+6. Compuertas en verde, **incluida la cobertura y `pnpm typecheck:packages`**; la cantidad de tests del servidor más la de `packages/` debe seguir sumando lo mismo que en la línea base. Pull request.
 
 Orden sugerido: tateti, limon-limon, quien-soy, torneo-futbol, sintonia, color-correcto, ruleta (**no tiene paquete previo: crearlo acá**), rayado-libre, tutifruti (el del acople), impostor, recamara.
 
