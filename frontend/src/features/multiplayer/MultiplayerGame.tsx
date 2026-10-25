@@ -3,9 +3,9 @@ import type { RoomRoster } from "../../pages/context/GameSessionContext";
 import { getGame } from "../../games/registry";
 import { extractScannedCode } from "./utils/joinLink";
 import { RoomEntryModal } from "./screens/RoomEntryModal";
-import { RoomEntryCard } from "./screens/RoomEntryCard";
+import { RoomEntryCard, ROOM_ENTRY_TITLE_ID } from "./screens/RoomEntryCard";
 import { GroupEntryModal } from "./screens/GroupEntryModal";
-import { GroupEntryCard } from "./screens/GroupEntryCard";
+import { GroupEntryCard, GROUP_ENTRY_TITLE_ID } from "./screens/GroupEntryCard";
 import { GroupScreen } from "./screens/GroupScreen";
 import { LobbyScreen } from "./screens/LobbyScreen";
 import { WaitingScreen } from "./screens/WaitingScreen";
@@ -325,7 +325,7 @@ export function MultiplayerGame(props: MultiplayerGameProps) {
       // que no parezcan la misma pantalla.
       if (inGroup)
         return (
-          <GroupEntryModal onClose={() => onLeaveGroup?.()}>
+          <GroupEntryModal onClose={() => onLeaveGroup?.()} titleId={GROUP_ENTRY_TITLE_ID}>
             <GroupEntryCard
               connectionPhase={connectionPhase}
               error={error}
@@ -353,7 +353,7 @@ export function MultiplayerGame(props: MultiplayerGameProps) {
         );
 
       return (
-        <RoomEntryModal onClose={onExitRoomEntry ?? leave}>
+        <RoomEntryModal onClose={onExitRoomEntry ?? leave} titleId={ROOM_ENTRY_TITLE_ID}>
           <RoomEntryCard
             connectionPhase={connectionPhase}
             error={error}
@@ -505,7 +505,7 @@ export function MultiplayerGame(props: MultiplayerGameProps) {
       );
     }
 
-    return <div style={{ textAlign: "center", padding: 40, color: "var(--jt-muted-text)" }}>Conectando...</div>;
+    return <div className="p-10 text-center text-jt-muted-text">Conectando...</div>;
   }
 
   return (

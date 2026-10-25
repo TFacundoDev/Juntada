@@ -6,6 +6,9 @@ import { QRScannerDialog } from "../../../components/dialogs/QRScannerDialog";
 import { QrIcon } from "../../../components/ui/icons";
 import { useEntryTabs } from "../hooks/useEntryTabs";
 
+/** id del título de la card, para el `aria-labelledby` de GroupEntryModal. */
+export const GROUP_ENTRY_TITLE_ID = "group-entry-title";
+
 const GROUP_NAME_ADJECTIVES = ["Los", "Las", "Equipo", "Banda de", "Peña", "Combo"];
 const GROUP_NAME_NOUNS = [
   "Pibes",
@@ -94,7 +97,9 @@ export function GroupEntryCard({
   return (
     <div>
       <div className="text-center mb-[18px]">
-        <h2 className="jt-text-gradient m-0 text-xl font-extrabold tracking-[-0.01em]">Juntá a tu grupo</h2>
+        <h2 id={GROUP_ENTRY_TITLE_ID} className="jt-text-gradient m-0 text-xl font-extrabold tracking-[-0.01em]">
+          Juntá a tu grupo
+        </h2>
         <p className="mt-1.5 text-[13px] text-jt-muted-text">Creá un grupo nuevo o sumate a uno con su código.</p>
       </div>
 

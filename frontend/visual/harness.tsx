@@ -24,6 +24,12 @@ import { GameRules } from "../src/components/shell/GameRules";
 import { GameDetailDialog } from "../src/components/shell/GameDetailDialog";
 import type { GameDef } from "../src/games/gameTypes";
 import { ShareLinkDialog } from "../src/components/dialogs/ShareLinkDialog";
+import { AppShellLayout } from "../src/components/shell/AppShellLayout";
+import { ModePicker } from "../src/components/shell/ModePicker";
+import { RoomEntryModal } from "../src/features/multiplayer/screens/RoomEntryModal";
+import { GroupEntryModal } from "../src/features/multiplayer/screens/GroupEntryModal";
+import { RevealCountdown } from "../src/components/game-kit/RevealCountdown";
+import { TeamConfigPanel } from "../src/games/torneo-futbol/components/TeamConfigPanel";
 
 const noop = () => {};
 
@@ -49,7 +55,64 @@ function Crash(): never {
   throw new Error("fallo de render de prueba");
 }
 
+function EntryModalBody({ title }: { title: string }) {
+  return (
+    <>
+      <h2 id="entry-title" style={{ margin: 0, color: "#fff" }}>
+        {title}
+      </h2>
+      <p style={{ color: "#b8b0d4" }}>Contenido del modal de entrada</p>
+    </>
+  );
+}
+
 const CASES: Record<string, ReactNode> = {
+  // Color de texto del contenedor de la app (T.app): los títulos de las cards lo heredan.
+  "mode-picker": (
+    <div style={{ color: "#e8e4f0" }}>
+      <AppShellLayout
+        stepKey="modepicker-impostor"
+        game={null}
+        inGameView={false}
+        header={null}
+        rest={<ModePicker onSelectMulti={noop} onSelectLocal={noop} />}
+      />
+    </div>
+  ),
+  "room-entry-modal": (
+    <RoomEntryModal onClose={noop} titleId="entry-title">
+      <EntryModalBody title="Jugar online" />
+    </RoomEntryModal>
+  ),
+  "group-entry-modal": (
+    <GroupEntryModal onClose={noop} titleId="entry-title">
+      <EntryModalBody title="Juntá a tu grupo" />
+    </GroupEntryModal>
+  ),
+  "reveal-countdown": (
+    <div style={{ padding: 20, width: 420 }}>
+      <RevealCountdown count={3} />
+    </div>
+  ),
+  "team-config": (
+    <div style={{ padding: 20, maxWidth: 480 }}>
+      <TeamConfigPanel
+        players={[
+          { id: "a", name: "Ana" },
+          { id: "b", name: "Beto" },
+        ]}
+        teams={["Argentina", "Brasil", "Un equipo con un nombre larguísimo"]}
+        onAddTeam={noop}
+        onRemoveTeam={noop}
+        assignments={{ a: "Argentina", b: "" }}
+        setAssignments={noop}
+        seedOrder={[]}
+        setSeedOrder={noop}
+        trackGoals={false}
+        onToggleTrackGoals={noop}
+      />
+    </div>
+  ),
   "confirm-exit": (
     <ConfirmDialog title="¿Volver al menú principal?" message="Vas a salir de la partida." onConfirm={noop} onCancel={noop} />
   ),

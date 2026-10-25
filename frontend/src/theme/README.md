@@ -37,9 +37,9 @@ aplica todo lo que se describe acá.
   (`components/ui/ScreenFade.tsx`) al cambiar de paso dentro de una pantalla.
 - **`homeDesign.css`** — layout/breakpoints propios de la pantalla de inicio
   (`App.tsx`/`GamePicker`), no pensado para reutilizarse fuera de ahí.
-- **`modeRow.css`** — la micro-animación de hover de una "fila de modo"
-  (`.jt-mode-row`), compartida entre `ModePicker` y `MenuScreen` — vive acá
-  en vez de en `components/` porque ninguno de los dos es dueño exclusivo.
+- **`modeRow.css`** — solo `.jt-mode-wrap`, el contenedor del paso "¿Cómo
+  querés jugar?" que arma `AppShellLayout` (crece por breakpoint). Las cards
+  de `ModePicker` y su hover ya son clases de Tailwind en el componente.
 
 ## Cómo se aplica de verdad el look de un juego con tema propio
 

@@ -27,6 +27,11 @@ const CASES = [
   "welcome",
   "app-update",
   "game-load-error",
+  "mode-picker",
+  "room-entry-modal",
+  "group-entry-modal",
+  "reveal-countdown",
+  "team-config",
 ];
 
 test.use({ reducedMotion: "reduce" });

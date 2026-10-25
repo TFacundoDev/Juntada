@@ -9,6 +9,9 @@ import type { GameDef } from "../../../games/gameTypes";
 import type { RoomPreview } from "../hooks/useMultiplayerSocket";
 import { useEntryTabs } from "../hooks/useEntryTabs";
 
+/** id del título de la card, para el `aria-labelledby` de RoomEntryModal. */
+export const ROOM_ENTRY_TITLE_ID = "room-entry-title";
+
 const FIELD_INPUT =
   "w-full box-border rounded-xl border border-jt-card-border bg-[color-mix(in_srgb,var(--jt-bg)_60%,transparent)] px-3.5 py-3 text-[15px] font-[inherit] text-[#e8e4f0] outline-none transition-colors placeholder:text-jt-muted-text focus:border-jt-accent-border";
 
@@ -90,7 +93,9 @@ export function RoomEntryCard({
       </div>
 
       <div className="text-center mb-[18px]">
-        <h2 className="m-0 text-xl font-extrabold tracking-[-0.01em] text-jt-accent-strong">{selectedGame?.label ?? "Jugar online"}</h2>
+        <h2 id={ROOM_ENTRY_TITLE_ID} className="m-0 text-xl font-extrabold tracking-[-0.01em] text-jt-accent-strong">
+          {selectedGame?.label ?? "Jugar online"}
+        </h2>
         <p className="mt-1.5 text-[13px] text-jt-muted-text">Creá una sala nueva o unite a una con su código.</p>
       </div>
 

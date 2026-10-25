@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import clsx from "clsx";
 import { T } from "../../theme/styles/classes";
 import { Btn } from "../../components/ui/Btn";
@@ -302,7 +302,7 @@ export function LocalGame() {
                     if (e.key === "Enter") addPlayer();
                   }}
                 />
-                <Btn variant="ghost" onClick={addPlayer} style={{ width: "auto", padding: "11px 18px" }}>
+                <Btn variant="ghost" onClick={addPlayer} className="w-auto! px-[18px]! py-[11px]!">
                   Agregar
                 </Btn>
               </div>
@@ -441,7 +441,7 @@ export function LocalGame() {
               </button>
             </div>
             {spectrumMode === "random" && (
-              <Btn variant="ghost" onClick={() => setRandomPreview(pickAndCyclePreview())} style={{ marginTop: 10 }}>
+              <Btn variant="ghost" onClick={() => setRandomPreview(pickAndCyclePreview())} className="mt-2.5">
                 🔀 Ver otra
               </Btn>
             )}
@@ -474,6 +474,7 @@ export function LocalGame() {
     }
 
     const canProceed = revealed && (!config.writtenClues || clueText.trim());
+    const toggleRevealed = () => setRevealed(v => !v);
     return (
       <div>
         <div className="text-center mb-4">
@@ -483,7 +484,23 @@ export function LocalGame() {
           </div>
           <p className={T.muted}>Pasále el dispositivo solo a esta persona</p>
         </div>
-        <div className={T.revealCard(revealed)} onClick={() => setRevealed(v => !v)}>
+        {/* role="button" en vez de <button>: adentro van <p> y el Dial, que un <button> no puede contener. */}
+        <div
+          role="button"
+          tabIndex={0}
+          aria-pressed={revealed}
+          className={clsx(
+            T.revealCard(revealed),
+            "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-accent-strong",
+          )}
+          onClick={toggleRevealed}
+          onKeyDown={e => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleRevealed();
+            }
+          }}
+        >
           {!revealed ? (
             <p className="text-[#6b6490] text-[15px]">Tocá para revelar el objetivo</p>
           ) : (
@@ -581,7 +598,10 @@ export function LocalGame() {
             <div className="flex flex-wrap justify-center gap-x-2.5 gap-y-1 mt-2.5">
               {guessers.map((p, i) => (
                 <div key={p.id} className="flex items-center gap-1">
-                  <span className={T.markerDotBase} style={{ background: MARKER_COLORS[i % MARKER_COLORS.length] }} />
+                  <span
+                    className={clsx(T.markerDotBase, "bg-[var(--marker-color)]")}
+                    style={{ "--marker-color": MARKER_COLORS[i % MARKER_COLORS.length] } as CSSProperties}
+                  />
                   <span className="text-[11px] font-semibold text-[#b8b0d4]">
                     {labels[i]} — {p.name}
                   </span>

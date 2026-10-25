@@ -102,6 +102,11 @@ useMultiplayerSocket.ts`, `NamePillEditor`, ...) en vez de que cada uno
   para copiar, mostrar 'Copiado' un momento" (código de sala/grupo, link de
   invitación, el copy de fallback del diálogo QR) — cada uno antes repetía a
   mano la misma escritura al clipboard + flag temporizado de "copiado".
+- **`useModalDialog.ts`** — foco y teclado de un diálogo modal (foco
+  inicial adentro, Tab atrapado, Escape cierra, foco devuelto al cerrar),
+  con una pila para que solo el diálogo de arriba de todo reaccione. Lo usan
+  `DialogFrame` y los overlays con look propio que no pueden ser un
+  `DialogFrame` (`RoomEntryModal`/`GroupEntryModal`, los de recámara).
 
 ## `device/` — capacidades del dispositivo/navegador
 

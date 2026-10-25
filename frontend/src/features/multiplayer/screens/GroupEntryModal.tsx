@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CloseIcon } from "../../../components/ui/icons";
+import { useModalDialog } from "../../../hooks/ui/useModalDialog";
 
 const SCRIM =
   "fixed inset-0 z-40 flex items-center justify-center p-5 bg-[color-mix(in_srgb,var(--jt-bg)_72%,transparent)] animate-[jt-modal-scrim-in_100ms_ease-out_forwards] motion-reduce:backdrop-blur-[18px] motion-reduce:animate-none";
@@ -24,7 +25,15 @@ const CARD =
  * quedaba atrapado adentro de esa cajita (pegado bajo el navbar) en vez de
  * centrarse en toda la ventana de verdad.
  */
-export function GroupEntryModal({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+interface GroupEntryModalProps {
+  onClose: () => void;
+  /** id del título dentro de `children`; conecta `aria-labelledby`. */
+  titleId?: string;
+  children: ReactNode;
+}
+
+export function GroupEntryModal({ onClose, titleId, children }: GroupEntryModalProps) {
+  const cardRef = useModalDialog<HTMLDivElement>(onClose);
   return createPortal(
     <div className={SCRIM} onClick={onClose}>
       <div
@@ -35,8 +44,21 @@ export function GroupEntryModal({ onClose, children }: { onClose: () => void; ch
         aria-hidden
         className={`${GLOW} right-[10%] bottom-[10%] w-[28vw] h-[28vw] max-w-[320px] max-h-[320px] min-w-[180px] min-h-[180px] bg-[color-mix(in_srgb,#1d9e75_22%,transparent)]`}
       />
-      <div className={`${CARD} jt-animate-rise`} onClick={e => e.stopPropagation()}>
-        <button onClick={onClose} aria-label="Cancelar" className="absolute top-3.5 right-3.5 jt-close-chip jt-close-chip--circle">
+      <div
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`${CARD} jt-animate-rise`}
+        onClick={e => e.stopPropagation()}
+      >
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cancelar"
+          className="absolute top-3.5 right-3.5 jt-close-chip jt-close-chip--circle"
+        >
           <CloseIcon size={14} />
         </button>
         {children}

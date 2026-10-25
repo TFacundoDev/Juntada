@@ -3,6 +3,7 @@ import clsx from "clsx";
 import type { GameDef } from "../../games/gameTypes";
 import { HeroBackdrop } from "./Hero";
 import { ModePickerBackdrop } from "./ModePicker";
+import "../../theme/modeRow.css";
 
 interface AppShellLayoutProps {
   stepKey: string;

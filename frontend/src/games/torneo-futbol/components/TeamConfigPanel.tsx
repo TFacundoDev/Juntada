@@ -23,6 +23,9 @@ export interface TeamConfigPlayer<Id extends string | number> {
 
 type ConfigTab = "teams" | "assign" | "bracket";
 
+// Las pastillas de equipo son botones (quitar equipo / quitar asignación).
+const PILL_FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-play-mint";
+
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
 export interface TeamConfigPanelProps<Id extends string | number> {
@@ -180,10 +183,18 @@ export function TeamConfigPanel<Id extends string | number>({
           <span className={T.label}>Equipos disponibles ({teams.length})</span>
           <div className="mb-2.5 flex flex-wrap gap-2">
             {teams.map(t => (
-              <span key={t} className={clsx(T.pill(true), "cursor-pointer max-w-full")} onClick={() => onRemoveTeam(t)}>
+              <button
+                key={t}
+                type="button"
+                aria-label={`Quitar ${t}`}
+                className={clsx(T.pill(true), "cursor-pointer max-w-full", PILL_FOCUS)}
+                onClick={() => onRemoveTeam(t)}
+              >
                 <span className="overflow-hidden text-ellipsis whitespace-nowrap">🏳️ {t}</span>{" "}
-                <span className="ml-1 shrink-0 opacity-60">×</span>
-              </span>
+                <span aria-hidden className="ml-1 shrink-0 opacity-60">
+                  ×
+                </span>
+              </button>
             ))}
           </div>
           {/* flex-wrap + min-w: sin esto, en un contenedor angosto el botón
@@ -237,10 +248,17 @@ export function TeamConfigPanel<Id extends string | number>({
                     {isSpinning ? (
                       <span className="text-xs font-bold text-[#EF9F27]">Girando...</span>
                     ) : team ? (
-                      <span className={clsx(T.pill(true), "cursor-pointer max-w-[55%] shrink-0")} onClick={() => clearAssignment(p.id)}>
+                      <button
+                        type="button"
+                        aria-label={`Quitar ${team} a ${p.name}`}
+                        className={clsx(T.pill(true), "cursor-pointer max-w-[55%] shrink-0", PILL_FOCUS)}
+                        onClick={() => clearAssignment(p.id)}
+                      >
                         <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">🏳️ {team}</span>{" "}
-                        <span className="ml-1 shrink-0 opacity-60">×</span>
-                      </span>
+                        <span aria-hidden className="ml-1 shrink-0 opacity-60">
+                          ×
+                        </span>
+                      </button>
                     ) : (
                       <div className="flex shrink-0 gap-1.5">
                         <button

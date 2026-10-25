@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CloseIcon } from "../../../components/ui/icons";
+import { useModalDialog } from "../../../hooks/ui/useModalDialog";
 
 const SCRIM =
   "fixed inset-0 z-40 flex items-center justify-center p-5 bg-[color-mix(in_srgb,var(--jt-bg)_74%,transparent)] animate-[jt-modal-scrim-in_100ms_ease-out_forwards] motion-reduce:backdrop-blur-[18px] motion-reduce:animate-none";
@@ -24,12 +25,28 @@ const CARD =
  * <ScreenFade> de App.tsx, que anima con `transform`, y eso atraparía
  * cualquier `position: fixed` de acá adentro sin el portal.
  */
-export function RoomEntryModal({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+interface RoomEntryModalProps {
+  onClose: () => void;
+  /** id del título dentro de `children`; conecta `aria-labelledby`. */
+  titleId?: string;
+  children: ReactNode;
+}
+
+export function RoomEntryModal({ onClose, titleId, children }: RoomEntryModalProps) {
+  const cardRef = useModalDialog<HTMLDivElement>(onClose);
   return createPortal(
     <div className={SCRIM} onClick={onClose}>
       <div aria-hidden className={BEAM} />
-      <div className={`${CARD} jt-animate-rise`} onClick={e => e.stopPropagation()}>
-        <button onClick={onClose} aria-label="Cancelar" className="absolute top-3.5 right-3.5 jt-close-chip">
+      <div
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className={`${CARD} jt-animate-rise`}
+        onClick={e => e.stopPropagation()}
+      >
+        <button type="button" onClick={onClose} aria-label="Cancelar" className="absolute top-3.5 right-3.5 jt-close-chip">
           <CloseIcon size={14} />
         </button>
         {children}

@@ -1,4 +1,6 @@
+import { useId } from "react";
 import { ITEM_LABEL, type ItemKind, type Player } from "@juntada/recamara-engine";
+import { useModalDialog } from "../../../hooks/ui/useModalDialog";
 
 interface PlayerItemsSheetProps {
   player: Player;
@@ -13,12 +15,22 @@ interface PlayerItemsSheetProps {
 }
 
 export function PlayerItemsSheet({ player, interactive, isUsable = () => true, onUseItem, onClose }: PlayerItemsSheetProps) {
+  const sheetRef = useModalDialog<HTMLDivElement>(onClose);
+  const titleId = useId();
   return (
     <div className="rec-overlay rec-overlay-sheet" onClick={onClose}>
-      <div className="rec-sheet" onClick={e => e.stopPropagation()}>
+      <div
+        ref={sheetRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+        className="rec-sheet"
+        onClick={e => e.stopPropagation()}
+      >
         <div className="rec-sheet-head">
-          <b>{player.name}</b>
-          <button className="icon-btn" onClick={onClose} title="Cerrar">
+          <b id={titleId}>{player.name}</b>
+          <button className="icon-btn" onClick={onClose} title="Cerrar" aria-label="Cerrar">
             ✕
           </button>
         </div>

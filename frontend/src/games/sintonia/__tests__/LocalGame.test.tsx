@@ -117,4 +117,19 @@ describe("Sintonía LocalGame", () => {
     await user.type(screen.getByPlaceholderText("Escribí tu pista..."), "Suave");
     expect(screen.getByRole("button", { name: "Enviar pista y pasar a adivinar" })).toBeEnabled();
   });
+
+  test("the reveal card is a toggle button that works from the keyboard", async () => {
+    const user = userEvent.setup();
+    render(<LocalGame />);
+    await startRound(user);
+
+    const card = screen.getByRole("button", { name: /Tocá para revelar el objetivo/ });
+    expect(card).toHaveAttribute("aria-pressed", "false");
+    card.focus();
+    await user.keyboard("{Enter}");
+    expect(card).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByText("Tocá para ocultar")).toBeInTheDocument();
+    await user.keyboard(" ");
+    expect(card).toHaveAttribute("aria-pressed", "false");
+  });
 });

@@ -41,3 +41,25 @@ describe("ItemUseModal — 🧤", () => {
     expect(screen.getByText("Nadie tiene ítems para robar ahora mismo.")).toBeInTheDocument();
   });
 });
+
+describe("ItemUseModal — dialog semantics", () => {
+  it("is a modal dialog labelled by its description, and Escape closes it", () => {
+    const onClose = vi.fn();
+    render(
+      <ItemUseModal
+        item="🔒"
+        opponents={[]}
+        onClose={onClose}
+        onUseSimple={vi.fn()}
+        onSteal={vi.fn()}
+        onStealNoTarget={vi.fn()}
+        onCuff={vi.fn()}
+        onCuffNoTarget={vi.fn()}
+      />,
+    );
+    const dialog = screen.getByRole("dialog", { name: "No hay a quién esposar ahora mismo." });
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});

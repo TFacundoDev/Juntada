@@ -69,4 +69,29 @@ describe("Torneo de Fútbol LocalGame", () => {
     expect(screen.getByText("🏆")).toBeInTheDocument();
     expect(screen.getByText(/Campeón del torneo con/)).toBeInTheDocument();
   });
+
+  test("team pills are named buttons that remove the team (also from the keyboard)", async () => {
+    const user = userEvent.setup();
+    render(<LocalGame />);
+    await goToConfigTab(user);
+
+    await user.click(screen.getByRole("button", { name: "Quitar Argentina" }));
+    expect(screen.getByText(/Equipos disponibles \(7\)/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Quitar Argentina" })).not.toBeInTheDocument();
+
+    screen.getByRole("button", { name: "Quitar Brasil" }).focus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByText(/Equipos disponibles \(6\)/)).toBeInTheDocument();
+  });
+
+  test("an assigned team is a button that clears the assignment", async () => {
+    const user = userEvent.setup();
+    render(<LocalGame />);
+    await prepareTwoPlayersNoGoals(user);
+    await assignTeamsManually(user);
+
+    const assigned = screen.getAllByRole("button", { name: /^Quitar Argentina a / });
+    await user.click(assigned[0]);
+    expect(screen.queryByRole("button", { name: /^Quitar Argentina a / })).not.toBeInTheDocument();
+  });
 });

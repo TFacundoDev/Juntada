@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as authApi from "../api/authApi";
 import type { SelfUser } from "../api/authApi";
 
@@ -245,13 +245,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  return (
-    <AuthContext.Provider
-      value={{ user, accessToken, loading, justRegistered, clearJustRegistered, login, register, logout, updateProfile }}
-    >
-      {children}
-    </AuthContext.Provider>
+  // Memoizado: sin esto cada render del provider re-renderizaba a todos los
+  // consumidores de useAuth aunque no hubiera cambiado nada.
+  const value = useMemo(
+    () => ({ user, accessToken, loading, justRegistered, clearJustRegistered, login, register, logout, updateProfile }),
+    [user, accessToken, loading, justRegistered, clearJustRegistered, login, register, logout, updateProfile],
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {

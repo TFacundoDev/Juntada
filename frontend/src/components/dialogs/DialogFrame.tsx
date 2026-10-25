@@ -1,15 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
-import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
-
-// `<video>`/`<canvas>` quedan deliberadamente afuera: ninguno es focusable
-// sin `controls`/`tabindex`, y el video de QRScannerDialog no tiene ninguno
-// de los dos — así el foco inicial cae solo en controles reales (ej. el
-// botón "Cancelar"), sin necesidad de un caso especial por consumidor.
-const FOCUSABLE =
-  "a[href],button:not([disabled]),input:not([disabled]),select:not([disabled])," +
-  'textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+import { useModalDialog } from "../../hooks/ui/useModalDialog";
 
 interface DialogFrameProps {
   onClose: () => void;
@@ -81,66 +73,7 @@ export function DialogFrame({
   closeOnOverlayClick = true,
   children,
 }: DialogFrameProps) {
-  const cardRef = useRef<HTMLDivElement>(null);
-
-  // Captura de foco + foco inicial: deps `[]` a propósito — separado del
-  // efecto de teclado de abajo para que un `onClose` inline (arrow function
-  // nueva en cada render del padre) no vuelva a robar el foco en cada
-  // re-render.
-  useEffect(() => {
-    const card = cardRef.current;
-    if (!card) return;
-    const prev = document.activeElement as HTMLElement | null;
-    const focusables = Array.from(card.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(el => el.offsetParent !== null);
-    (focusables[0] ?? card).focus();
-    return () => {
-      if (prev && document.contains(prev)) prev.focus();
-    };
-  }, []);
-
-  // Listener de teclado en `document`: deps `[]`, lee `onClose`/`closeOnEscape`
-  // vía refs para no reinstalarse (y por lo tanto no re-ejecutar la captura de
-  // foco de arriba) en cada render del padre.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-  const closeOnEscapeRef = useRef(closeOnEscape);
-  closeOnEscapeRef.current = closeOnEscape;
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const card = cardRef.current;
-      if (!card) return;
-      if (e.key === "Escape") {
-        if (closeOnEscapeRef.current) {
-          e.stopPropagation();
-          onCloseRef.current();
-        }
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const list = Array.from(card.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(el => el.offsetParent !== null);
-      if (list.length === 0) {
-        e.preventDefault();
-        card.focus();
-        return;
-      }
-      const first = list[0];
-      const last = list[list.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey && (active === first || active === card)) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && active === last) {
-        e.preventDefault();
-        first.focus();
-      } else if (!card.contains(active)) {
-        e.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, []);
+  const cardRef = useModalDialog<HTMLDivElement>(onClose, closeOnEscape);
 
   return createPortal(
     <div
