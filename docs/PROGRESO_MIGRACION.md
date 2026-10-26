@@ -8,7 +8,7 @@
 
 **Modo de ejecución** (ver sección 6b del plan): `DIRECTO` = sin orquestador · `SDD-LITE` = Gentle AI con tasks, apply, verify y archive · `SDD-COMPLETO` = Gentle AI con las ocho fases (cambio en `openspec/changes/`)
 
-**Próximo ítem:** A0.5 **[MANUAL]** (cuando A0.4 esté mergeado)
+**Próximo ítem:** A1.2 (cuando A1.1 esté mergeado)
 
 ---
 
@@ -21,11 +21,12 @@
 - [x] A0.2: autorizar el push de `migracion/a0-2-mover-apps` y el PR contra `staging`; después revisarlo y mergearlo (PR #115, mergeado en `c08f2f1`).
 - [x] **A0.3 (bloquea el CI):** cambiar a mano en `.github/workflows/ci.yml` los filtros de paquete (hecho por el dueño en `392604b`, junto con los dos comentarios de `frontend/dist` que quedaron de A0.2).
 - [x] A0.3: autorizar el push de `migracion/a0-3-renombrar-paquetes` y el PR contra `staging`; después revisarlo y mergearlo (PR #116, mergeado en `647b316`).
-- [ ] A0.4: autorizar el push de `migracion/a0-4-mover-tests` y el PR contra `staging`; después revisarlo y mergearlo.
-- [ ] A0.4 (opcional, solo comentarios): en `.github/workflows/ci.yml`, líneas 63, 64 y 71, `e2e/` → `tests/e2e/`. La sesión de la nube no puede modificar workflows.
-- [ ] A0.5 **[MANUAL]**: con A0.4 mergeado, revisar en el panel de Render los comandos de build e inicio, hacer el deploy de `staging` y la prueba manual (login, crear grupo, jugar una ronda, recargar en medio de la partida).
-- [ ] A0.2: revisar en el panel de Render que el build y el inicio no apunten a `backend/` o `frontend/` (el repo solo usa `pnpm build:frontend` y `pnpm start`, que siguen funcionando). Se confirma del todo en A0.5.
-- [ ] Correr en tu máquina `pnpm test:visual` (sin regenerar capturas) y `pnpm test:e2e`, y anotar el resultado en la línea base.
+- [x] A0.4: autorizar el push de `migracion/a0-4-mover-tests` y el PR contra `staging`; después revisarlo y mergearlo (PR #117, mergeado en `193575e`).
+- [ ] A1.1: autorizar el push de `migracion/a1-1-protocol` y el PR contra `staging`; después revisarlo y mergearlo.
+- [ ] A0.4 (opcional, solo comentarios; se junta con el próximo cambio del workflow): en `.github/workflows/ci.yml`, líneas 63, 64 y 71, `e2e/` → `tests/e2e/`. La sesión de la nube no puede modificar workflows.
+- [x] A0.5 **[MANUAL]** (26/10/2026, el dueño confirmó que staging funciona): con A0.4 mergeado, revisar en el panel de Render los comandos de build e inicio, hacer el deploy de `staging` y la prueba manual (login, crear grupo, jugar una ronda, recargar en medio de la partida).
+- [x] A0.2: revisar en el panel de Render que el build y el inicio no apunten a `backend/` o `frontend/` (el repo solo usa `pnpm build:frontend` y `pnpm start`, que siguen funcionando). Se confirma del todo en A0.5.
+- [ ] **Antes de empezar A2:** correr en tu máquina `pnpm test:visual` (sin regenerar capturas) y `pnpm test:e2e`, y anotar el resultado en la línea base.
 - [ ] Decisiones abiertas antes de A2: D-02 (nombres de paquetes) y D-03 (`rayado-libre-scoring` usa `tutifruti-words`).
 
 ---
@@ -63,12 +64,12 @@ Tests que ya fallaban o se saltaban antes de empezar: ninguno en las compuertas 
 - [x] **A0.1** Línea base y script `verify` · `DIRECTO` — 26/10/2026, rama `migracion/a0-1-linea-base`, PR #114 (mergeado en `e4318f5`).
 - [x] **A0.2** Mover `backend` → `apps/server` y `frontend` → `apps/web` **[PLAN]** · `SDD-LITE` — 26/10/2026, rama `migracion/a0-2-mover-apps`. PR #115 (mergeado en `c08f2f1`). Sin Gentle AI en la sesión de la nube: las fases tasks/apply/verify/archive las hizo Claude Code en orden, sin sub-agentes.
 - [x] **A0.3** Renombrar paquetes a `@juntada/server` y `@juntada/web` · `DIRECTO` — 26/10/2026, rama `migracion/a0-3-renombrar-paquetes`. `ci.yml` actualizado a mano por el dueño (`392604b`). PR #116 (mergeado en `647b316`). Los nombres de los scripts raíz (`build:frontend`, `dev:backend`, `dev:frontend`) se mantienen: Render usa `build:frontend`.
-- [~] **A0.4** `e2e/` → `tests/e2e/`; `visual/` → `apps/web/visual/` · `DIRECTO` — 26/10/2026, rama `migracion/a0-4-mover-tests`. Listo, falta push y PR. Los dos `playwright*.config.ts` se quedan en la raíz con `testDir` actualizado (lo más simple: los scripts y las carpetas de reportes no cambian). La web excluye `visual/**` de Vitest, porque si no tomaba el spec de Playwright como propio.
-- [ ] **A0.5** Verificar `staging` en Render **[MANUAL]** · `MANUAL`
+- [x] **A0.4** `e2e/` → `tests/e2e/`; `visual/` → `apps/web/visual/` · `DIRECTO` — 26/10/2026, rama `migracion/a0-4-mover-tests`. PR #117 (mergeado en `193575e`). Los dos `playwright*.config.ts` se quedan en la raíz con `testDir` actualizado (lo más simple: los scripts y las carpetas de reportes no cambian). La web excluye `visual/**` de Vitest, porque si no tomaba el spec de Playwright como propio.
+- [x] **A0.5** Verificar `staging` en Render **[MANUAL]** · `MANUAL` — 26/10/2026, el dueño desplegó `staging` y confirmó que funciona.
 
 ### A1. Protocolo y contrato
 
-- [ ] **A1.1** `shared-types` → `protocol` · `DIRECTO`
+- [~] **A1.1** `shared-types` → `protocol` · `DIRECTO` — 26/10/2026, rama `migracion/a1-1-protocol`. Listo, falta push y PR.
 - [ ] **A1.2** Crear `packages/game-engine` · `DIRECTO`
 
 ### A2. Un paquete por juego **[PLAN]**
@@ -173,6 +174,7 @@ Tests que ya fallaban o se saltaban antes de empezar: ninguno en las compuertas 
 | 2   | 26/10/2026 | A0.2  | `migracion/a0-2-mover-apps` (sin push)         | `pnpm verify` en verde, mismos totales (555 / 1321 / 148); `pnpm dev` levanta web (5173) y servidor (3001)                                                                                                                   | Rutas funcionales: workspace, ESLint, ignores, CODEOWNERS y `distDir` del servidor. El resto, rutas en docs, skills y comentarios. El lockfile sumó una línea `deprecated` de metadatos | A0.3    |
 | 3   | 26/10/2026 | A0.3  | `migracion/a0-3-renombrar-paquetes` (sin push) | `pnpm verify` en verde, mismos totales (555 / 1321 / 148)                                                                                                                                                                    | 29 apariciones en 12 archivos; `ci.yml` (4 líneas) queda para el dueño por falta de permiso de workflows; el lockfile no cambia                                                         | A0.4    |
 | 4   | 26/10/2026 | A0.4  | `migracion/a0-4-mover-tests` (sin push)        | `pnpm verify` en verde, mismos totales (555 / 1321 / 148); visuales: mismos 50 casos con las capturas en su nuevo lugar (siguen rojos solo por el Chromium del contenedor); E2E: mismos 21 tests en 13 archivos con `--list` | Se agregó `visual/**` al `exclude` de Vitest de la web. Desde esta sesión los commits van sin firmar (`commit.gpgsign false` en el repo)                                                | A0.5    |
+| 5   | 26/10/2026 | A1.1  | `migracion/a1-1-protocol` (sin push)           | `pnpm verify` en verde, mismos totales (555 / 1321 / 148)                                                                                                                                                                    | 111 archivos: imports de `@juntada/shared-types`, `package.json` de las apps y menciones en docs y comentarios. El lockfile solo cambia nombre y ruta                                   | A1.2    |
 
 ---
 
