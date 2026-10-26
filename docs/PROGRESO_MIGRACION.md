@@ -16,28 +16,28 @@
 
 > Lo que depende de vos para que la migración avance. Claude Code anota acá cada cosa nueva al terminar una sesión, y la tacha la sesión siguiente (o vos) cuando se resuelve. **Revisá esta lista antes de abrir una sesión nueva.**
 
-- [ ] Antes de A0.1: copiar `PLAN_MIGRACION.md` y `PROGRESO_MIGRACION.md` a `docs/`, agregar el fragmento "Migración en curso" al `CLAUDE.md` de la raíz y commitear a `staging` (con el formato de commits del repo).
-- [ ] Antes de A0.1: confirmar que `git config user.name` / `user.email` están con tu autor (`Tobias Acevedo <103194816+TFacund0@users.noreply.github.com>`) en la máquina donde corre Claude Code.
-- [ ] Antes de A0.1: revisar tus agentes de Gentle AI (`~/.claude/agents/sdd-*.md`) buscando instrucciones de commit, firma o `Co-Authored-By`; si las hay, avisarle a Claude Code en la sesión.
+- [x] Copiar `PLAN_MIGRACION.md` y `PROGRESO_MIGRACION.md` a `docs/` y subirlos a `staging` (hecho en `b17a5f4`).
 
 ---
 
 ## Línea base (completar en A0.1)
 
-| Compuerta                        | Resultado | Duración |
-| -------------------------------- | --------- | -------- |
-| `pnpm install --frozen-lockfile` |           |          |
-| `pnpm lint`                      |           |          |
-| `pnpm format:check`              |           |          |
-| typecheck web                    |           |          |
-| typecheck servidor               |           |          |
-| `pnpm build:frontend`            |           |          |
-| tests servidor                   |           |          |
-| tests web                        |           |          |
-| tests paquetes                   |           |          |
-| `pnpm test:visual`               |           |          |
-| `pnpm test:e2e` (local)          |           |          |
-| **CI completo en GitHub**        |           |          |
+| Compuerta                                                    | Resultado | Duración |
+| ------------------------------------------------------------ | --------- | -------- |
+| `pnpm install --frozen-lockfile`                             |           |          |
+| `pnpm lint`                                                  |           |          |
+| `pnpm format:check`                                          |           |          |
+| typecheck web                                                |           |          |
+| typecheck paquetes (`pnpm typecheck:packages`)               |           |          |
+| typecheck servidor                                           |           |          |
+| `pnpm build:frontend`                                        |           |          |
+| tests servidor                                               |           |          |
+| tests web                                                    |           |          |
+| **cantidad de tests** (servidor / web / paquetes / visuales) |           |          |
+| tests paquetes                                               |           |          |
+| `pnpm test:visual`                                           |           |          |
+| `pnpm test:e2e` (local)                                      |           |          |
+| **CI completo en GitHub**                                    |           |          |
 
 Tests que ya fallaban o se saltaban antes de empezar: _(anotar)_
 
@@ -166,4 +166,5 @@ Tests que ya fallaban o se saltaban antes de empezar: _(anotar)_
 
 _(anotar acá lo que aparezca y no sea parte del ítem actual)_
 
--
+- `e2e/flujo-color-correcto-online.spec.ts` y `e2e/flujo-tutifruti-online.spec.ts` tienen un comentario que remite a `docs/color-correcto-plan.md` y `docs/tutifruti-plan.md`, borrados en `b17a5f4`. Son solo comentarios; no se tocan en la Fase A (mover no es cambiar). Limpiar en la Fase J.
+- El commit `b17a5f4` ("documentacion de plan de migracion") incluyó además unos 40 archivos de la web (`ModePicker`, `DialogFrame`, `useModalDialog`, tests y capturas). Ya está en `staging`; no se rehace, solo se tiene en cuenta que la línea base de A0.1 parte de `146adcf`.
