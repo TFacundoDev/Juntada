@@ -30,10 +30,10 @@ jobs:
         run: pnpm format:check
 
       - name: Typecheck frontend
-        run: pnpm --filter @juntada/frontend typecheck
+        run: pnpm --filter @juntada/web typecheck
 
       - name: Typecheck backend
-        run: pnpm --filter @juntada/backend typecheck
+        run: pnpm --filter @juntada/server typecheck
 
       # packages/* no entra en el tsconfig de frontend ni de backend (cada uno
       # solo incluye su propio src), así que se chequea aparte.
@@ -45,19 +45,19 @@ jobs:
       - name: Run packages tests
         run: pnpm test:packages
 
-      # Antes de los tests de backend: ogRoutes.test.ts sirve frontend/dist/
+      # Antes de los tests de backend: ogRoutes.test.ts sirve apps/web/dist/
       # index.html para inyectar los tags de OpenGraph, así que necesita el
       # build ya hecho — corrido antes acá arriba, no después de los tests
       # como estaba, o esos tests fallan con ENOENT en CI (nunca se nota en
-      # local si ya tenés un build viejo de frontend/dist tirado por ahí).
+      # local si ya tenés un build viejo de apps/web/dist tirado por ahí).
       - name: Build frontend
         run: pnpm build:frontend
 
       - name: Run backend tests
-        run: pnpm --filter @juntada/backend test
+        run: pnpm --filter @juntada/server test
 
       - name: Run frontend tests
-        run: pnpm --filter @juntada/frontend test
+        run: pnpm --filter @juntada/web test
 
       # E2E (Playwright) no corre en CI: los specs que abren varios
       # BrowserContexts con sockets reales (e2e/chat-visibilidad-online.spec.ts,
