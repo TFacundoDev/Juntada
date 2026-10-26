@@ -3,7 +3,7 @@
 // llega al otro jugador, un intento "cerca" se marca SOLO para quien lo
 // escribió (el otro lo ve como mensaje normal), y después el acierto.
 //
-// Cada jugador se registra con su propia cuenta (ver e2e/fixtures.ts), así que
+// Cada jugador se registra con su propia cuenta (ver tests/e2e/fixtures.ts), así que
 // corre en la corrida normal y en CI sin credenciales ni servidores aparte.
 
 import { test, expect } from "@playwright/test";

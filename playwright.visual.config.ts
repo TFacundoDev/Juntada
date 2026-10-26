@@ -1,8 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
-// Tests visuales de componentes sueltos (visual/): levantan solo el frontend
+// Tests visuales de componentes sueltos (apps/web/visual/): levantan solo el frontend
 // de Vite y abren apps/web/visual/harness.html, sin backend ni Postgres, así
-// que corren en segundos (a diferencia de los E2E de e2e/).
+// que corren en segundos (a diferencia de los E2E de tests/e2e/).
 //
 // Las capturas de referencia se generaron en Linux: otro sistema operativo o
 // versión de Chromium puede renderizar el texto con diferencias mínimas. Si
@@ -12,7 +12,7 @@ import { defineConfig } from "@playwright/test";
 const PORT = 5199;
 
 export default defineConfig({
-  testDir: "./visual",
+  testDir: "./apps/web/visual",
   snapshotPathTemplate: "{testDir}/{testFileName}-snapshots/{arg}{ext}",
   fullyParallel: true,
   reporter: [["list"]],

@@ -4,7 +4,7 @@
 // llegar al resultado. Fase 3: la revelación y cambiar el visor al otro jugador.
 // Fase 4: con una sola ronda, el final con la paleta y "Nueva partida" al lobby.
 //
-// Cada jugador se registra con su propia cuenta (ver e2e/fixtures.ts), así que
+// Cada jugador se registra con su propia cuenta (ver tests/e2e/fixtures.ts), así que
 // corre en la corrida normal y en CI sin credenciales ni servidores aparte.
 
 import { test, expect } from "@playwright/test";

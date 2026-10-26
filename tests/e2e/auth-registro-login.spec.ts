@@ -1,6 +1,6 @@
 // ─── Registro e inicio de sesión por pantalla ───────────────────────────────
 // El resto de los specs crea sus cuentas por la API para ir rápido (ver
-// e2e/fixtures.ts), así que nadie más recorre los formularios de verdad: acá
+// tests/e2e/fixtures.ts), así que nadie más recorre los formularios de verdad: acá
 // se prueban tal cual los usa una persona — registrarse, quedar logueada
 // aunque recargue, cerrar sesión, volver a entrar y ver los errores.
 

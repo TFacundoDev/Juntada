@@ -24,9 +24,9 @@ estas reglas en el prompt. Para contexto de arquitectura/stack/juegos, ver
 
 ## Tests
 
-- Cambios de comportamiento (no solo refactors) necesitan test — unitario si la lógica es aislable, E2E (`e2e/`, Playwright) si el flujo cruza UI+red y es user-facing.
+- Cambios de comportamiento (no solo refactors) necesitan test — unitario si la lógica es aislable, E2E (`tests/e2e/`, Playwright) si el flujo cruza UI+red y es user-facing.
 - Antes de dar un cambio por terminado, correr: `pnpm lint`, `pnpm format:check`, `pnpm --filter @juntada/web typecheck`, `pnpm --filter @juntada/server typecheck`, los tests unitarios de los paquetes tocados, y `pnpm test:e2e` si se tocó navegación/flujo multiplayer o reglas de un juego online. Todo debe quedar en verde, no solo "compila".
-- Al migrar estilos de un componente (ej. a Tailwind) sin cambiar cómo se ve, `pnpm test:visual` (sin backend, corre en segundos) compara capturas de `visual/`. Si el componente no tiene caso en `apps/web/visual/harness.tsx`, agregarlo y generar la referencia **desde el código viejo** (antes de migrar), así la captura prueba que no cambió nada. Las capturas se generaron en Linux; si falla en otra máquina por tipografía, regenerar con `pnpm test:visual:update` y revisar las imágenes.
+- Al migrar estilos de un componente (ej. a Tailwind) sin cambiar cómo se ve, `pnpm test:visual` (sin backend, corre en segundos) compara capturas de `apps/web/visual/`. Si el componente no tiene caso en `apps/web/visual/harness.tsx`, agregarlo y generar la referencia **desde el código viejo** (antes de migrar), así la captura prueba que no cambió nada. Las capturas se generaron en Linux; si falla en otra máquina por tipografía, regenerar con `pnpm test:visual:update` y revisar las imágenes.
 - Los E2E necesitan Postgres (ver "Tests E2E" en el `README.md` y el comentario de `playwright.config.ts`); si no hay uno disponible, decirlo en vez de dar el cambio por verificado.
 - `pnpm --filter @juntada/server test:coverage` y `pnpm --filter @juntada/web test:coverage` tienen umbrales mínimos: si un cambio los baja, falta un test.
 - Si aparece un warning/error preexistente no relacionado al cambio actual, no arreglarlo de paso salvo que se pida explícitamente — mencionarlo, no mezclarlo en el mismo commit.

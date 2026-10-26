@@ -116,6 +116,7 @@ juntada/
 │   │   └── test/                     tests unitarios (node --test)
 │   │
 │   └── web/                    @juntada/web — React + Vite
+│       ├── visual/             tests visuales de componentes (capturas de referencia)
 │       └── src/
 │           ├── App.tsx                shell: nombre de jugador → elegir juego → elegir modo
 │           ├── games/
@@ -132,8 +133,8 @@ juntada/
 │           ├── test/                  setup y mocks para Vitest
 │           └── theme/                 Tailwind (tailwind.css), variables --jt-* y estilos compartidos
 │
-├── e2e/                        tests Playwright de punta a punta (necesitan Postgres)
-├── visual/                     tests visuales de componentes (capturas de referencia)
+├── tests/
+│   └── e2e/                    tests Playwright de punta a punta (necesitan Postgres)
 ├── docs/                       documentación (WebSocket, mejoras pendientes, planes de juegos)
 │
 └── packages/
@@ -265,7 +266,7 @@ pnpm format
 ### Tests E2E (Playwright)
 
 El login es obligatorio, así que los e2e necesitan un Postgres: cada spec
-registra sus propias cuentas (ver `e2e/fixtures.ts`). Con uno levantado en el
+registra sus propias cuentas (ver `tests/e2e/fixtures.ts`). Con uno levantado en el
 puerto 5432, por ejemplo con Docker:
 
 ```bash
@@ -286,7 +287,7 @@ salas o grupos: es lo único que prueba esos flujos de punta a punta.
 
 `pnpm test:visual` abre cada componente aislado (`apps/web/visual/harness.tsx`,
 un caso por `?c=<nombre>`) en un celular (480 px) y en escritorio (1280 px) y
-lo compara con una captura de referencia (`visual/*-snapshots/`). No necesita
+lo compara con una captura de referencia (`apps/web/visual/*-snapshots/`). No necesita
 backend ni base de datos. Sirve para migrar estilos (por ejemplo a Tailwind)
 sin cambiar cómo se ve: se genera la referencia **antes** de tocar el
 componente y después se corre el test. Si el cambio de aspecto es a
