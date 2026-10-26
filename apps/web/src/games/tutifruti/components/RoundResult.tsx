@@ -3,7 +3,7 @@ import { PrimaryButton } from "../../../components/game-kit/PrimaryButton";
 import { usePrefersReducedMotion } from "../../../components/game-kit/hooks/usePrefersReducedMotion";
 import { useAnimationGate } from "../../../components/game-kit/hooks/useAnimationGate";
 import type { RoundViewProps } from "../../gameTypes";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 import type { TutifrutiRoundState } from "../types/roundView";
 import { useContainerWidth } from "../hooks/useContainerWidth";
 import { answersMatrix, myWordChips, standings } from "../utils/results";

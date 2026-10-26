@@ -79,6 +79,9 @@ importers:
       '@juntada/limon-limon-deck':
         specifier: workspace:*
         version: link:../../packages/limon-limon-deck
+      '@juntada/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
       '@juntada/quien-soy-data':
         specifier: workspace:*
         version: link:../../packages/quien-soy-data
@@ -91,9 +94,6 @@ importers:
       '@juntada/recamara-engine':
         specifier: workspace:*
         version: link:../../packages/recamara-engine
-      '@juntada/shared-types':
-        specifier: workspace:*
-        version: link:../../packages/shared-types
       '@juntada/sintonia-data':
         specifier: workspace:*
         version: link:../../packages/sintonia-data
@@ -203,6 +203,9 @@ importers:
       '@juntada/limon-limon-deck':
         specifier: workspace:*
         version: link:../../packages/limon-limon-deck
+      '@juntada/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
       '@juntada/quien-soy-data':
         specifier: workspace:*
         version: link:../../packages/quien-soy-data
@@ -215,9 +218,6 @@ importers:
       '@juntada/recamara-engine':
         specifier: workspace:*
         version: link:../../packages/recamara-engine
-      '@juntada/shared-types':
-        specifier: workspace:*
-        version: link:../../packages/shared-types
       '@juntada/sintonia-data':
         specifier: workspace:*
         version: link:../../packages/sintonia-data
@@ -314,6 +314,12 @@ importers:
 
   packages/limon-limon-deck: {}
 
+  packages/protocol:
+    dependencies:
+      zod:
+        specifier: ^4.4.3
+        version: 4.4.3
+
   packages/quien-soy-data:
     dependencies:
       '@juntada/tutifruti-words':
@@ -340,12 +346,6 @@ importers:
       '@juntada/core-utils':
         specifier: workspace:*
         version: link:../core-utils
-
-  packages/shared-types:
-    dependencies:
-      zod:
-        specifier: ^4.4.3
-        version: 4.4.3
 
   packages/sintonia-data: {}
 

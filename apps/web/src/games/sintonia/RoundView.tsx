@@ -11,7 +11,7 @@ import { LeaveToLobbyButton } from "../../components/game-kit/LeaveToLobbyButton
 import { PhaseTransition } from "../../components/game-kit/PhaseTransition";
 import { SPECTRUMS } from "@juntada/sintonia-data";
 import type { RoundViewProps } from "../gameTypes";
-import type { PublicPlayer } from "@juntada/shared-types";
+import type { PublicPlayer } from "@juntada/protocol";
 
 // Mirrors apps/server/src/games/sintonia/engine.ts's getPublicRoundView — one
 // flat shape since fields accumulate as the round moves through phases

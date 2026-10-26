@@ -1,7 +1,7 @@
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
 const engine = require("../../src/games/tutifruti/engine");
-const { TUTIFRUTI_MAX_ANSWER_LENGTH } = require("@juntada/shared-types");
+const { TUTIFRUTI_MAX_ANSWER_LENGTH } = require("@juntada/protocol");
 
 interface TestPlayer {
   id: string;

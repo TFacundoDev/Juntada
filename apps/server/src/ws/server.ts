@@ -141,7 +141,7 @@ const HEARTBEAT_INTERVAL_MS = 30_000;
 function attachWebSocketServer(httpServer: Server) {
   // ws defaults to no payload limit — every legitimate client message is a
   // small JSON blob (the largest config strings are capped at 2000 chars,
-  // see shared-types), so this is generous headroom, not a tight budget.
+  // see protocol), so this is generous headroom, not a tight budget.
   const wss = new WebSocketServer({ server: httpServer, maxPayload: 64 * 1024 });
 
   const heartbeat = setInterval(() => {

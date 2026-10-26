@@ -1,4 +1,4 @@
-import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, PublicPlayer } from "@juntada/protocol";
 
 // Shared room fixtures for the online RoundView tests (one file per phase).
 

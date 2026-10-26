@@ -1,7 +1,7 @@
 import { describe, test, expect, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, PublicPlayer } from "@juntada/protocol";
 import { RoundView } from "../RoundView";
 
 function makePlayers(): PublicPlayer[] {

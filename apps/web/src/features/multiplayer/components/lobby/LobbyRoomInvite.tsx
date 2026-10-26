@@ -3,7 +3,7 @@ import { QRDialog } from "../../../../components/dialogs/QRDialog";
 import { ShareLinkDialog } from "../../../../components/dialogs/ShareLinkDialog";
 import { ShareArrowIcon } from "../../../../components/ui/icons";
 import { buildRoomJoinUrl } from "../../utils/joinLink";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 
 const LINK_BTN =
   "border-none text-jt-accent-strong cursor-pointer text-[13px] font-[inherit] font-bold inline-flex items-center gap-[5px] transition-[color,transform] duration-200 hover:text-white hover:-translate-y-px";

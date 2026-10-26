@@ -11,7 +11,7 @@
 // intended in this slice (see spec's "Composition root" / "Opportunistic
 // edge-case fix disclosed" scenarios for how a deliberate fix would be
 // called out instead).
-import type { RoomPublicState, GroupPublicState, ServerMessage } from "@juntada/shared-types";
+import type { RoomPublicState, GroupPublicState, ServerMessage } from "@juntada/protocol";
 import type { RoomSession, GroupSession } from "./multiplayerSession";
 
 // Result of the join screen's live "check_room_code" lookup — mirrors the

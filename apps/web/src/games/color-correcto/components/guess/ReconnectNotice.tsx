@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import type { Player } from "@juntada/shared-types";
+import type { Player } from "@juntada/protocol";
 
 /**
  * Aviso de quiénes se desconectaron en plena elección, con el escape del

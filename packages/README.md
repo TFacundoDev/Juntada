@@ -3,7 +3,7 @@
 Lógica pura (sin React, sin Express, sin `ws`) compartida entre el motor del
 backend (la versión online, con servidor real, de un juego) y el modo local
 pasa-y-juega del frontend (el mismo juego jugado en un solo dispositivo, sin
-servidor) — y, en el caso de `shared-types`, entre el cliente y el servidor
+servidor) — y, en el caso de `protocol`, entre el cliente y el servidor
 mismos. Cada paquete es un workspace de pnpm, importado como
 `@juntada/<nombre>`.
 
@@ -17,7 +17,7 @@ automáticamente.
 
 ## Transversal (no atado a un juego en particular)
 
-- **`shared-types`** — el contrato de comunicación entre cliente y servidor
+- **`protocol`** — el contrato de comunicación entre cliente y servidor
   (schemas de `zod` + los tipos derivados de ellos) y cualquier otro tipo de
   TypeScript transversal entre juegos. La única fuente de verdad para
   cualquier cosa que cruce la frontera cliente/servidor.

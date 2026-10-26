@@ -1,4 +1,4 @@
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 import type { TutifrutiRoundState } from "../types/roundView";
 import { RoundBadge } from "./RoundBadge";
 import { TiebreakNotice } from "./TiebreakNotice";

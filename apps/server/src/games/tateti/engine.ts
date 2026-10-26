@@ -6,7 +6,7 @@
 // agree: rematch reuses the generic "player_ready" action (checked off once
 // each, same as Impostor's ready-up), and reset uses its own vote list.
 
-import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/protocol";
 import type { GameEngine } from "../engineTypes";
 
 const { checkWinner } = require("@juntada/tateti-board") as typeof import("@juntada/tateti-board");

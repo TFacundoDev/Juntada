@@ -1,7 +1,7 @@
 import test, { before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import type { Server } from "http";
-import type { Room, Group } from "@juntada/shared-types";
+import type { Room, Group } from "@juntada/protocol";
 
 const { createApp } = require("../../src/app") as { createApp: () => Server };
 const { rooms, groups, clients } = require("../../src/state/roomStore") as {

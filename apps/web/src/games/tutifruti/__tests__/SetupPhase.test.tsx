@@ -2,7 +2,7 @@ import { StrictMode } from "react";
 import { describe, test, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 import { RoundView } from "../RoundView";
 import { makeRoom, REVEAL, VISIBLE } from "./roundViewFixtures";
 

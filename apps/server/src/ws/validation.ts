@@ -1,11 +1,11 @@
 // ─── WS Message Validation ───────────────────────────────────────────────────
 // A raw ws message is untrusted input: it can come from anything speaking the
 // wire protocol, not just this project's frontend. SCHEMAS (the canonical
-// contract, one zod schema per message type) lives in @juntada/shared-types so
+// contract, one zod schema per message type) lives in @juntada/protocol so
 // both this validator and the ClientMessage type it produces are derived from
 // the exact same definition — nothing here can drift from what's exported.
 
-import { SCHEMAS, type ClientMessage, type ClientMessageType } from "@juntada/shared-types";
+import { SCHEMAS, type ClientMessage, type ClientMessageType } from "@juntada/protocol";
 
 type ValidateResult = { ok: true; data: ClientMessage } | { ok: false; error: string };
 

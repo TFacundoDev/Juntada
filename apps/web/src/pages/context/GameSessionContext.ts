@@ -1,4 +1,4 @@
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 import type { GameDef } from "../../games/gameTypes";
 import { createRequiredContext } from "./createRequiredContext";
 

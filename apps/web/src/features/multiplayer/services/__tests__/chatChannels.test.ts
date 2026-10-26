@@ -1,5 +1,5 @@
 import { describe, test, expect, vi } from "vitest";
-import type { RoomPublicState, GroupPublicState } from "@juntada/shared-types";
+import type { RoomPublicState, GroupPublicState } from "@juntada/protocol";
 import { buildRoomScreenChannels, buildGroupChannel, buildRoomChannel } from "../chatChannels";
 
 function makeRoom(overrides: Partial<RoomPublicState> = {}): RoomPublicState {

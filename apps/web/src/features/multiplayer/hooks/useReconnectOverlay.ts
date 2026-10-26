@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 import { GROUP_JOINED_FALLBACK_MS } from "../services/socketConfig";
 
 export type OverlayMode = "none" | "connecting" | "prompt" | "reconnected" | "failed" | "gone";

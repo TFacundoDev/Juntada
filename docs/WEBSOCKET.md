@@ -1,12 +1,12 @@
 # API de WebSocket
 
 Referencia de todos los mensajes que cruzan el límite cliente/servidor. La
-fuente de verdad es `packages/shared-types/index.ts` — este documento es una
+fuente de verdad es `packages/protocol/index.ts` — este documento es una
 vista legible de eso, mantenida en sincronía a mano. Si los dos no
 coinciden, ganan los tipos (y los esquemas zod que los respaldan).
 
 - Los mensajes cliente→servidor se validan contra `SCHEMAS` en
-  `packages/shared-types/index.ts` antes de llegar a cualquier handler
+  `packages/protocol/index.ts` antes de llegar a cualquier handler
   (`apps/server/src/ws/validation.ts`). Un mensaje que no pasa la validación
   recibe un `VALIDATION_ERROR` y se ignora.
 - Los mensajes servidor→cliente están tipados como `ServerMessage`. Todos son

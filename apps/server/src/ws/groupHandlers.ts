@@ -5,7 +5,7 @@
 // Generic room concerns an instance also needs (timers, broadcast) come from
 // shared.ts; standalone-room-only handlers live in roomHandlers.ts.
 
-import { ROOM_PHASE, type Room, type Group, type ClientMessage } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room, type Group, type ClientMessage } from "@juntada/protocol";
 import type { ClientInfo } from "../state/roomStore";
 import type { GameEngine } from "../games/engineTypes";
 import { logger } from "../logger";

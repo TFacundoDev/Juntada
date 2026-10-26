@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from "react";
-import type { ClientMessage, RoomPublicState, GroupPublicState } from "@juntada/shared-types";
+import type { ClientMessage, RoomPublicState, GroupPublicState } from "@juntada/protocol";
 import { useFlashError } from "../../../hooks/ui/useFlashError";
 import { MAX_RECONNECT_ATTEMPTS } from "../services/socketConfig";
 import { clearMultiplayerSession } from "../services/multiplayerSession";

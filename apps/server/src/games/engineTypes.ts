@@ -4,7 +4,7 @@
 // engine" shares one definition instead of each hand-rolling its own partial
 // subset.
 
-import type { Room } from "@juntada/shared-types";
+import type { Room } from "@juntada/protocol";
 
 export interface GameEngine {
   id: string;

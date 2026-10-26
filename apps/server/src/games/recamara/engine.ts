@@ -25,7 +25,7 @@
 // RoundView.tsx), gated by the `ready_for_duel` action once a player's done
 // looking.
 
-import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/protocol";
 import { escapeHtml } from "@juntada/core-utils";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import {
@@ -51,7 +51,7 @@ import {
 } from "@juntada/recamara-engine";
 
 // Fases propias de este juego (las genéricas — lobby, round, result — vienen de
-// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// ROOM_PHASE): `phase` es `string` suelto en protocol, así que un typo en
 // un literal no fallaría al compilar.
 const PHASE = {
   PLAYING: "playing",

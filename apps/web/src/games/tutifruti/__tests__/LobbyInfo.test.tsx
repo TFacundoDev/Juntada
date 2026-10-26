@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 import { LobbyInfo } from "../components/LobbyInfo";
 
 function makeRoom(configOverrides: Record<string, unknown> = {}): RoomPublicState {

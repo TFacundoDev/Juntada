@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { T } from "../../../../theme/styles/classes";
 import { PlayerChip } from "../PlayerChip";
 import { SEAT_REVEAL_STEP } from "../../hooks/useLobbySeats";
-import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, PublicPlayer } from "@juntada/protocol";
 
 // Grilla "lugares" (jugador o cupo vacío), 2 columnas en mobile y 3 desde
 // 480px — representa cupos de sala, no solo jugadores conectados, así que

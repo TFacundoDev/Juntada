@@ -1,6 +1,6 @@
 import { Avatar } from "../../../../components/ui/Avatar";
 import { CrownIcon } from "../../../../components/ui/icons";
-import type { GroupPublicState } from "@juntada/shared-types";
+import type { GroupPublicState } from "@juntada/protocol";
 import { DEFAULT_COLORS } from "../../../../theme/styles/colors";
 
 // "Integrantes" grid: crown badge for the host, online/offline dot,

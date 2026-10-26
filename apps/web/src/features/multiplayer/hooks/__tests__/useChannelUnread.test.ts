@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
-import type { ChatMessage } from "@juntada/shared-types";
+import type { ChatMessage } from "@juntada/protocol";
 import type { ChatChannel } from "../../components/FloatingChat";
 import { useChannelUnread } from "../useChannelUnread";
 

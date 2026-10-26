@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import clsx from "clsx";
-import type { ChatMessage } from "@juntada/shared-types";
+import type { ChatMessage } from "@juntada/protocol";
 import { Avatar } from "../../../components/ui/Avatar";
 import { useFloatingChatDrag } from "../hooks/useFloatingChatDrag";
 import { useChannelUnread } from "../hooks/useChannelUnread";

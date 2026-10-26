@@ -3,7 +3,7 @@
 // The room-level fields here are generic; anything about "what's happening
 // in this round" is delegated to the room's game engine.
 
-import type { Room, RoomPublicState, Group, GroupPublicState, ServerMessage, ErrorCode, ChatMessage } from "@juntada/shared-types";
+import type { Room, RoomPublicState, Group, GroupPublicState, ServerMessage, ErrorCode, ChatMessage } from "@juntada/protocol";
 import type { ClientInfo } from "../state/roomStore";
 import type { GameEngine } from "../games/engineTypes";
 
@@ -29,7 +29,7 @@ function sendTo(ws: WS, message: ServerMessage): void {
 }
 
 // Single place every WS error gets constructed, so the shape (code + message)
-// can never drift between handlers — see ErrorCode in @juntada/shared-types
+// can never drift between handlers — see ErrorCode in @juntada/protocol
 // for what each code means and when a handler should reach for it.
 function sendError(ws: WS, code: ErrorCode, message: string): void {
   sendTo(ws, { type: "error", code, message });

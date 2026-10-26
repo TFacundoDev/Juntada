@@ -5,7 +5,7 @@
 // this type rather than the registry inferring it on its own.
 
 import type { ComponentType } from "react";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 
 export interface ConfigPanelProps {
   room: RoomPublicState;

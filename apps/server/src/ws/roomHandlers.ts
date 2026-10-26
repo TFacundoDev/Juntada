@@ -4,7 +4,7 @@
 // roomService/the room's engine — no game rules live here. Group-anchored
 // concerns (create_group, join_instance, ...) live in groupHandlers.ts.
 
-import { ROOM_PHASE, type Room, type ClientMessage } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room, type ClientMessage } from "@juntada/protocol";
 import type { ClientInfo } from "../state/roomStore";
 import { ENGINE_ERRORS, type GameEngine } from "../games/engineTypes";
 import { logger } from "../logger";
@@ -13,7 +13,7 @@ type WS = import("ws").WebSocket;
 
 const { rooms, groups, clients } = require("../state/roomStore") as {
   rooms: Map<string, Room>;
-  groups: Map<string, import("@juntada/shared-types").Group>;
+  groups: Map<string, import("@juntada/protocol").Group>;
   clients: Map<WS, ClientInfo>;
 };
 const { getEngine } = require("../games/registry") as {

@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { T } from "../../../theme/styles/classes";
 import { Avatar } from "../../../components/ui/Avatar";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 
 /**
  * Pantalla para quien se unió a una sala/instancia con una ronda ya en

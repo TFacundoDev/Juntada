@@ -7,7 +7,7 @@
 // queda una sola (ahí termina la ronda). Modo repetir: se mantienen todas y
 // se puede girar cuantas veces se quiera, llevando la cuenta de salidas.
 
-import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/protocol";
 import type { GameEngine } from "../engineTypes";
 
 const MIN_PLAYERS = 1;

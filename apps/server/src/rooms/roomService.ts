@@ -6,7 +6,7 @@
 // new game to Juntada. Group lifecycle (the thing a room can optionally
 // belong to) lives in groupService.ts.
 
-import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/protocol";
 import type { WebSocket } from "ws";
 import type { ClientInfo } from "../state/roomStore";
 import type { GameEngine } from "../games/engineTypes";

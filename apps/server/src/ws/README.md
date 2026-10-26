@@ -12,7 +12,7 @@ Ninguna regla de juego vive acá — eso es el motor propio de cada juego
    forma de una sala/grupo ni de ningún tipo de mensaje.
 2. **`validation.ts`** — un mensaje crudo es input no confiable (puede venir
    de cualquier cosa que hable el protocolo, no solo del frontend de esta
-   app). Valida contra los `SCHEMAS` de zod en `@juntada/shared-types` —
+   app). Valida contra los `SCHEMAS` de zod en `@juntada/protocol` —
    los mismos schemas de los que se deriva el tipo `ClientMessage`, así que
    el validador y el tipo nunca pueden desincronizarse.
 3. **`rateLimiter.ts`** — un limitador chico de ventana fija (con clave
@@ -34,7 +34,7 @@ Ninguna regla de juego vive acá — eso es el motor propio de cada juego
 
 ## Si necesitás cambiar algo
 
-- ¿Un tipo de mensaje nuevo? → agregá su schema en `@juntada/shared-types`,
+- ¿Un tipo de mensaje nuevo? → agregá su schema en `@juntada/protocol`,
   después un handler en `roomHandlers.ts` o `groupHandlers.ts` (o en
   `handlers.ts` si genuinamente abarca sala y grupo a la vez), y por último
   registralo en la tabla de despacho de `handlers.ts`.
