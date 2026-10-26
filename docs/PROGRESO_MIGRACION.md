@@ -19,7 +19,7 @@
 - [x] Copiar `PLAN_MIGRACION.md` y `PROGRESO_MIGRACION.md` a `docs/` y subirlos a `staging` (hecho en `b17a5f4`).
 - [x] A0.1: autorizar el push de `migracion/a0-1-linea-base` y el PR contra `staging`; después revisarlo y mergearlo (PR #114, mergeado en `e4318f5`).
 - [x] A0.2: autorizar el push de `migracion/a0-2-mover-apps` y el PR contra `staging`; después revisarlo y mergearlo (PR #115, mergeado en `c08f2f1`).
-- [ ] **A0.3 (bloquea el CI): cambiar a mano en `.github/workflows/ci.yml` las 4 líneas `pnpm --filter @juntada/frontend` → `@juntada/web` y `@juntada/backend` → `@juntada/server` (líneas 33, 36, 57 y 60), en la rama `migracion/a0-3-renombrar-paquetes` y antes de mergear.** La sesión de la nube no tiene permiso para modificar workflows.
+- [x] **A0.3 (bloquea el CI):** cambiar a mano en `.github/workflows/ci.yml` los filtros de paquete (hecho por el dueño en `392604b`, junto con los dos comentarios de `frontend/dist` que quedaron de A0.2).
 - [ ] A0.3: autorizar el push de `migracion/a0-3-renombrar-paquetes` y el PR contra `staging`; después revisarlo y mergearlo.
 - [ ] A0.2: revisar en el panel de Render que el build y el inicio no apunten a `backend/` o `frontend/` (el repo solo usa `pnpm build:frontend` y `pnpm start`, que siguen funcionando). Se confirma del todo en A0.5.
 - [ ] Correr en tu máquina `pnpm test:visual` (sin regenerar capturas) y `pnpm test:e2e`, y anotar el resultado en la línea base.
@@ -59,7 +59,7 @@ Tests que ya fallaban o se saltaban antes de empezar: ninguno en las compuertas 
 
 - [x] **A0.1** Línea base y script `verify` · `DIRECTO` — 26/10/2026, rama `migracion/a0-1-linea-base`, PR #114 (mergeado en `e4318f5`).
 - [x] **A0.2** Mover `backend` → `apps/server` y `frontend` → `apps/web` **[PLAN]** · `SDD-LITE` — 26/10/2026, rama `migracion/a0-2-mover-apps`. PR #115 (mergeado en `c08f2f1`). Sin Gentle AI en la sesión de la nube: las fases tasks/apply/verify/archive las hizo Claude Code en orden, sin sub-agentes.
-- [~] **A0.3** Renombrar paquetes a `@juntada/server` y `@juntada/web` · `DIRECTO` — 26/10/2026, rama `migracion/a0-3-renombrar-paquetes`. Listo, falta el cambio a mano de `ci.yml`, push y PR. Los nombres de los scripts raíz (`build:frontend`, `dev:backend`, `dev:frontend`) se mantienen: Render usa `build:frontend`.
+- [~] **A0.3** Renombrar paquetes a `@juntada/server` y `@juntada/web` · `DIRECTO` — 26/10/2026, rama `migracion/a0-3-renombrar-paquetes`. `ci.yml` actualizado a mano por el dueño (`392604b`). PR abierto, falta revisar y mergear. Los nombres de los scripts raíz (`build:frontend`, `dev:backend`, `dev:frontend`) se mantienen: Render usa `build:frontend`.
 - [ ] **A0.4** `e2e/` → `tests/e2e/`; `visual/` → `apps/web/visual/` · `DIRECTO`
 - [ ] **A0.5** Verificar `staging` en Render **[MANUAL]** · `MANUAL`
 
@@ -175,8 +175,6 @@ Tests que ya fallaban o se saltaban antes de empezar: ninguno en las compuertas 
 ## Problemas conocidos y cosas a retomar
 
 _(anotar acá lo que aparezca y no sea parte del ítem actual)_
-
-- A0.2: `.github/workflows/ci.yml` todavía menciona `frontend/dist` en dos comentarios (líneas 48 y 52). Quedó fuera del PR porque la sesión de Claude Code en la nube no tiene permiso de GitHub para modificar workflows. Son solo comentarios, el CI funciona igual. Actualizarlos a mano (o en un ítem pusheado desde tu máquina).
 
 - `e2e/flujo-color-correcto-online.spec.ts` y `e2e/flujo-tutifruti-online.spec.ts` tienen un comentario que remite a `docs/color-correcto-plan.md` y `docs/tutifruti-plan.md`, borrados en `b17a5f4`. Son solo comentarios; no se tocan en la Fase A (mover no es cambiar). Limpiar en la Fase J.
 - El commit `b17a5f4` ("documentacion de plan de migracion") incluyó además unos 40 archivos de la web (`ModePicker`, `DialogFrame`, `useModalDialog`, tests y capturas). Ya está en `staging`; no se rehace, solo se tiene en cuenta que la línea base de A0.1 parte de `146adcf`.
