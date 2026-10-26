@@ -1,7 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 // Tests visuales de componentes sueltos (visual/): levantan solo el frontend
-// de Vite y abren frontend/visual/harness.html, sin backend ni Postgres, así
+// de Vite y abren apps/web/visual/harness.html, sin backend ni Postgres, así
 // que corren en segundos (a diferencia de los E2E de e2e/).
 //
 // Las capturas de referencia se generaron en Linux: otro sistema operativo o

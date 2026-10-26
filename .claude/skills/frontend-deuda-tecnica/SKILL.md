@@ -1,11 +1,11 @@
 ---
 name: frontend-deuda-tecnica
-description: Detecta y corrige deuda técnica estructural en frontend/src — CSS inline o .css dedicado sin Tailwind, tokens de color repetidos sin nombrar en @theme, juegos sin lógica extraída a packages/, packages sin tests, imports cruzados entre juegos, esqueleto de juego inconsistente, layout no responsive. Usar SIEMPRE que se toque un archivo de frontend/src/games/ o frontend/src/components/ (nuevo o existente), incluso si el pedido no menciona "buenas prácticas" o "refactor" — migrar de paso lo que se toca, no solo lo nuevo.
+description: Detecta y corrige deuda técnica estructural en apps/web/src — CSS inline o .css dedicado sin Tailwind, tokens de color repetidos sin nombrar en @theme, juegos sin lógica extraída a packages/, packages sin tests, imports cruzados entre juegos, esqueleto de juego inconsistente, layout no responsive. Usar SIEMPRE que se toque un archivo de apps/web/src/games/ o apps/web/src/components/ (nuevo o existente), incluso si el pedido no menciona "buenas prácticas" o "refactor" — migrar de paso lo que se toca, no solo lo nuevo.
 ---
 
 # Deuda técnica estructural del frontend — Juntada
 
-Auditoría de 2026-08-31 (estado revisado al 2026-10-06) encontró 6 gaps estructurales en `frontend/src` que las reglas
+Auditoría de 2026-08-31 (estado revisado al 2026-10-06) encontró 6 gaps estructurales en `apps/web/src` que las reglas
 generales de `.claude/skills/CLAUDE.md` (DRY, SoC, modularización) no cubren porque son
 específicos de decisiones de este repo. Esta skill los detecta y corrige — de forma gradual,
 no con una migración masiva de una sola vez: **si tu cambio ya toca un archivo que viola una
@@ -17,10 +17,10 @@ a tocar igual.
 ### 1. CSS inline → Tailwind
 
 Todavía quedan archivos con `style={{...}}` (el objeto `S` de `theme/styles`) y `.css` sueltos en
-vez de clases — medilo antes de citar un número: `grep -rl "style={{" frontend/src` y
-`find frontend/src -name "*.css"`. Decisión tomada: la solución estándar es **Tailwind v4**
+vez de clases — medilo antes de citar un número: `grep -rl "style={{" apps/web/src` y
+`find apps/web/src -name "*.css"`. Decisión tomada: la solución estándar es **Tailwind v4**
 (no CSS Modules, no styled-components), ya instalado y configurado en
-`frontend/src/theme/tailwind.css` (`@theme`, sin `tailwind.config.js`).
+`apps/web/src/theme/tailwind.css` (`@theme`, sin `tailwind.config.js`).
 
 - Código nuevo: usar clases de Tailwind directamente en el JSX, nunca `style={{}}`.
 - **Única excepción: valores que llegan en runtime** (un color por prop, una posición calculada).
@@ -38,13 +38,13 @@ vez de clases — medilo antes de citar un número: `grep -rl "style={{" fronten
   usan `style={{}}` con `S`, así que no entraron en el inventario original de 172 archivos, pero
   van contra la misma decisión de fondo ("Tailwind, no CSS Modules, no styled-components"). Si tu
   cambio ya toca uno de estos archivos, migralo a clases de Tailwind en el JSX y borrá el `.css`,
-  mismo criterio que el resto de este gap (ver `frontend/src/components/shell/ProfilePanel.tsx`
+  mismo criterio que el resto de este gap (ver `apps/web/src/components/shell/ProfilePanel.tsx`
   como referencia de la migración ya hecha).
   - Excepción: keyframes de animación compartidos entre varios componentes (ej. `jt-dropdown-in`
     en `theme/sharedChrome.css`) siguen viviendo en CSS global — Tailwind los invoca vía
     `animate-[nombre-del-keyframe_...]` arbitrario en vez de duplicar la definición.
 - **Tokens de tema repetidos → nombrarlos en `@theme`**: este proyecto usa Tailwind v4
-  (config-in-CSS, `@theme` en `frontend/src/theme/tailwind.css`, no `tailwind.config.js`). Hoy
+  (config-in-CSS, `@theme` en `apps/web/src/theme/tailwind.css`, no `tailwind.config.js`). Hoy
   varios colores de tema se referencian como `var(--jt-accent,#7f77dd)`, `var(--jt-surface,#171329)`,
   etc. repetidos como clase arbitraria (`bg-[var(--jt-accent,...)]`) en archivo tras archivo. Es
   correcto seguir usando variables CSS para lo que cambia en runtime por juego/tema (Tailwind
@@ -62,7 +62,7 @@ vez de clases — medilo antes de citar un número: `grep -rl "style={{" fronten
 ### 2. Juegos placeholder sin lógica extraída
 
 Varios de los ~30 juegos siguen siendo solo `index.tsx`, sin separar reglas de UI ni tests
-(medilo: `ls -d frontend/src/games/*/__tests__`). Los juegos "maduros"
+(medilo: `ls -d apps/web/src/games/*/__tests__`). Los juegos "maduros"
 (sintonia, tateti, recamara, tutifruti) extraen su lógica pura a `packages/@juntada/*` (ej.
 `sintonia-scoring`, `tateti-board`) sin dependencia de React, consumida desde `LocalGame.tsx`.
 
@@ -89,7 +89,7 @@ aunque hoy no se hace por convención.
 
 - Regla: un juego solo puede importar de `components/`, `theme/`, `hooks/`, `utils/`
   compartidos a nivel raíz de `src/`, y de su propio `packages/@juntada/*`. Nunca de
-  `frontend/src/games/<otro-juego>/`.
+  `apps/web/src/games/<otro-juego>/`.
 - Si mientras trabajás ves un import que rompe esto, corregilo (mové lo compartido a
   `components/`, `hooks/` o un package, según corresponda) en vez de dejarlo pasar.
 - Si te piden agregar una regla ESLint de `no-restricted-imports` para forzar esto a nivel de
@@ -122,7 +122,7 @@ el diseño quedó pensado solo para el alto típico de un celular.
 
 ## Flujo de trabajo
 
-1. Identificá qué archivo(s) de `frontend/src/games/` o `frontend/src/components/` vas a tocar.
+1. Identificá qué archivo(s) de `apps/web/src/games/` o `apps/web/src/components/` vas a tocar.
 2. Revisá esos archivos contra los 6 gaps de arriba, en el orden en que están listados.
 3. Corregí lo que encuentres en esos archivos — no busques violaciones en el resto del repo.
 4. Si la corrección es grande o ambigua (instalar Tailwind, agregar regla ESLint global),

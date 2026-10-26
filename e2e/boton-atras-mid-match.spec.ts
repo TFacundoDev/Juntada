@@ -5,7 +5,7 @@ import { test, expect } from "./fixtures";
 // own to land on inside the app — it silently left the page instead of
 // tripping the same confirmation the header's own "Volver" button already
 // showed. Fixed by pushing a history checkpoint the moment useUrlSync's
-// `midRound` turns true (see frontend/src/hooks/useUrlSync.ts).
+// `midRound` turns true (see apps/web/src/hooks/useUrlSync.ts).
 //
 // For a local match, goBack() takes the "reset to setup" branch specifically
 // (Impostor's LocalGame reports mid-match via onExposeBack) rather than the

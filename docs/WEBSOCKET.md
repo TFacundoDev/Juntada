@@ -7,7 +7,7 @@ coinciden, ganan los tipos (y los esquemas zod que los respaldan).
 
 - Los mensajes cliente→servidor se validan contra `SCHEMAS` en
   `packages/shared-types/index.ts` antes de llegar a cualquier handler
-  (`backend/src/ws/validation.ts`). Un mensaje que no pasa la validación
+  (`apps/server/src/ws/validation.ts`). Un mensaje que no pasa la validación
   recibe un `VALIDATION_ERROR` y se ignora.
 - Los mensajes servidor→cliente están tipados como `ServerMessage`. Todos son
   objetos JSON planos con un campo `type`.
@@ -57,7 +57,7 @@ README para el panorama general.
 ### Acciones dentro de la ronda
 
 Se despachan de forma genérica al motor que sea dueño del `gameType` de la
-sala (`backend/src/games/*/engine.ts`) vía `handleAction`. Mandar una que la
+sala (`apps/server/src/games/*/engine.ts`) vía `handleAction`. Mandar una que la
 fase actual no acepta devuelve `INVALID_ACTION`, no un crash:
 
 | Tipo                  | Payload                                                 | Usado por                               |
@@ -107,7 +107,7 @@ fase actual no acepta devuelve `INVALID_ACTION`, no un crash:
 Todo error que manda el servidor tiene la misma forma: un `code` estable
 para reaccionar programáticamente, y un `message` en español pensado para
 mostrarse al jugador tal cual. Construido en un solo lugar, `sendError()` en
-`backend/src/ws/messaging.ts`.
+`apps/server/src/ws/messaging.ts`.
 
 | Código                   | Significado                                                                                                                                                                     |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

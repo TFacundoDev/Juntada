@@ -1,6 +1,6 @@
 ---
 name: frontend-seguridad-a11y
-description: Detecta y corrige riesgos de seguridad (XSS vía dangerouslySetInnerHTML, texto no escapado), accesibilidad (ARIA, foco, roles), memoización faltante en renders costosos, y `any` disperso pese a strict mode. Usar SIEMPRE que se toque un archivo de frontend/src (componente, hook, engine de juego) o backend/src/games/, incluso si el pedido no menciona "seguridad" o "accesibilidad" — corregir de paso lo que se toca, no solo lo nuevo.
+description: Detecta y corrige riesgos de seguridad (XSS vía dangerouslySetInnerHTML, texto no escapado), accesibilidad (ARIA, foco, roles), memoización faltante en renders costosos, y `any` disperso pese a strict mode. Usar SIEMPRE que se toque un archivo de apps/web/src (componente, hook, engine de juego) o apps/server/src/games/, incluso si el pedido no menciona "seguridad" o "accesibilidad" — corregir de paso lo que se toca, no solo lo nuevo.
 ---
 
 # Seguridad, accesibilidad y performance del frontend — Juntada
@@ -17,7 +17,7 @@ ahí mismo**; no vayas a buscar violaciones en archivos que no ibas a tocar igua
 
 Cualquier string que incluya datos que vengan de un jugador (nombre, mensaje de chat, texto
 libre) y termine en `dangerouslySetInnerHTML` es un vector de XSS — ver el caso ya corregido
-en `recamara` (`nameOf()` en `LocalGame.tsx` y `backend/src/games/recamara/engine.ts`).
+en `recamara` (`nameOf()` en `LocalGame.tsx` y `apps/server/src/games/recamara/engine.ts`).
 
 - Antes de agregar o tocar un `dangerouslySetInnerHTML` nuevo, preguntate: ¿alguna parte de
   ese string viene de un jugador? Si sí, pasala por `escapeHtml` de `@juntada/core-utils`
@@ -30,7 +30,7 @@ en `recamara` (`nameOf()` en `LocalGame.tsx` y `backend/src/games/recamara/engin
 
 ### 2. Accesibilidad (ARIA, foco, roles)
 
-Una minoría de los componentes tiene atributos ARIA (medilo con `grep -rl "aria-\|role=" frontend/src`). `DialogFrame` (focus trap, roles,
+Una minoría de los componentes tiene atributos ARIA (medilo con `grep -rl "aria-\|role=" apps/web/src`). `DialogFrame` (focus trap, roles,
 cierre con Escape) es la referencia de cómo se ve bien hecho — no es la excepción, es el
 objetivo para el resto.
 
@@ -69,7 +69,7 @@ lo eluden (3 archivos al 2026-10-06; medilo con `grep -rlE ":\s*any\b|as any"`).
 
 ## Flujo de trabajo
 
-1. Identificá qué archivo(s) de `frontend/src` o `backend/src/games/` vas a tocar.
+1. Identificá qué archivo(s) de `apps/web/src` o `apps/server/src/games/` vas a tocar.
 2. Revisá esos archivos contra los 4 gaps de arriba, en el orden en que están listados.
 3. Corregí lo que encuentres en esos archivos — no busques violaciones en el resto del repo.
 4. Si encontrás un XSS nuevo con datos de usuario sin escapar, tratalo como bug de

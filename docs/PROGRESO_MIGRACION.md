@@ -8,7 +8,7 @@
 
 **Modo de ejecución** (ver sección 6b del plan): `DIRECTO` = sin orquestador · `SDD-LITE` = Gentle AI con tasks, apply, verify y archive · `SDD-COMPLETO` = Gentle AI con las ocho fases (cambio en `openspec/changes/`)
 
-**Próximo ítem:** A0.2 (cuando A0.1 esté mergeado)
+**Próximo ítem:** A0.3 (cuando A0.2 esté mergeado)
 
 ---
 
@@ -17,7 +17,9 @@
 > Lo que depende de vos para que la migración avance. Claude Code anota acá cada cosa nueva al terminar una sesión, y la tacha la sesión siguiente (o vos) cuando se resuelve. **Revisá esta lista antes de abrir una sesión nueva.**
 
 - [x] Copiar `PLAN_MIGRACION.md` y `PROGRESO_MIGRACION.md` a `docs/` y subirlos a `staging` (hecho en `b17a5f4`).
-- [ ] A0.1: autorizar el push de `migracion/a0-1-linea-base` y el PR contra `staging`; después revisarlo y mergearlo.
+- [x] A0.1: autorizar el push de `migracion/a0-1-linea-base` y el PR contra `staging`; después revisarlo y mergearlo (PR #114, mergeado en `e4318f5`).
+- [ ] A0.2: autorizar el push de `migracion/a0-2-mover-apps` y el PR contra `staging`; después revisarlo y mergearlo.
+- [ ] A0.2: revisar en el panel de Render que el build y el inicio no apunten a `backend/` o `frontend/` (el repo solo usa `pnpm build:frontend` y `pnpm start`, que siguen funcionando). Se confirma del todo en A0.5.
 - [ ] Correr en tu máquina `pnpm test:visual` (sin regenerar capturas) y `pnpm test:e2e`, y anotar el resultado en la línea base.
 - [ ] Decisiones abiertas antes de A2: D-02 (nombres de paquetes) y D-03 (`rayado-libre-scoring` usa `tutifruti-words`).
 
@@ -53,8 +55,8 @@ Tests que ya fallaban o se saltaban antes de empezar: ninguno en las compuertas 
 
 ### A0. Preparación y mudanza de las apps
 
-- [~] **A0.1** Línea base y script `verify` · `DIRECTO` — 26/10/2026, rama `migracion/a0-1-linea-base`. Listo, falta push y PR.
-- [ ] **A0.2** Mover `backend` → `apps/server` y `frontend` → `apps/web` **[PLAN]** · `SDD-LITE`
+- [x] **A0.1** Línea base y script `verify` · `DIRECTO` — 26/10/2026, rama `migracion/a0-1-linea-base`, PR #114 (mergeado en `e4318f5`).
+- [~] **A0.2** Mover `backend` → `apps/server` y `frontend` → `apps/web` **[PLAN]** · `SDD-LITE` — 26/10/2026, rama `migracion/a0-2-mover-apps`. Listo, falta push y PR. Sin Gentle AI en la sesión de la nube: las fases tasks/apply/verify/archive las hizo Claude Code en orden, sin sub-agentes.
 - [ ] **A0.3** Renombrar paquetes a `@juntada/server` y `@juntada/web` · `DIRECTO`
 - [ ] **A0.4** `e2e/` → `tests/e2e/`; `visual/` → `apps/web/visual/` · `DIRECTO`
 - [ ] **A0.5** Verificar `staging` en Render **[MANUAL]** · `MANUAL`
@@ -160,17 +162,19 @@ Tests que ya fallaban o se saltaban antes de empezar: ninguno en las compuertas 
 
 ## Registro de sesiones
 
-| #   | Fecha      | Ítems | Rama / PR                              | Compuertas                                                        | Problemas o notas                                                          | Próximo |
-| --- | ---------- | ----- | -------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- |
-| 1   | 26/10/2026 | A0.1  | `migracion/a0-1-linea-base` (sin push) | Obligatorias en verde; visuales rojos por entorno; E2E sin correr | Identidad de git del contenedor era de Claude: se frenó antes de commitear | A0.2    |
-| 2   |            |       |                                        |                                                                   |                                                                            |         |
-| 3   |            |       |                                        |                                                                   |                                                                            |         |
+| #   | Fecha      | Ítems | Rama / PR                              | Compuertas                                                                                                 | Problemas o notas                                                                                                                                                                       | Próximo |
+| --- | ---------- | ----- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1   | 26/10/2026 | A0.1  | `migracion/a0-1-linea-base` (sin push) | Obligatorias en verde; visuales rojos por entorno; E2E sin correr                                          | Identidad de git del contenedor era de Claude: se frenó antes de commitear                                                                                                              | A0.2    |
+| 2   | 26/10/2026 | A0.2  | `migracion/a0-2-mover-apps` (sin push) | `pnpm verify` en verde, mismos totales (555 / 1321 / 148); `pnpm dev` levanta web (5173) y servidor (3001) | Rutas funcionales: workspace, ESLint, ignores, CODEOWNERS y `distDir` del servidor. El resto, rutas en docs, skills y comentarios. El lockfile sumó una línea `deprecated` de metadatos | A0.3    |
+| 3   |            |       |                                        |                                                                                                            |                                                                                                                                                                                         |         |
 
 ---
 
 ## Problemas conocidos y cosas a retomar
 
 _(anotar acá lo que aparezca y no sea parte del ítem actual)_
+
+- A0.2: `.github/workflows/ci.yml` todavía menciona `frontend/dist` en dos comentarios (líneas 48 y 52). Quedó fuera del PR porque la sesión de Claude Code en la nube no tiene permiso de GitHub para modificar workflows. Son solo comentarios, el CI funciona igual. Actualizarlos a mano (o en un ítem pusheado desde tu máquina).
 
 - `e2e/flujo-color-correcto-online.spec.ts` y `e2e/flujo-tutifruti-online.spec.ts` tienen un comentario que remite a `docs/color-correcto-plan.md` y `docs/tutifruti-plan.md`, borrados en `b17a5f4`. Son solo comentarios; no se tocan en la Fase A (mover no es cambiar). Limpiar en la Fase J.
 - El commit `b17a5f4` ("documentacion de plan de migracion") incluyó además unos 40 archivos de la web (`ModePicker`, `DialogFrame`, `useModalDialog`, tests y capturas). Ya está en `staging`; no se rehace, solo se tiene en cuenta que la línea base de A0.1 parte de `146adcf`.

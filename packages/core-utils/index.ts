@@ -5,7 +5,7 @@
 
 // Fisher-Yates — used wherever something needs a fair random order (turn
 // order, word pools, wheel entries, deck order). Was previously duplicated
-// verbatim in backend/src/utils/shuffle.ts and frontend/src/utils/shuffle.ts;
+// verbatim in apps/server/src/utils/shuffle.ts and apps/web/src/utils/shuffle.ts;
 // one copy here means a fix/change can't silently apply to only one side.
 export function shuffle<T>(arr: readonly T[]): T[] {
   const a = [...arr];

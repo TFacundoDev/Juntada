@@ -3,7 +3,7 @@ import type { Browser, Page } from "@playwright/test";
 import { seedPlayerContext } from "./fixtures";
 
 // Regression coverage for two chat bugs found on 2026-08-02:
-// 1) FloatingChat (frontend/src/features/multiplayer/components/FloatingChat.tsx)
+// 1) FloatingChat (apps/web/src/features/multiplayer/components/FloatingChat.tsx)
 //    stayed mounted during a round but got visually buried under
 //    EliminationRevealOverlay because both used ad-hoc z-index values —
 //    fixed by centralizing the scale in theme/sharedChrome.css (--jt-z-*),

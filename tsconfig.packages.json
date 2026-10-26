@@ -1,5 +1,5 @@
 {
-  // Typecheck de packages/*: ni frontend/tsconfig.json ni backend/tsconfig.json
+  // Typecheck de packages/*: ni apps/web/tsconfig.json ni apps/server/tsconfig.json
   // los incluyen (cada uno solo mira su propio src), así que sin esto la lógica
   // compartida y sus tests nunca pasaban por tsc. Mismo patrón que
   // vitest.config.ts: un solo config en la raíz para todos los paquetes.

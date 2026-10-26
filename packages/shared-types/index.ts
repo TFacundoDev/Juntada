@@ -2,10 +2,10 @@
 // Single source of truth for the shapes that cross the client/server boundary.
 // SCHEMAS is the canonical wire contract for client→server messages: the
 // backend imports it at runtime to validate every inbound message
-// (backend/src/ws/validation.ts), and ClientMessage below is derived straight
+// (apps/server/src/ws/validation.ts), and ClientMessage below is derived straight
 // from it via z.infer so the type can never drift from what's actually
 // enforced. Everything else here (Room/Player/ServerMessage) is hand-written
-// to match backend/src/ws/messaging.ts, which imports these directly.
+// to match apps/server/src/ws/messaging.ts, which imports these directly.
 
 import { z } from "zod";
 
@@ -302,7 +302,7 @@ export const SCHEMAS = {
   typing: z.object({
     type: z.literal("typing"),
   }),
-  // ¿Quién Soy? — see backend/src/games/quien-soy/engine.ts. One word per
+  // ¿Quién Soy? — see apps/server/src/games/quien-soy/engine.ts. One word per
   // other player in the room, keyed by their player id — submitted together
   // as a single batch rather than one at a time.
   submit_suggestion: z.object({
@@ -330,7 +330,7 @@ export const SCHEMAS = {
   concede: z.object({
     type: z.literal("concede"),
   }),
-  // Recámara — see backend/src/games/recamara/engine.ts. targetId/victim
+  // Recámara — see apps/server/src/games/recamara/engine.ts. targetId/victim
   // ids are the room's own player ids (uuid), already translated from the
   // shared engine's small numeric ids by the time they cross the wire.
   fire: z.object({
@@ -494,7 +494,7 @@ export interface GroupPublicState {
 // Every error the server sends carries a stable machine-readable `code`
 // alongside the human-readable `message` — the code is what a client should
 // branch on (e.g. show a "reconnect" flow for RATE_LIMITED), the message is
-// what gets shown to the player. See backend/src/ws/messaging.ts's
+// what gets shown to the player. See apps/server/src/ws/messaging.ts's
 // `sendError`, the one place these get constructed.
 export type ErrorCode =
   | "VALIDATION_ERROR" // inbound message failed its zod schema

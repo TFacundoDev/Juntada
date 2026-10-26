@@ -17,14 +17,14 @@ services:
       #   value: https://your-domain.com
       # Set this to a Sentry.io project DSN to get error tracking in prod.
       # Left unset by default — error tracking is a no-op without it (see
-      # backend/src/sentry.ts). Set it as a secret env var in the Render
+      # apps/server/src/sentry.ts). Set it as a secret env var in the Render
       # dashboard, not here, so the DSN isn't committed to the repo.
       # - key: SENTRY_DSN
       #   sync: false
       # Set this to a Redis connection URL (e.g. from upstash.com) so active
       # rooms/groups survive a restart (deploy, free-tier sleep) instead of
       # being wiped. Left unset by default — persistence is a no-op without
-      # it (see backend/src/state/persistence.ts). Set it as a secret env
+      # it (see apps/server/src/state/persistence.ts). Set it as a secret env
       # var in the Render dashboard, not here.
       # - key: REDIS_URL
       #   sync: false
@@ -36,20 +36,20 @@ services:
       - key: REDIS_NAMESPACE
         value: juntada-production
       # Postgres connection string for the account/auth data layer (see
-      # backend/src/db/). Set as a secret env var in the Render dashboard,
+      # apps/server/src/db/). Set as a secret env var in the Render dashboard,
       # not here — auth routes fail at the DB call (not at boot) until this
-      # is set (see backend/src/db/client.ts and env.ts).
+      # is set (see apps/server/src/db/client.ts and env.ts).
       # - key: DATABASE_URL
       #   sync: false
       # HS256 signing secrets for access/refresh JWTs (see
-      # backend/src/auth/service/tokenService.ts). Set as secret env vars in
+      # apps/server/src/auth/service/tokenService.ts). Set as secret env vars in
       # the Render dashboard, not here.
       # - key: JWT_ACCESS_SECRET
       #   sync: false
       # - key: JWT_REFRESH_SECRET
       #   sync: false
       # Resend API key for password-reset email (see
-      # backend/src/auth/mail/resendMailer.ts). Set as a secret env var in
+      # apps/server/src/auth/mail/resendMailer.ts). Set as a secret env var in
       # the Render dashboard, not here. Ships against Resend's shared test
       # domain until a custom domain is verified (see design doc — a
       # pre-production release gate, not a code change).

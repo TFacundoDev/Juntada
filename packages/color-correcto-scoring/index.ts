@@ -73,9 +73,9 @@ export function scoreGuess(target: string, guess: string): number {
 }
 
 // ─── Online wire types ───────────────────────────────────────────────────
-// The exact shape backend/src/games/color-correcto/engine.ts's
+// The exact shape apps/server/src/games/color-correcto/engine.ts's
 // getPublicRoundView/getPrivateView/getRevealMessage return, and what
-// frontend/.../color-correcto/RoundView.tsx reads room.round/myRole/
+// apps/web/.../color-correcto/RoundView.tsx reads room.round/myRole/
 // wordReveal as — one shared definition instead of two hand-mirrored copies
 // that could silently drift apart on a field rename.
 export interface ColorCorrectoRoundView {

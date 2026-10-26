@@ -1,7 +1,7 @@
 # Guía para reorganizar un juego (separación de archivos, mantenibilidad)
 
 Este documento nace de la reorganización que se hizo sobre **Recámara**
-(`frontend/src/games/recamara/` + `packages/recamara-engine/`). Sirve como
+(`apps/web/src/games/recamara/` + `packages/recamara-engine/`). Sirve como
 prompt reutilizable para pedir lo mismo sobre cualquier otro juego del
 repo: qué principios seguir, en qué orden, y cómo verificar que nada se
 rompió en cada paso.
@@ -10,7 +10,7 @@ rompió en cada paso.
 > proponía una carpeta `tests/` separada del padre. Esa convención quedó
 > obsoleta — la convención vigente es `__tests__/` como carpeta hermana
 > dentro del mismo directorio que la fuente que testea (no una carpeta
-> `tests/` aparte). Ver `frontend/src/games/README.md` como fuente de
+> `tests/` aparte). Ver `apps/web/src/games/README.md` como fuente de
 > verdad actual; el resto de los principios de este documento (motor
 > puro, componentes en `components/`, CSS dividido en `css/`, nada suelto
 > en la raíz) sigue vigente.
@@ -126,7 +126,7 @@ Estructura de carpetas de referencia (la que quedó en Recámara):
 ## Cómo pedirlo (prompt para copiar y pegar)
 
 > Quiero que reorganicemos el juego **`<nombre-del-juego>`**
-> (`frontend/src/games/<carpeta>/`[ + `packages/<carpeta>-engine/`, si
+> (`apps/web/src/games/<carpeta>/`[ + `packages/<carpeta>-engine/`, si
 > tiene motor compartido]) siguiendo el mismo criterio que usamos en
 > Recámara: separar el motor de reglas puro, los componentes de UI, los
 > hooks compartidos de animación/temporización entre modo local y online,

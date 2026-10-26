@@ -54,7 +54,7 @@ Postgres (cuentas) + Redis opcional (recuperar salas tras un reinicio).
 Todos los jugables se pueden jugar en modo local (un dispositivo) y online.
 Los de **mantenimiento** (`maintenance: true`) ya existen pero están
 bloqueados mientras se rehacen: aparecen en el menú con su badge y no se
-pueden arrancar (ver `frontend/src/games/maintenance.ts`; en `staging` se
+pueden arrancar (ver `apps/web/src/games/maintenance.ts`; en `staging` se
 desactiva el bloqueo con `VITE_DISABLE_MAINTENANCE_GATE=true` para poder
 probarlos). Los demás juegos del menú son **Próximamente** (`comingSoon:
 true`): Ahorcado, Bomba, Cabezones, Clave Secreta, Confesiones Anónimas,
@@ -79,7 +79,7 @@ grupos](#salas-y-grupos).
   Errores a Sentry (opcional, `SENTRY_DSN`).
 - **Frontend:** React 18 + TypeScript + Vite, React Router 7, sin librería
   de componentes externa. Estilos con **Tailwind v4** (`@theme` en
-  `frontend/src/theme/tailwind.css`); la migración desde estilos inline y
+  `apps/web/src/theme/tailwind.css`); la migración desde estilos inline y
   `.css` sueltos es gradual (ver `docs/MEJORAS_PENDIENTES.md`).
 - **Testing:** `node --test` en el backend, Vitest + Testing Library en el
   frontend y en `packages/*`, Playwright para los e2e y para los tests
@@ -91,45 +91,46 @@ grupos](#salas-y-grupos).
 
 ```
 juntada/
-├── backend/                    @juntada/backend — Express + WebSocket
-│   ├── server.ts                entry point
-│   └── src/
-│       ├── app.ts                composición de express + http + ws
-│       ├── env.ts                validación de variables de entorno (zod)
-│       ├── logger.ts             logging estructurado (pino)
-│       ├── sentry.ts             captura de errores (no-op sin SENTRY_DSN)
-│       ├── auth/                 registro, login, refresh tokens, perfil
-│       ├── db/                   cliente de Postgres, schema y migraciones (Drizzle)
-│       ├── rooms/                lifecycle genérico de salas y grupos
-│       │   ├── roomService.ts      crear/unir/kick/reconectar una sala (una partida)
-│       │   └── groupService.ts     crear/unir/reconectar un grupo (varias salas)
-│       ├── games/
-│       │   ├── registry.ts        registro de motores de juego
-│       │   ├── engineTypes.ts     contrato GameEngine compartido por todos los motores
-│       │   └── <juego>/           un motor por juego (impostor, tutifruti, rayado-libre,
-│       │                          recamara, color-correcto, sintonia, tateti, ruleta,
-│       │                          torneo-futbol, limon-limon, quien-soy)
-│       ├── ws/                    transporte WS, validación, rate limiting
-│       ├── state/                 Maps en memoria (rooms, groups, clients, timers) + snapshot a Redis
-│       └── http/                  rutas HTTP (health, estáticos del frontend)
-│   └── test/                     tests unitarios (node --test)
-│
-├── frontend/                   @juntada/frontend — React + Vite
-│   └── src/
-│       ├── App.tsx                shell: nombre de jugador → elegir juego → elegir modo
-│       ├── games/
-│       │   ├── registry.ts        registro de juegos (frontend)
-│       │   ├── gameTypes.ts       contrato GameDef compartido por todos los juegos
-│       │   ├── maintenance.ts     bloqueo de juegos en mantenimiento
-│       │   └── <juego>/           LocalGame, ConfigPanel, RoundView, componentes propios
-│       ├── features/multiplayer/  shell de sala/grupo genérico + hook de WS
-│       │   ├── MultiplayerGame.tsx     UI de conectar/crear/unirse y el lobby de grupo
-│       │   ├── useMultiplayerSocket.ts hook de WebSocket (conexión, reconexión, sesión)
-│       │   └── playerName.ts           nombre de jugador persistido en localStorage
-│       ├── components/            UI compartida: shell/ (home, header, picker), dialogs/,
-│       │                          game-kit/ (piezas de juego), setup/, ui/ (Btn, Toast, Avatar, ...)
-│       ├── test/                  setup y mocks para Vitest
-│       └── theme/                 Tailwind (tailwind.css), variables --jt-* y estilos compartidos
+├── apps/
+│   ├── server/                 @juntada/backend — Express + WebSocket
+│   │   ├── server.ts                entry point
+│   │   └── src/
+│   │       ├── app.ts                composición de express + http + ws
+│   │       ├── env.ts                validación de variables de entorno (zod)
+│   │       ├── logger.ts             logging estructurado (pino)
+│   │       ├── sentry.ts             captura de errores (no-op sin SENTRY_DSN)
+│   │       ├── auth/                 registro, login, refresh tokens, perfil
+│   │       ├── db/                   cliente de Postgres, schema y migraciones (Drizzle)
+│   │       ├── rooms/                lifecycle genérico de salas y grupos
+│   │       │   ├── roomService.ts      crear/unir/kick/reconectar una sala (una partida)
+│   │       │   └── groupService.ts     crear/unir/reconectar un grupo (varias salas)
+│   │       ├── games/
+│   │       │   ├── registry.ts        registro de motores de juego
+│   │       │   ├── engineTypes.ts     contrato GameEngine compartido por todos los motores
+│   │       │   └── <juego>/           un motor por juego (impostor, tutifruti, rayado-libre,
+│   │       │                          recamara, color-correcto, sintonia, tateti, ruleta,
+│   │       │                          torneo-futbol, limon-limon, quien-soy)
+│   │       ├── ws/                    transporte WS, validación, rate limiting
+│   │       ├── state/                 Maps en memoria (rooms, groups, clients, timers) + snapshot a Redis
+│   │       └── http/                  rutas HTTP (health, estáticos del frontend)
+│   │   └── test/                     tests unitarios (node --test)
+│   │
+│   └── web/                    @juntada/frontend — React + Vite
+│       └── src/
+│           ├── App.tsx                shell: nombre de jugador → elegir juego → elegir modo
+│           ├── games/
+│           │   ├── registry.ts        registro de juegos (frontend)
+│           │   ├── gameTypes.ts       contrato GameDef compartido por todos los juegos
+│           │   ├── maintenance.ts     bloqueo de juegos en mantenimiento
+│           │   └── <juego>/           LocalGame, ConfigPanel, RoundView, componentes propios
+│           ├── features/multiplayer/  shell de sala/grupo genérico + hook de WS
+│           │   ├── MultiplayerGame.tsx     UI de conectar/crear/unirse y el lobby de grupo
+│           │   ├── useMultiplayerSocket.ts hook de WebSocket (conexión, reconexión, sesión)
+│           │   └── playerName.ts           nombre de jugador persistido en localStorage
+│           ├── components/            UI compartida: shell/ (home, header, picker), dialogs/,
+│           │                          game-kit/ (piezas de juego), setup/, ui/ (Btn, Toast, Avatar, ...)
+│           ├── test/                  setup y mocks para Vitest
+│           └── theme/                 Tailwind (tailwind.css), variables --jt-* y estilos compartidos
 │
 ├── e2e/                        tests Playwright de punta a punta (necesitan Postgres)
 ├── visual/                     tests visuales de componentes (capturas de referencia)
@@ -179,11 +180,11 @@ una votación en curso — eso solo pasa si termina siendo expulsado (a mano o
 automáticamente, pasada la ventana de gracia). Cuando alguien vuelve a la
 lobby de una sala o al menú de un grupo mientras el resto sigue en la
 partida, aparece un aviso temporal para que se note
-(`frontend/src/components/ui/Toast.tsx`).
+(`apps/web/src/components/ui/Toast.tsx`).
 
 ## Selección de juego
 
-La pantalla de inicio (`frontend/src/components/shell/gamePicker/GamePicker.tsx`) agrupa los
+La pantalla de inicio (`apps/web/src/components/shell/gamePicker/GamePicker.tsx`) agrupa los
 juegos en categorías fijas — Destacados, Juegos rápidos, Palabras e ingenio,
 Para la previa, Por equipos, Con su propia temática y Más juegos como cajón
 de sastre para lo que no encaje en las anteriores — cada una con su propio header colapsable (arranca expandida) y
@@ -192,12 +193,12 @@ nombre abajo). Un buscador arriba filtra por nombre o descripción en vivo; al
 escribir, las categorías se reemplazan por una única sección de "Resultados".
 
 Cada juego declara su categoría en su propio `index.tsx` con el campo
-opcional `category` (`frontend/src/games/gameTypes.ts`) — si no declara
+opcional `category` (`apps/web/src/games/gameTypes.ts`) — si no declara
 ninguna, cae en "Más juegos". Los marcados `comingSoon` se muestran igual,
 con menor opacidad y un badge "Próximamente", dentro de su categoría real.
 
 Tocar una tarjeta no navega directo al juego: abre un diálogo de preview
-(`frontend/src/components/shell/GameDetailDialog.tsx`) con el nombre, la imagen, la
+(`apps/web/src/components/shell/GameDetailDialog.tsx`) con el nombre, la imagen, la
 descripción completa y un botón para confirmar ("Jugar" o "Ver más" si
 todavía es `comingSoon`) — cerrarlo con la ✕ o tocando afuera solo descarta
 el preview sin elegir el juego.
@@ -219,14 +220,14 @@ pnpm dev:frontend   # http://localhost:5173 (Vite, con hot-reload)
 
 Abrí `http://localhost:5173`. En dev, el frontend apunta el WebSocket directo
 al puerto del backend (`3001`) — ver
-`frontend/src/features/multiplayer/useMultiplayerSocket.ts`.
+`apps/web/src/features/multiplayer/useMultiplayerSocket.ts`.
 
 Para probar el modo multijugador desde otro dispositivo en tu misma red, usá
 la IP que muestra Vite (`Network: http://192.168.x.x:5173`) en vez de
 `localhost`.
 
-Variables de entorno: ver `backend/.env.example` y `frontend/.env.example`.
-El backend valida sus variables al arrancar (`backend/src/env.ts`) — un
+Variables de entorno: ver `apps/server/.env.example` y `apps/web/.env.example`.
+El backend valida sus variables al arrancar (`apps/server/src/env.ts`) — un
 valor inválido falla explícito, no en silencio.
 
 ## Scripts
@@ -235,8 +236,8 @@ valor inválido falla explícito, no en silencio.
 | ----------------------------------- | -------------------------------------------------------- |
 | `pnpm dev:backend`                  | Backend en modo desarrollo (hot-reload con `tsx`)        |
 | `pnpm dev:frontend`                 | Frontend en modo desarrollo (Vite)                       |
-| `pnpm build:frontend`               | Build de producción del frontend (`frontend/dist`)       |
-| `pnpm start`                        | Levanta el backend en `$PORT`, sirviendo `frontend/dist` |
+| `pnpm build:frontend`               | Build de producción del frontend (`apps/web/dist`)       |
+| `pnpm start`                        | Levanta el backend en `$PORT`, sirviendo `apps/web/dist` |
 | `pnpm lint`                         | ESLint en todo el monorepo                               |
 | `pnpm format` / `pnpm format:check` | Prettier                                                 |
 | `pnpm test:packages`                | Tests de `packages/*` (Vitest)                           |
@@ -283,7 +284,7 @@ salas o grupos: es lo único que prueba esos flujos de punta a punta.
 
 ### Tests visuales de componentes
 
-`pnpm test:visual` abre cada componente aislado (`frontend/visual/harness.tsx`,
+`pnpm test:visual` abre cada componente aislado (`apps/web/visual/harness.tsx`,
 un caso por `?c=<nombre>`) en un celular (480 px) y en escritorio (1280 px) y
 lo compara con una captura de referencia (`visual/*-snapshots/`). No necesita
 backend ni base de datos. Sirve para migrar estilos (por ejemplo a Tailwind)
@@ -307,8 +308,8 @@ En producción, el backend sirve el frontend ya buildeado desde el mismo
 proceso (sin CORS, sin dos dominios):
 
 ```bash
-pnpm build:frontend   # genera frontend/dist
-pnpm start            # levanta el backend en $PORT, sirviendo frontend/dist
+pnpm build:frontend   # genera apps/web/dist
+pnpm start            # levanta el backend en $PORT, sirviendo apps/web/dist
 ```
 
 ### Deploy en Render
@@ -324,7 +325,7 @@ En producción el backend exige `DATABASE_URL` (Postgres) y dos secretos JWT
 distintos de 32+ caracteres (`JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`); con
 `CORS_ORIGIN` se restringe el origen permitido. `REDIS_URL` (opcional) activa
 el snapshot que recupera salas y grupos tras un reinicio, y `SENTRY_DSN`
-(opcional) el reporte de errores. Ver `backend/.env.example`.
+(opcional) el reporte de errores. Ver `apps/server/.env.example`.
 
 Limitaciones del plan free: el servicio se duerme tras ~15 min sin tráfico
 (la próxima visita tarda ~30-50s en despertar). El estado de las partidas
@@ -366,7 +367,7 @@ equipos y eliminación directa, con estadísticas de goles opcionales.
 
 Disponible en modo local (un dispositivo) y online, cada uno viendo los
 cruces y resultados en vivo desde su celular
-(`backend/src/games/torneo-futbol/engine.ts`).
+(`apps/server/src/games/torneo-futbol/engine.ts`).
 
 ### Ruleta
 
@@ -384,7 +385,7 @@ Dos modos:
   entrada, se corta la ronda y se la destaca como ganadora.
 
 Disponible en modo local (un dispositivo que carga las entradas y gira) y
-online (`backend/src/games/ruleta/engine.ts`): el anfitrión carga las
+online (`apps/server/src/games/ruleta/engine.ts`): el anfitrión carga las
 entradas y el modo desde el lobby, y es quien gira la ruleta durante la
 ronda — el servidor decide cada resultado de forma autoritativa para que
 todos vean la misma rueda frenar en el mismo lugar al mismo tiempo. Las
@@ -399,7 +400,7 @@ El clásico 3 en raya, 1v1, en ambos modos:
 - **Local:** un solo dispositivo que se pasa por turnos — cada uno toca su
   casillero cuando le toca.
 - **Online:** sala de a dos, cada uno desde su celular
-  (`backend/src/games/tateti/engine.ts`).
+  (`apps/server/src/games/tateti/engine.ts`).
 
 En los dos modos se puede repetir la cantidad de partidas que se quiera: el
 marcador (victorias de cada uno + empates) se mantiene entre revanchas y
@@ -432,7 +433,7 @@ tanto como acertarla en persona.
 
 Se juega desde 2 jugadores en adelante, tanto local (un dispositivo que se
 pasa por turnos para adivinar) como online
-(`backend/src/games/sintonia/engine.ts`).
+(`apps/server/src/games/sintonia/engine.ts`).
 
 ### Limón Limón
 
@@ -455,7 +456,7 @@ online).
   dibuja con una pila de cartas boca abajo cuyo grosor refleja cuántas
   quedan de verdad.
 - **Online:** cada uno desde su celular
-  (`backend/src/games/limon-limon/engine.ts`). El anfitrión puede reordenar
+  (`apps/server/src/games/limon-limon/engine.ts`). El anfitrión puede reordenar
   el turno desde el lobby, y decide si el resto puede espiar el puntaje
   durante la ronda o si se revela recién al final.
 
@@ -492,7 +493,7 @@ votan "Ver resultados finales" para abrir el podio; si dos o más empatan en
 el primer puesto, juegan una ronda de desempate (solo ellos; el resto mira)
 hasta que haya un único ganador. Disponible en modo local (sugerencia de
 letra y categorías, sin puntaje) y online, con puntaje y clasificación
-completos (`backend/src/games/tutifruti/engine.ts`).
+completos (`apps/server/src/games/tutifruti/engine.ts`).
 
 ### Rayado
 
@@ -504,7 +505,7 @@ Un juego de dibujar y adivinar, por turnos.
   primeros aciertos y después el puntaje baja junto con el tiempo restante.
 - Quien dibuja suma puntos fijos por cada jugador que le acierta la palabra.
 - Se juega por vueltas: todos dibujan la misma cantidad de veces
-  (`backend/src/games/rayado-libre/engine.ts`).
+  (`apps/server/src/games/rayado-libre/engine.ts`).
 
 ### Recámara
 
@@ -518,7 +519,7 @@ Un duelo de turnos con una recámara cargada, con vidas e ítems.
 - Al agotarse la recámara se recarga y todos reciben 2 ítems al azar: lupa,
   cigarrillo, sierra, inversor, ladrón, teléfono y esposas (de un solo uso).
 - Gana el último jugador con vidas
-  (`backend/src/games/recamara/engine.ts`).
+  (`apps/server/src/games/recamara/engine.ts`).
 
 ### Color Correcto
 
@@ -531,7 +532,7 @@ con el selector.
   con los puntajes; en local, el dispositivo se pasa por turnos.
 - Se puede jugar sin límite de rondas (tabla acumulada, y el anfitrión decide
   cuándo terminar) o por una cantidad fija de rondas
-  (`backend/src/games/color-correcto/engine.ts`).
+  (`apps/server/src/games/color-correcto/engine.ts`).
 
 ### ¿Quién Soy?
 
@@ -544,20 +545,20 @@ Cada jugador tiene un personaje o palabra secreta que ve todo el mundo menos
   adivinar; hay tres intentos, y al tercer error se queda sin puntos. También
   se puede rendir.
 - Gana quien adivina primero; si dos aciertan en la misma vuelta, empatan
-  (`backend/src/games/quien-soy/engine.ts`).
+  (`apps/server/src/games/quien-soy/engine.ts`).
 
 ## Agregar un juego nuevo
 
-1. **Backend:** crear `backend/src/games/<id>/engine.ts` implementando el
-   contrato `GameEngine` (`backend/src/games/engineTypes.ts`): `createConfig`,
+1. **Backend:** crear `apps/server/src/games/<id>/engine.ts` implementando el
+   contrato `GameEngine` (`apps/server/src/games/engineTypes.ts`): `createConfig`,
    `startRound`, `maybeAdvance`, `handleAction`, `getPublicRoundView`,
    `getPrivateView`, y opcionalmente `getPhaseTimerEnd`,
    `forceReadyAndAdvance`, `getRevealMessage`, `onPlayerOffline`. Registrarlo
    en `registry.ts`.
-2. **Frontend:** crear `frontend/src/games/<id>/` con `LocalGame`,
+2. **Frontend:** crear `apps/web/src/games/<id>/` con `LocalGame`,
    `ConfigPanel`, `RoundView` e `index.tsx` armando el objeto `GameDef`
-   (`frontend/src/games/gameTypes.ts`; ver `games/impostor/index.tsx` como
-   referencia). Registrarlo en `frontend/src/games/registry.ts`.
+   (`apps/web/src/games/gameTypes.ts`; ver `games/impostor/index.tsx` como
+   referencia). Registrarlo en `apps/web/src/games/registry.ts`.
 3. Listo — el juego aparece solo en el menú (local y multijugador), sin
    tocar `App.tsx`, `MultiplayerGame.tsx`, `roomService.ts` ni
    `handlers.ts`.
@@ -568,14 +569,14 @@ aparezca en el menú sin ser jugable todavía — así están hoy Trivia, Clave
 Secreta y Tiempo Exacto, entre otros. Para bloquear uno ya lanzado mientras
 se rehace, `maintenance: true`. Si el juego todavía no tiene ni reglas claras, dejar un
 `DESIGN.md` en su carpeta con el contexto (ver
-`frontend/src/games/clave-secreta/DESIGN.md`) para no tener que volver a
+`apps/web/src/games/clave-secreta/DESIGN.md`) para no tener que volver a
 explicarlo desde cero más adelante.
 
 ## Notas técnicas
 
 - **Persistencia:** las cuentas viven en Postgres; el estado de las
   partidas (salas y grupos) vive en memoria del proceso (`Map`s en
-  `backend/src/state/roomStore.ts`) y, si hay `REDIS_URL`, un snapshot
+  `apps/server/src/state/roomStore.ts`) y, si hay `REDIS_URL`, un snapshot
   periódico (más uno al recibir `SIGTERM`) lo recupera tras un reinicio.
   `REDIS_NAMESPACE` permite compartir una sola base de Redis entre
   ambientes.
@@ -590,31 +591,31 @@ explicarlo desde cero más adelante.
   gracia) lo hace.
 - **Validación:** los mensajes WS entrantes se validan con `zod`
   (`packages/shared-types/index.ts`, consumido por
-  `backend/src/ws/validation.ts`) y hay rate limiting básico por IP en
-  `create_room`/`join_room` (`backend/src/ws/rateLimiter.ts`) — el servidor
+  `apps/server/src/ws/validation.ts`) y hay rate limiting básico por IP en
+  `create_room`/`join_room` (`apps/server/src/ws/rateLimiter.ts`) — el servidor
   es público, no confía ciegamente en el cliente. `update_config`, al ser
   genérico para cualquier juego, acepta cualquier clave pero solo valores
   acotados (string/número/boolean, o arrays/objetos de esos primitivos).
 - **Errores:** todo error que manda el servidor por WS tiene el mismo shape
   (`{ type: "error", code, message }`, ver `docs/WEBSOCKET.md`), construido en un
-  solo lugar (`sendError()` en `backend/src/ws/messaging.ts`). Si el
+  solo lugar (`sendError()` en `apps/server/src/ws/messaging.ts`). Si el
   servidor rechaza una acción durante la ronda, el error se muestra como un
   banner arriba del `RoundView` — se maneja una sola vez en
   `MultiplayerGame.tsx`, ningún juego necesita mostrarlo por su cuenta.
-- **Logging:** estructurado con Pino (`backend/src/logger.ts`) — JSON en
+- **Logging:** estructurado con Pino (`apps/server/src/logger.ts`) — JSON en
   producción, formateado y coloreado en dev. Cubre creación/cierre de sala,
   handoff de host, kicks y errores no manejados en un handler.
 - **Identidad de jugador:** el nombre se pide una sola vez al abrir la app y
   se guarda en `localStorage`
-  (`frontend/src/features/multiplayer/playerName.ts`), así crear o unirse a
+  (`apps/web/src/features/multiplayer/playerName.ts`), así crear o unirse a
   salas y grupos nunca lo vuelve a preguntar. El servidor no permite dos
   jugadores con el mismo nombre (sin distinguir mayúsculas) dentro de la
   misma sala o grupo; si el join es rechazado por eso, la UI abre ahí mismo
   un campo para cambiarlo y reintentar, sin volver al menú principal. El
   editor de nombre (pastilla + edición en línea) es un único componente
-  reutilizable (`frontend/src/components/shell/NamePillEditor.tsx`) usado tanto en
+  reutilizable (`apps/web/src/components/shell/NamePillEditor.tsx`) usado tanto en
   la pantalla principal como dentro de una sala o grupo.
 - **Avisos temporales:** notificaciones tipo "nube" que aparecen unos
-  segundos y se ocultan solas (`frontend/src/components/ui/Toast.tsx`),
+  segundos y se ocultan solas (`apps/web/src/components/ui/Toast.tsx`),
   reutilizadas por cualquier juego para avisos como que alguien volvió a la
   lobby o al grupo mientras el resto sigue jugando.

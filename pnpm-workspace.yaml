@@ -1,6 +1,5 @@
 packages:
-  - "backend"
-  - "frontend"
+  - "apps/*"
   - "packages/*"
 allowBuilds:
   argon2: true

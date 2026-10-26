@@ -66,7 +66,7 @@ export default defineConfig({
             // cada 15 min) las dejaría en 429 a partir del quinto spec.
             AUTH_RATE_LIMIT_MAX: "1000",
             // Front (5173) y back (3011) son orígenes distintos. En desarrollo el
-            // backend ya acepta cualquier origen (ver backend/src/ws/origin.ts),
+            // backend ya acepta cualquier origen (ver apps/server/src/ws/origin.ts),
             // pero se fija igual para correr con la misma política estricta que
             // producción con CORS_ORIGIN.
             CORS_ORIGIN: process.env.E2E_BASE_URL ?? "http://localhost:5173",
