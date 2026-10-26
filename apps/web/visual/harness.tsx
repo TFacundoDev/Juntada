@@ -1,4 +1,4 @@
-// Página de prueba para los tests visuales (ver visual/*.spec.ts y
+// Página de prueba para los tests visuales (ver apps/web/visual/*.spec.ts y
 // playwright.visual.config.ts): monta un componente aislado según `?c=`, sin
 // backend ni login. No forma parte del build de la app (vite solo compila
 // index.html) y vive fuera de src/ a propósito.

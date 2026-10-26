@@ -4,7 +4,7 @@
 // fin de escritura en las dos pantallas. Fase 4: votar, retirar un voto y
 // confirmar. Fase 5: la tabla de posiciones y "Otra ronda".
 //
-// Cada jugador se registra con su propia cuenta (ver e2e/fixtures.ts), así que
+// Cada jugador se registra con su propia cuenta (ver tests/e2e/fixtures.ts), así que
 // corre en la corrida normal y en CI sin credenciales ni servidores aparte.
 
 import { test, expect } from "@playwright/test";

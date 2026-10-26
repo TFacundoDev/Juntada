@@ -15,13 +15,13 @@ const BACKEND_PORT = 3011;
 const EXTERNAL_SERVERS = !!process.env.E2E_EXTERNAL;
 
 // El login es obligatorio, así que el backend de e2e necesita Postgres: cada
-// spec registra sus propias cuentas (ver e2e/fixtures.ts). Levantá uno local
+// spec registra sus propias cuentas (ver tests/e2e/fixtures.ts). Levantá uno local
 // (ej. `docker run -e POSTGRES_PASSWORD=juntada -p 5432:5432 postgres:16`) o
 // apuntá E2E_DATABASE_URL a otro; el default es el del job `e2e` de CI.
 const DATABASE_URL = process.env.E2E_DATABASE_URL ?? "postgres://postgres:juntada@localhost:5432/juntada_e2e";
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "./tests/e2e",
   // Specs share one backend/frontend pair started by webServer below, with
   // no state reset between files — running in series avoids two specs
   // colliding on a random room/group code by coincidence.

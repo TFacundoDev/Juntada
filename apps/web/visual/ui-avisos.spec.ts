@@ -1,6 +1,6 @@
 // Tests visuales de los avisos y diálogos (toast, banner de error, diálogos
 // de confirmar/avisar, de QR y de compartir enlace). Comparan contra las capturas de
-// visual/ui-avisos.spec.ts-snapshots/. Sirven para migrar estilos (ej. a
+// apps/web/visual/ui-avisos.spec.ts-snapshots/. Sirven para migrar estilos (ej. a
 // Tailwind) sin cambiar cómo se ven: si una captura difiere, o fue un cambio
 // a propósito (regenerar con `pnpm test:visual:update` y revisar el diff de
 // las imágenes) o es una regresión.
