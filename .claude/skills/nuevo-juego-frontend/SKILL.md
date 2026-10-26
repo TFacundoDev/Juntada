@@ -132,7 +132,7 @@ juego:
 - `pnpm lint`
 - `pnpm format:check` (si encuentra diffs de formato, corré `pnpm format` para aplicarlos —
   Prettier, no a mano)
-- `pnpm --filter @juntada/frontend typecheck` (y `@juntada/backend typecheck` si tocaste
+- `pnpm --filter @juntada/web typecheck` (y `@juntada/server typecheck` si tocaste
   backend)
 - Los tests unitarios del juego (y de cualquier package que hayas tocado)
 - `pnpm test:e2e` si el juego nuevo agrega o cambia navegación/flujo multiplayer end-to-end

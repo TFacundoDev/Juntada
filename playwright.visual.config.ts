@@ -21,7 +21,7 @@ export default defineConfig({
     launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH, args: ["--no-sandbox"] } : {},
   },
   webServer: {
-    command: `pnpm --filter @juntada/frontend exec vite --port ${PORT}`,
+    command: `pnpm --filter @juntada/web exec vite --port ${PORT}`,
     url: `http://localhost:${PORT}/visual/harness.html`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

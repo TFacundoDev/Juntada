@@ -92,7 +92,7 @@ grupos](#salas-y-grupos).
 ```
 juntada/
 ├── apps/
-│   ├── server/                 @juntada/backend — Express + WebSocket
+│   ├── server/                 @juntada/server — Express + WebSocket
 │   │   ├── server.ts                entry point
 │   │   └── src/
 │   │       ├── app.ts                composición de express + http + ws
@@ -115,7 +115,7 @@ juntada/
 │   │       └── http/                  rutas HTTP (health, estáticos del frontend)
 │   │   └── test/                     tests unitarios (node --test)
 │   │
-│   └── web/                    @juntada/frontend — React + Vite
+│   └── web/                    @juntada/web — React + Vite
 │       └── src/
 │           ├── App.tsx                shell: nombre de jugador → elegir juego → elegir modo
 │           ├── games/
@@ -248,15 +248,15 @@ valor inválido falla explícito, no en silencio.
 ## Tests, tipos y lint
 
 ```bash
-pnpm --filter @juntada/backend test       # node --test — lifecycle de salas/grupos + motores de juego
-pnpm --filter @juntada/frontend test      # vitest — componentes, hook de WebSocket, etc.
+pnpm --filter @juntada/server test       # node --test — lifecycle de salas/grupos + motores de juego
+pnpm --filter @juntada/web test      # vitest — componentes, hook de WebSocket, etc.
 pnpm test:packages                        # vitest — reglas puras de packages/*
 
-pnpm --filter @juntada/backend test:coverage    # con umbrales mínimos de cobertura
-pnpm --filter @juntada/frontend test:coverage
+pnpm --filter @juntada/server test:coverage    # con umbrales mínimos de cobertura
+pnpm --filter @juntada/web test:coverage
 
-pnpm --filter @juntada/backend typecheck
-pnpm --filter @juntada/frontend typecheck
+pnpm --filter @juntada/server typecheck
+pnpm --filter @juntada/web typecheck
 
 pnpm lint
 pnpm format

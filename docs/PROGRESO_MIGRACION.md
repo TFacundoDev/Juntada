@@ -8,7 +8,7 @@
 
 **Modo de ejecución** (ver sección 6b del plan): `DIRECTO` = sin orquestador · `SDD-LITE` = Gentle AI con tasks, apply, verify y archive · `SDD-COMPLETO` = Gentle AI con las ocho fases (cambio en `openspec/changes/`)
 
-**Próximo ítem:** A0.3 (cuando A0.2 esté mergeado)
+**Próximo ítem:** A0.4 (cuando A0.3 esté mergeado)
 
 ---
 
@@ -18,7 +18,9 @@
 
 - [x] Copiar `PLAN_MIGRACION.md` y `PROGRESO_MIGRACION.md` a `docs/` y subirlos a `staging` (hecho en `b17a5f4`).
 - [x] A0.1: autorizar el push de `migracion/a0-1-linea-base` y el PR contra `staging`; después revisarlo y mergearlo (PR #114, mergeado en `e4318f5`).
-- [ ] A0.2: autorizar el push de `migracion/a0-2-mover-apps` y el PR contra `staging`; después revisarlo y mergearlo.
+- [x] A0.2: autorizar el push de `migracion/a0-2-mover-apps` y el PR contra `staging`; después revisarlo y mergearlo (PR #115, mergeado en `c08f2f1`).
+- [ ] **A0.3 (bloquea el CI): cambiar a mano en `.github/workflows/ci.yml` las 4 líneas `pnpm --filter @juntada/frontend` → `@juntada/web` y `@juntada/backend` → `@juntada/server` (líneas 33, 36, 57 y 60), en la rama `migracion/a0-3-renombrar-paquetes` y antes de mergear.** La sesión de la nube no tiene permiso para modificar workflows.
+- [ ] A0.3: autorizar el push de `migracion/a0-3-renombrar-paquetes` y el PR contra `staging`; después revisarlo y mergearlo.
 - [ ] A0.2: revisar en el panel de Render que el build y el inicio no apunten a `backend/` o `frontend/` (el repo solo usa `pnpm build:frontend` y `pnpm start`, que siguen funcionando). Se confirma del todo en A0.5.
 - [ ] Correr en tu máquina `pnpm test:visual` (sin regenerar capturas) y `pnpm test:e2e`, y anotar el resultado en la línea base.
 - [ ] Decisiones abiertas antes de A2: D-02 (nombres de paquetes) y D-03 (`rayado-libre-scoring` usa `tutifruti-words`).
@@ -56,8 +58,8 @@ Tests que ya fallaban o se saltaban antes de empezar: ninguno en las compuertas 
 ### A0. Preparación y mudanza de las apps
 
 - [x] **A0.1** Línea base y script `verify` · `DIRECTO` — 26/10/2026, rama `migracion/a0-1-linea-base`, PR #114 (mergeado en `e4318f5`).
-- [~] **A0.2** Mover `backend` → `apps/server` y `frontend` → `apps/web` **[PLAN]** · `SDD-LITE` — 26/10/2026, rama `migracion/a0-2-mover-apps`. Listo, falta push y PR. Sin Gentle AI en la sesión de la nube: las fases tasks/apply/verify/archive las hizo Claude Code en orden, sin sub-agentes.
-- [ ] **A0.3** Renombrar paquetes a `@juntada/server` y `@juntada/web` · `DIRECTO`
+- [x] **A0.2** Mover `backend` → `apps/server` y `frontend` → `apps/web` **[PLAN]** · `SDD-LITE` — 26/10/2026, rama `migracion/a0-2-mover-apps`. PR #115 (mergeado en `c08f2f1`). Sin Gentle AI en la sesión de la nube: las fases tasks/apply/verify/archive las hizo Claude Code en orden, sin sub-agentes.
+- [~] **A0.3** Renombrar paquetes a `@juntada/server` y `@juntada/web` · `DIRECTO` — 26/10/2026, rama `migracion/a0-3-renombrar-paquetes`. Listo, falta el cambio a mano de `ci.yml`, push y PR. Los nombres de los scripts raíz (`build:frontend`, `dev:backend`, `dev:frontend`) se mantienen: Render usa `build:frontend`.
 - [ ] **A0.4** `e2e/` → `tests/e2e/`; `visual/` → `apps/web/visual/` · `DIRECTO`
 - [ ] **A0.5** Verificar `staging` en Render **[MANUAL]** · `MANUAL`
 
@@ -162,11 +164,11 @@ Tests que ya fallaban o se saltaban antes de empezar: ninguno en las compuertas 
 
 ## Registro de sesiones
 
-| #   | Fecha      | Ítems | Rama / PR                              | Compuertas                                                                                                 | Problemas o notas                                                                                                                                                                       | Próximo |
-| --- | ---------- | ----- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| 1   | 26/10/2026 | A0.1  | `migracion/a0-1-linea-base` (sin push) | Obligatorias en verde; visuales rojos por entorno; E2E sin correr                                          | Identidad de git del contenedor era de Claude: se frenó antes de commitear                                                                                                              | A0.2    |
-| 2   | 26/10/2026 | A0.2  | `migracion/a0-2-mover-apps` (sin push) | `pnpm verify` en verde, mismos totales (555 / 1321 / 148); `pnpm dev` levanta web (5173) y servidor (3001) | Rutas funcionales: workspace, ESLint, ignores, CODEOWNERS y `distDir` del servidor. El resto, rutas en docs, skills y comentarios. El lockfile sumó una línea `deprecated` de metadatos | A0.3    |
-| 3   |            |       |                                        |                                                                                                            |                                                                                                                                                                                         |         |
+| #   | Fecha      | Ítems | Rama / PR                                      | Compuertas                                                                                                 | Problemas o notas                                                                                                                                                                       | Próximo |
+| --- | ---------- | ----- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1   | 26/10/2026 | A0.1  | `migracion/a0-1-linea-base` (sin push)         | Obligatorias en verde; visuales rojos por entorno; E2E sin correr                                          | Identidad de git del contenedor era de Claude: se frenó antes de commitear                                                                                                              | A0.2    |
+| 2   | 26/10/2026 | A0.2  | `migracion/a0-2-mover-apps` (sin push)         | `pnpm verify` en verde, mismos totales (555 / 1321 / 148); `pnpm dev` levanta web (5173) y servidor (3001) | Rutas funcionales: workspace, ESLint, ignores, CODEOWNERS y `distDir` del servidor. El resto, rutas en docs, skills y comentarios. El lockfile sumó una línea `deprecated` de metadatos | A0.3    |
+| 3   | 26/10/2026 | A0.3  | `migracion/a0-3-renombrar-paquetes` (sin push) | `pnpm verify` en verde, mismos totales (555 / 1321 / 148)                                                  | 29 apariciones en 12 archivos; `ci.yml` (4 líneas) queda para el dueño por falta de permiso de workflows; el lockfile no cambia                                                         | A0.4    |
 
 ---
 

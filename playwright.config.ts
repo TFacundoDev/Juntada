@@ -55,7 +55,7 @@ export default defineConfig({
     : [
         {
           // Migra antes de arrancar: en una base vacía (CI) no hay tablas todavía.
-          command: "pnpm --filter @juntada/backend db:migrate && pnpm --filter @juntada/backend start",
+          command: "pnpm --filter @juntada/server db:migrate && pnpm --filter @juntada/server start",
           url: `http://localhost:${BACKEND_PORT}/health`,
           env: {
             PORT: String(BACKEND_PORT),
@@ -74,7 +74,7 @@ export default defineConfig({
           reuseExistingServer: !process.env.CI,
         },
         {
-          command: "pnpm --filter @juntada/frontend dev",
+          command: "pnpm --filter @juntada/web dev",
           url: "http://localhost:5173",
           // Sin el gate de mantenimiento, como en staging: los juegos pausados
           // (ej. Ruleta) siguen cubiertos por los E2E.
