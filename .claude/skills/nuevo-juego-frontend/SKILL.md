@@ -1,25 +1,25 @@
 ---
 name: nuevo-juego-frontend
-description: Aplica las convenciones de arquitectura de Juntada (frontend/src/games/) a un juego nuevo o en desarrollo — separación UI/estado/reglas, reutilización de game-kit y ui, extracción de lógica pura a packages/, arquitectura por feature, y tests con Vitest. Usar SIEMPRE que el usuario esté creando, agregando, terminando o revisando un juego nuevo del frontend (menciones como "agregué un juego", "estoy armando el juego X", "quiero sumar un minijuego", "revisá este juego nuevo", o cuando se ve un directorio nuevo bajo frontend/src/games/ con código sin tests o sin la estructura habitual), incluso si el usuario no pide explícitamente "buenas prácticas" o "refactor".
+description: Aplica las convenciones de arquitectura de Juntada (apps/web/src/games/) a un juego nuevo o en desarrollo — separación UI/estado/reglas, reutilización de game-kit y ui, extracción de lógica pura a packages/, arquitectura por feature, y tests con Vitest. Usar SIEMPRE que el usuario esté creando, agregando, terminando o revisando un juego nuevo del frontend (menciones como "agregué un juego", "estoy armando el juego X", "quiero sumar un minijuego", "revisá este juego nuevo", o cuando se ve un directorio nuevo bajo apps/web/src/games/ con código sin tests o sin la estructura habitual), incluso si el usuario no pide explícitamente "buenas prácticas" o "refactor".
 ---
 
 # Nuevo juego en el frontend de Juntada
 
-Este skill guía la incorporación de un juego nuevo a `frontend/src/games/` para que quede
+Este skill guía la incorporación de un juego nuevo a `apps/web/src/games/` para que quede
 consistente con el resto del repo. La motivación no es dogma arquitectónico: Juntada ya tiene
 ~30 juegos con la misma forma, y cuando un juego nuevo la rompe, se vuelve más caro de mantener,
 más difícil de testear, y sus componentes reutilizables no benefician a los juegos futuros. Seguir
 el patrón existente es lo que hace que agregar un juego más siga siendo barato.
 
-Usa `frontend/src/games/rayado-libre/` como referencia viva de "cómo se ve un juego bien
+Usa `apps/web/src/games/rayado-libre/` como referencia viva de "cómo se ve un juego bien
 organizado en este repo" — es el ejemplo más completo y reciente. Cuando tengas dudas de
 estructura, mirá cómo lo resolvió ese juego (o `tutifruti`, `sintonia`, `color-correcto` si el
 juego nuevo tiene lógica online).
 
 ## Flujo de trabajo
 
-1. **Ubicar el juego nuevo.** Identificá la carpeta bajo `frontend/src/games/<nombre-juego>/`
-   (y su contraparte `backend/src/games/<nombre-juego>/` si el juego tiene modo online).
+1. **Ubicar el juego nuevo.** Identificá la carpeta bajo `apps/web/src/games/<nombre-juego>/`
+   (y su contraparte `apps/server/src/games/<nombre-juego>/` si el juego tiene modo online).
 2. **Revisar contra cada uno de los cuatro chequeos de abajo**, en este orden: arquitectura de
    carpetas primero (da contexto para todo lo demás), después SoC, después DRY/reutilización,
    después tests.
@@ -33,10 +33,10 @@ juego nuevo tiene lógica online).
 
 ## 1. Arquitectura por feature
 
-Cada juego vive enteramente bajo `frontend/src/games/<nombre-juego>/` con esta forma:
+Cada juego vive enteramente bajo `apps/web/src/games/<nombre-juego>/` con esta forma:
 
 ```
-frontend/src/games/<nombre-juego>/
+apps/web/src/games/<nombre-juego>/
 ├── index.tsx           # entry point: arma el flujo del juego, importa las piezas
 ├── components/          # subcomponentes de presentación específicos del juego
 ├── types/                # tipos TypeScript locales al juego
@@ -47,13 +47,13 @@ frontend/src/games/<nombre-juego>/
 ```
 
 Si el juego nuevo tiene todo el código en un solo archivo gigante en `index.tsx`, o mezcla
-componentes sueltos directamente en `frontend/src/games/` sin las subcarpetas, reorganizalo
+componentes sueltos directamente en `apps/web/src/games/` sin las subcarpetas, reorganizalo
 a esta forma. No hace falta que tenga las seis carpetas si el juego es simple (un juego de una
 sola pantalla puede no necesitar `types/` propio), pero la carpeta `components/` y `__tests__/`
 son casi siempre necesarias en cuanto el juego pasa de un componente.
 
 Si el juego tiene modo online, confirmá que existe la carpeta simétrica en
-`backend/src/games/<nombre-juego>/` con sus tests en `backend/test/<nombre-juego>/`. El proyecto
+`apps/server/src/games/<nombre-juego>/` con sus tests en `apps/server/test/<nombre-juego>/`. El proyecto
 mantiene frontend y backend como pares nombrados igual — un juego online sin su carpeta backend
 (o sin tests ahí) está incompleto.
 
@@ -87,12 +87,12 @@ etc., consultá `references/game-kit-catalog.md` — tiene cada componente de `g
 con qué hace, sus props principales y cuándo usarlo. Es más rápido que releer cada archivo
 fuente, pero si el catálogo no cubre el caso o parece desactualizado, andá al código real en:
 
-- `frontend/src/components/game-kit/` — piezas específicas de la mecánica de juegos multiplayer:
+- `apps/web/src/components/game-kit/` — piezas específicas de la mecánica de juegos multiplayer:
   `BackButton`, `ConfirmBackButton`, `LeaveToLobbyButton`, `Timer`, `useCountdownSeconds`,
   `RevealCountdown`, `PhaseTransition`, `TurnCircle`, `TurnOrderEditor`, `PodiumBoard`,
   `AddPlayerForm`, `MinPlayersHint`, `Toggle`, `Collapsible`, `BigTextFlash`,
   `GameScreenLayout`.
-- `frontend/src/components/ui/` — piezas genéricas de UI sin conocimiento del dominio de juegos:
+- `apps/web/src/components/ui/` — piezas genéricas de UI sin conocimiento del dominio de juegos:
   `Btn`, `Avatar`, `Spinner`, `Toast`, `ErrorBanner`, `ScreenFade`, `CodeDisplay`, `QRCode`,
   `icons`.
 
@@ -108,11 +108,11 @@ usuario como sugerencia en vez de moverlo vos mismo.
 
 ## 4. Tests
 
-El proyecto testea con Vitest + jsdom (`frontend/vitest.config.ts`,
-`frontend/src/test/setup.ts`). Para lógica que involucra WebSocket/modo online, hay un mock
-listo en `frontend/src/test/mockWebSocket.ts` — usalo en vez de armar un mock nuevo.
+El proyecto testea con Vitest + jsdom (`apps/web/vitest.config.ts`,
+`apps/web/src/test/setup.ts`). Para lógica que involucra WebSocket/modo online, hay un mock
+listo en `apps/web/src/test/mockWebSocket.ts` — usalo en vez de armar un mock nuevo.
 
-- Los tests del juego van en `frontend/src/games/<nombre-juego>/__tests__/*.test.ts(x)`, uno por
+- Los tests del juego van en `apps/web/src/games/<nombre-juego>/__tests__/*.test.ts(x)`, uno por
   componente/módulo con lógica no trivial (no hace falta testear componentes puramente
   decorativos sin ramas condicionales). Mirá `rayado-libre/__tests__/` como plantilla de estilo
   (nombre de archivo espejo del componente, `describe`/`it` en español o inglés según lo que ya
@@ -120,7 +120,7 @@ listo en `frontend/src/test/mockWebSocket.ts` — usalo en vez de armar un mock 
 - Priorizá testear la capa de reglas puras (`utils/`) primero — son las más baratas de testear y
   las que más rompen sin darse cuenta. Después los contenedores de orquestación (fases, turnos).
   Los componentes puramente visuales son opcionales.
-- Si el juego tiene backend, verificá que `backend/test/<nombre-juego>/` exista con cobertura
+- Si el juego tiene backend, verificá que `apps/server/test/<nombre-juego>/` exista con cobertura
   simétrica a la lógica de servidor.
 
 ## 5. Antes de dar el trabajo por terminado

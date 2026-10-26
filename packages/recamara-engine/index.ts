@@ -1,9 +1,9 @@
 // ═══════════════════════════════════════════════════════════════════════════
 // RECÁMARA — motor de reglas puro: tipos + funciones sin React, sin timers,
-// sin animación. Compartido entre el modo local (frontend/src/games/
+// sin animación. Compartido entre el modo local (apps/web/src/games/
 // recamara/LocalGame.tsx llama estas funciones directamente y decora el
 // resultado con las cosas de UI — recoil, flash, log) y el motor online
-// (backend/src/games/recamara/engine.ts envuelve estas mismas funciones con
+// (apps/server/src/games/recamara/engine.ts envuelve estas mismas funciones con
 // el contrato GameEngine — turnos autoritativos en el server, vista pública/
 // privada, etc). Ningún lado duplica las reglas del juego.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -536,7 +536,7 @@ export interface ItemDescribeInput<TId> {
 
 export interface DescribeItemOptions {
   // 📞 only: online play keeps the actual hint private to whoever used it
-  // (see backend/src/games/recamara/engine.ts's getPrivateView) — everyone
+  // (see apps/server/src/games/recamara/engine.ts's getPrivateView) — everyone
   // else, including the shared round log, only ever learns the phone got
   // used, never what it revealed. Local pass-and-play never sets this
   // (defaults to fully revealing), since there's no one to hide it from —
@@ -583,8 +583,8 @@ export function describeItemResult<TId>(
 }
 
 // ─── Online wire types ───────────────────────────────────────────────────
-// The shape backend/src/games/recamara/engine.ts's getPublicRoundView sends
-// over the wire, and frontend/src/games/recamara/RoundView.tsx renders —
+// The shape apps/server/src/games/recamara/engine.ts's getPublicRoundView sends
+// over the wire, and apps/web/src/games/recamara/RoundView.tsx renders —
 // defined once here so a field rename on one side can't silently desync
 // from the other (they used to be two hand-mirrored copies).
 export interface PublicShell extends Omit<Shell, "kind"> {
@@ -616,7 +616,7 @@ export interface LastItemEvent {
   stolenItem?: ItemKind;
   // Never populated here — the real hint only ever reaches the player who
   // used the phone, via their own private_role message (see
-  // backend/src/games/recamara/engine.ts's getPrivateView). Kept on this
+  // apps/server/src/games/recamara/engine.ts's getPrivateView). Kept on this
   // shared wire type only so describeItemResult's shape lines up whichever
   // side (redacted public event, or the actor's own merged-in private hint)
   // ends up calling it.

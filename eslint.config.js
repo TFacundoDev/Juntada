@@ -10,7 +10,7 @@ import globals from "globals";
 
 export default tseslint.config(
   {
-    ignores: ["**/node_modules/**", "**/dist/**", "**/build/**", "**/coverage/**", "frontend/dev-dist/**"],
+    ignores: ["**/node_modules/**", "**/dist/**", "**/build/**", "**/coverage/**", "apps/web/dev-dist/**"],
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -31,7 +31,7 @@ export default tseslint.config(
   {
     // react-hooks rules apply to plain .ts hook files too (useMultiplayerSocket.ts
     // has no JSX), not just .tsx components.
-    files: ["frontend/**/*.{js,jsx,ts,tsx}"],
+    files: ["apps/web/**/*.{js,jsx,ts,tsx}"],
     plugins: { "react-hooks": reactHooks },
     languageOptions: {
       globals: { ...globals.browser },
@@ -48,7 +48,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["frontend/**/*.{jsx,tsx}"],
+    files: ["apps/web/**/*.{jsx,tsx}"],
     plugins: { react },
     languageOptions: {
       parserOptions: { ecmaFeatures: { jsx: true } },
@@ -64,7 +64,7 @@ export default tseslint.config(
     settings: { react: { version: "detect" } },
   },
   {
-    files: ["backend/**/*.ts"],
+    files: ["apps/server/**/*.ts"],
     rules: {
       // The backend is CJS by convention (require() for runtime values,
       // `import type` for types-only) — see the TS migration's file-by-file
@@ -73,7 +73,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["backend/test/**/*.ts"],
+    files: ["apps/server/test/**/*.ts"],
     rules: {
       "@typescript-eslint/no-explicit-any": "off", // test mocks intentionally loose, see impostorEngine.test.ts
     },

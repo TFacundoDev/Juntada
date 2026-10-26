@@ -4,7 +4,7 @@ import { createGroup, joinGroup, openGroupGame, seedPlayerContext, usernameOf } 
 
 // Recámara online: the server resolves every shot instantly, but each client
 // only moves its visible state forward once it has played that shot and its
-// banner was dismissed (see frontend/src/games/recamara/hooks/eventDirector.ts).
+// banner was dismissed (see apps/web/src/games/recamara/hooks/eventDirector.ts).
 // This covers a second shot landing while the other player is still looking
 // at the first one's banner: it has to wait its turn instead of replacing it.
 //

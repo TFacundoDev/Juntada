@@ -1,7 +1,7 @@
 // ─── Impostor Match Rules ────────────────────────────────────────────────────
 // Pure win-condition math shared between the backend engine (decides the
-// real match, backend/src/games/impostor/engine.ts) and the frontend's
-// offline pass-and-play mode (frontend/src/games/impostor/LocalGame.tsx),
+// real match, apps/server/src/games/impostor/engine.ts) and the frontend's
+// offline pass-and-play mode (apps/web/src/games/impostor/LocalGame.tsx),
 // which re-implements the same match end-to-end without a server. Keeping
 // this in one place means a rule change (e.g. how many impostors a lobby
 // size allows, or when a match ends) can't drift between the two.

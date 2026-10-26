@@ -1,6 +1,6 @@
 # Catálogo de componentes reutilizables
 
-Generado a partir del código en `frontend/src/components/game-kit/` y `frontend/src/components/ui/`.
+Generado a partir del código en `apps/web/src/components/game-kit/` y `apps/web/src/components/ui/`.
 Si agregás, quitás o cambiás la firma de un componente en esas carpetas, actualizá este catálogo.
 
 Antes de escribir un componente nuevo para un juego, revisá si algo de acá ya resuelve el caso.

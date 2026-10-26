@@ -64,9 +64,9 @@ export function computeMatchRanks(results: QuienSoyResult[], playerCount: number
 }
 
 // ─── Online wire types ───────────────────────────────────────────────────
-// The exact shape backend/src/games/quien-soy/engine.ts's
+// The exact shape apps/server/src/games/quien-soy/engine.ts's
 // getPublicRoundView/getPrivateView/getRevealMessage return, and what
-// frontend/.../quien-soy/RoundView.tsx reads room.round/myRole/wordReveal
+// apps/web/.../quien-soy/RoundView.tsx reads room.round/myRole/wordReveal
 // as — one shared definition instead of hand-mirrored copies that could
 // silently drift apart on a field rename.
 export interface QAResponse {

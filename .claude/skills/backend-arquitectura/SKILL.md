@@ -1,24 +1,24 @@
 ---
 name: backend-arquitectura
-description: Principios de arquitectura, separación de responsabilidades, DRY y seguridad que backend/src debe respetar al construir código nuevo, más los gaps de deuda técnica auditados (pendientes: snapshots sin backfill y mensajes de error que se repiten; y los ya resueltos que no hay que reabrir: catálogo de errores, fases de sala, auto-kick compartido, constantes, env, resetProgress, try/catch). Usar SIEMPRE que se toque un archivo de backend/src/ (nuevo o existente) — tanto para construir algo nuevo como para corregir algo ya escrito de paso, incluso si el pedido no menciona "arquitectura" o "buenas prácticas" explícitamente.
+description: Principios de arquitectura, separación de responsabilidades, DRY y seguridad que apps/server/src debe respetar al construir código nuevo, más los gaps de deuda técnica auditados (pendientes: snapshots sin backfill y mensajes de error que se repiten; y los ya resueltos que no hay que reabrir: catálogo de errores, fases de sala, auto-kick compartido, constantes, env, resetProgress, try/catch). Usar SIEMPRE que se toque un archivo de apps/server/src/ (nuevo o existente) — tanto para construir algo nuevo como para corregir algo ya escrito de paso, incluso si el pedido no menciona "arquitectura" o "buenas prácticas" explícitamente.
 ---
 
 # Arquitectura y deuda técnica del backend — Juntada
 
-Esta skill tiene dos partes: **cómo construir código nuevo** en `backend/src` (principios,
+Esta skill tiene dos partes: **cómo construir código nuevo** en `apps/server/src` (principios,
 no una lista de bugs) y **los gaps concretos ya auditados** en el código existente (cuáles
 siguen pendientes y cuáles ya se resolvieron; corrección gradual atada a lo que se toca —
 mismo criterio que `frontend-deuda-tecnica`).
 
 No es una migración de arquitectura de una sola vez. Es la referencia que aplicás cada vez
-que tocás `backend/src`, para que el sistema converja de a poco hacia un mismo estilo en vez
+que tocás `apps/server/src`, para que el sistema converja de a poco hacia un mismo estilo en vez
 de acumular una forma distinta de resolver lo mismo en cada módulo nuevo.
 
 ## Parte 1 — Principios para construir código nuevo
 
 ### 1.1 Capas + patrón adaptador: solo en los bordes con infraestructura real
 
-`backend/src/auth/` ya implementa el patrón de referencia de este repo: `http/` (rutas) →
+`apps/server/src/auth/` ya implementa el patrón de referencia de este repo: `http/` (rutas) →
 `service/` (lógica de negocio, depende solo de interfaces) → `repository/`/`mail/`
 (adaptadores concretos: Drizzle, Resend) → `ports.ts` (las interfaces que separan una capa de
 otra) → `index.ts` (composition root que inyecta los adaptadores reales). Ver
@@ -188,7 +188,7 @@ Ya existe el catálogo: `ENGINE_ERRORS` (`games/engineTypes.ts`) para los engine
 
 ## Flujo de trabajo
 
-1. Identificá qué archivo(s) de `backend/src/` vas a tocar (nuevo o existente).
+1. Identificá qué archivo(s) de `apps/server/src/` vas a tocar (nuevo o existente).
 2. Si es código nuevo: aplicá la Parte 1 (capas solo donde corresponde, separación
    infra/negocio, DRY, seguridad, tests) desde el primer commit.
 3. Si es un archivo existente: revisalo contra los gaps pendientes de la Parte 2 y corregí lo

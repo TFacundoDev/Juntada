@@ -62,59 +62,59 @@ importers:
         specifier: ^2.1.9
         version: 2.1.9(@types/node@26.1.1)(jsdom@29.1.1)(lightningcss@1.32.0)(terser@5.49.0)
 
-  backend:
+  apps/server:
     dependencies:
       '@juntada/color-correcto-scoring':
         specifier: workspace:*
-        version: link:../packages/color-correcto-scoring
+        version: link:../../packages/color-correcto-scoring
       '@juntada/core-utils':
         specifier: workspace:*
-        version: link:../packages/core-utils
+        version: link:../../packages/core-utils
       '@juntada/impostor-data':
         specifier: workspace:*
-        version: link:../packages/impostor-data
+        version: link:../../packages/impostor-data
       '@juntada/impostor-match-rules':
         specifier: workspace:*
-        version: link:../packages/impostor-match-rules
+        version: link:../../packages/impostor-match-rules
       '@juntada/limon-limon-deck':
         specifier: workspace:*
-        version: link:../packages/limon-limon-deck
+        version: link:../../packages/limon-limon-deck
       '@juntada/quien-soy-data':
         specifier: workspace:*
-        version: link:../packages/quien-soy-data
+        version: link:../../packages/quien-soy-data
       '@juntada/rayado-libre-data':
         specifier: workspace:*
-        version: link:../packages/rayado-libre-data
+        version: link:../../packages/rayado-libre-data
       '@juntada/rayado-libre-scoring':
         specifier: workspace:*
-        version: link:../packages/rayado-libre-scoring
+        version: link:../../packages/rayado-libre-scoring
       '@juntada/recamara-engine':
         specifier: workspace:*
-        version: link:../packages/recamara-engine
+        version: link:../../packages/recamara-engine
       '@juntada/shared-types':
         specifier: workspace:*
-        version: link:../packages/shared-types
+        version: link:../../packages/shared-types
       '@juntada/sintonia-data':
         specifier: workspace:*
-        version: link:../packages/sintonia-data
+        version: link:../../packages/sintonia-data
       '@juntada/sintonia-scoring':
         specifier: workspace:*
-        version: link:../packages/sintonia-scoring
+        version: link:../../packages/sintonia-scoring
       '@juntada/tateti-board':
         specifier: workspace:*
-        version: link:../packages/tateti-board
+        version: link:../../packages/tateti-board
       '@juntada/torneo-futbol-bracket':
         specifier: workspace:*
-        version: link:../packages/torneo-futbol-bracket
+        version: link:../../packages/torneo-futbol-bracket
       '@juntada/tutifruti-data':
         specifier: workspace:*
-        version: link:../packages/tutifruti-data
+        version: link:../../packages/tutifruti-data
       '@juntada/tutifruti-scoring':
         specifier: workspace:*
-        version: link:../packages/tutifruti-scoring
+        version: link:../../packages/tutifruti-scoring
       '@juntada/tutifruti-words':
         specifier: workspace:*
-        version: link:../packages/tutifruti-words
+        version: link:../../packages/tutifruti-words
       '@sentry/node':
         specifier: ^10.65.0
         version: 10.65.0(@opentelemetry/core@2.9.0(@opentelemetry/api@1.9.1))
@@ -186,59 +186,59 @@ importers:
         specifier: ^13.1.3
         version: 13.1.3
 
-  frontend:
+  apps/web:
     dependencies:
       '@juntada/color-correcto-scoring':
         specifier: workspace:*
-        version: link:../packages/color-correcto-scoring
+        version: link:../../packages/color-correcto-scoring
       '@juntada/core-utils':
         specifier: workspace:*
-        version: link:../packages/core-utils
+        version: link:../../packages/core-utils
       '@juntada/impostor-data':
         specifier: workspace:*
-        version: link:../packages/impostor-data
+        version: link:../../packages/impostor-data
       '@juntada/impostor-match-rules':
         specifier: workspace:*
-        version: link:../packages/impostor-match-rules
+        version: link:../../packages/impostor-match-rules
       '@juntada/limon-limon-deck':
         specifier: workspace:*
-        version: link:../packages/limon-limon-deck
+        version: link:../../packages/limon-limon-deck
       '@juntada/quien-soy-data':
         specifier: workspace:*
-        version: link:../packages/quien-soy-data
+        version: link:../../packages/quien-soy-data
       '@juntada/rayado-libre-data':
         specifier: workspace:*
-        version: link:../packages/rayado-libre-data
+        version: link:../../packages/rayado-libre-data
       '@juntada/rayado-libre-scoring':
         specifier: workspace:*
-        version: link:../packages/rayado-libre-scoring
+        version: link:../../packages/rayado-libre-scoring
       '@juntada/recamara-engine':
         specifier: workspace:*
-        version: link:../packages/recamara-engine
+        version: link:../../packages/recamara-engine
       '@juntada/shared-types':
         specifier: workspace:*
-        version: link:../packages/shared-types
+        version: link:../../packages/shared-types
       '@juntada/sintonia-data':
         specifier: workspace:*
-        version: link:../packages/sintonia-data
+        version: link:../../packages/sintonia-data
       '@juntada/sintonia-scoring':
         specifier: workspace:*
-        version: link:../packages/sintonia-scoring
+        version: link:../../packages/sintonia-scoring
       '@juntada/tateti-board':
         specifier: workspace:*
-        version: link:../packages/tateti-board
+        version: link:../../packages/tateti-board
       '@juntada/torneo-futbol-bracket':
         specifier: workspace:*
-        version: link:../packages/torneo-futbol-bracket
+        version: link:../../packages/torneo-futbol-bracket
       '@juntada/tutifruti-data':
         specifier: workspace:*
-        version: link:../packages/tutifruti-data
+        version: link:../../packages/tutifruti-data
       '@juntada/tutifruti-scoring':
         specifier: workspace:*
-        version: link:../packages/tutifruti-scoring
+        version: link:../../packages/tutifruti-scoring
       '@juntada/tutifruti-words':
         specifier: workspace:*
-        version: link:../packages/tutifruti-words
+        version: link:../../packages/tutifruti-words
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -1697,6 +1697,7 @@ packages:
   '@opentelemetry/sdk-trace-base@2.9.0':
     resolution: {integrity: sha512-cp9zmTl62R8PJrpvFcmc8N2JQU/xfa0S+61q511Nji+QxCfZ8Ifvg7H27G8cANe4crg4RTrWsVvanHiXjSp6ag==}
     engines: {node: ^18.19.0 || >=20.6.0}
+    deprecated: Use @opentelemetry/sdk-trace package
     peerDependencies:
       '@opentelemetry/api': '>=1.3.0 <1.10.0'
 

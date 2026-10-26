@@ -16,8 +16,8 @@ Respondemos en unos pocos días y te avisamos cuando esté corregido.
 
 ## Alcance
 
-Entra en alcance el backend (`backend/`: autenticación, WebSocket, API), el
-frontend (`frontend/`) y la configuración de despliegue (`render.yaml`, CI).
+Entra en alcance el backend (`apps/server/`: autenticación, WebSocket, API), el
+frontend (`apps/web/`) y la configuración de despliegue (`render.yaml`, CI).
 
 Quedan fuera los ataques de denegación de servicio por volumen, la ingeniería
 social y los problemas de dependencias de terceros ya reportados a su autor.

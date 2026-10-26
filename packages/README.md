@@ -48,7 +48,7 @@ comentario de encabezado de cada `index.ts` para el razonamiento puntual:
 
 - ¿Una regla/dato compartido de un juego está mal en local y online a la
   vez? → probablemente esté en el paquete propio de ese juego acá, no
-  duplicado en `backend/src/games/<juego>/` o `frontend/src/games/<juego>/`.
+  duplicado en `apps/server/src/games/<juego>/` o `apps/web/src/games/<juego>/`.
 - ¿Un helper genuinamente genérico (no específico de ningún juego) que está
   duplicado en más de un lugar? → pertenece a `core-utils`, no reimplementado
   por paquete (ver `rayado-libre-data`/`rayado-libre-scoring`, que ambos
