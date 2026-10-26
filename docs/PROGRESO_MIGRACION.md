@@ -8,7 +8,7 @@
 
 **Modo de ejecución** (ver sección 6b del plan): `DIRECTO` = sin orquestador · `SDD-LITE` = Gentle AI con tasks, apply, verify y archive · `SDD-COMPLETO` = Gentle AI con las ocho fases (cambio en `openspec/changes/`)
 
-**Próximo ítem:** A0.1
+**Próximo ítem:** A0.2 (cuando A0.1 esté mergeado)
 
 ---
 
@@ -17,29 +17,35 @@
 > Lo que depende de vos para que la migración avance. Claude Code anota acá cada cosa nueva al terminar una sesión, y la tacha la sesión siguiente (o vos) cuando se resuelve. **Revisá esta lista antes de abrir una sesión nueva.**
 
 - [x] Copiar `PLAN_MIGRACION.md` y `PROGRESO_MIGRACION.md` a `docs/` y subirlos a `staging` (hecho en `b17a5f4`).
+- [ ] A0.1: autorizar el push de `migracion/a0-1-linea-base` y el PR contra `staging`; después revisarlo y mergearlo.
+- [ ] Correr en tu máquina `pnpm test:visual` (sin regenerar capturas) y `pnpm test:e2e`, y anotar el resultado en la línea base.
+- [ ] Decisiones abiertas antes de A2: D-02 (nombres de paquetes) y D-03 (`rayado-libre-scoring` usa `tutifruti-words`).
 
 ---
 
 ## Línea base (completar en A0.1)
 
-| Compuerta                                                    | Resultado | Duración |
-| ------------------------------------------------------------ | --------- | -------- |
-| `pnpm install --frozen-lockfile`                             |           |          |
-| `pnpm lint`                                                  |           |          |
-| `pnpm format:check`                                          |           |          |
-| typecheck web                                                |           |          |
-| typecheck paquetes (`pnpm typecheck:packages`)               |           |          |
-| typecheck servidor                                           |           |          |
-| `pnpm build:frontend`                                        |           |          |
-| tests servidor                                               |           |          |
-| tests web                                                    |           |          |
-| **cantidad de tests** (servidor / web / paquetes / visuales) |           |          |
-| tests paquetes                                               |           |          |
-| `pnpm test:visual`                                           |           |          |
-| `pnpm test:e2e` (local)                                      |           |          |
-| **CI completo en GitHub**                                    |           |          |
+Medida el 26/10/2026 sobre `staging` en `6f20f28` (posterior a `146adcf`), en el contenedor de Claude Code en la nube (Node 22.22.0, pnpm 11.1.2).
 
-Tests que ya fallaban o se saltaban antes de empezar: _(anotar)_
+| Compuerta                                                    | Resultado                                                                               | Duración          |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------- | ----------------- |
+| `pnpm install --frozen-lockfile`                             | OK                                                                                      | 4 s               |
+| `pnpm lint`                                                  | OK, 0 warnings                                                                          | 11 s              |
+| `pnpm format:check`                                          | OK                                                                                      | 9 s               |
+| typecheck web                                                | OK                                                                                      | 10 s              |
+| typecheck paquetes (`pnpm typecheck:packages`)               | OK                                                                                      | 2 s               |
+| typecheck servidor                                           | OK                                                                                      | 3 s               |
+| `pnpm build:frontend`                                        | OK                                                                                      | 6 s               |
+| tests servidor                                               | OK, 555/555 (cobertura: 96,19% líneas / 81,43% ramas / 89,02% funciones)                | 22 s (cob.: 25 s) |
+| tests web                                                    | OK, 1321/1321                                                                           | 73 s              |
+| **cantidad de tests** (servidor / web / paquetes / visuales) | **555 tests en 44 archivos / 1321 en 186 / 148 en 19 / 50 casos en 1 archivo**          | —                 |
+| tests paquetes                                               | OK, 148/148                                                                             | 2 s               |
+| `pnpm test:visual`                                           | 50/50 fallan **por entorno** (ver abajo); no se regeneraron capturas                    | 47 s              |
+| `pnpm test:e2e` (local)                                      | No corrido: el contenedor no tiene servidor de Postgres. Queda para el dueño (15 tests) | —                 |
+| **CI completo en GitHub**                                    | Verde (run #455 sobre `6f20f28`)                                                        | 4 min 37 s        |
+| **`pnpm verify`** (todo lo obligatorio encadenado)           | OK, reproduce los números de arriba                                                     | 131 s             |
+
+Tests que ya fallaban o se saltaban antes de empezar: ninguno en las compuertas obligatorias (0 fallados, 0 saltados). Los 50 visuales fallan solo en el contenedor de la nube: sin `PW_CHROMIUM_PATH` no encuentran el Chromium que pide Playwright 1.62.1; con el Chromium del contenedor difieren ~1% de píxeles (renderizado de fuentes, como advierte `playwright.visual.config.ts`). La línea base válida de los visuales es la de la máquina del dueño.
 
 ---
 
@@ -47,7 +53,7 @@ Tests que ya fallaban o se saltaban antes de empezar: _(anotar)_
 
 ### A0. Preparación y mudanza de las apps
 
-- [ ] **A0.1** Línea base y script `verify` · `DIRECTO`
+- [~] **A0.1** Línea base y script `verify` · `DIRECTO` — 26/10/2026, rama `migracion/a0-1-linea-base`. Listo, falta push y PR.
 - [ ] **A0.2** Mover `backend` → `apps/server` y `frontend` → `apps/web` **[PLAN]** · `SDD-LITE`
 - [ ] **A0.3** Renombrar paquetes a `@juntada/server` y `@juntada/web` · `DIRECTO`
 - [ ] **A0.4** `e2e/` → `tests/e2e/`; `visual/` → `apps/web/visual/` · `DIRECTO`
@@ -154,11 +160,11 @@ Tests que ya fallaban o se saltaban antes de empezar: _(anotar)_
 
 ## Registro de sesiones
 
-| #   | Fecha | Ítems | Rama / PR | Compuertas | Problemas o notas | Próximo |
-| --- | ----- | ----- | --------- | ---------- | ----------------- | ------- |
-| 1   |       |       |           |            |                   |         |
-| 2   |       |       |           |            |                   |         |
-| 3   |       |       |           |            |                   |         |
+| #   | Fecha      | Ítems | Rama / PR                              | Compuertas                                                        | Problemas o notas                                                          | Próximo |
+| --- | ---------- | ----- | -------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------- | ------- |
+| 1   | 26/10/2026 | A0.1  | `migracion/a0-1-linea-base` (sin push) | Obligatorias en verde; visuales rojos por entorno; E2E sin correr | Identidad de git del contenedor era de Claude: se frenó antes de commitear | A0.2    |
+| 2   |            |       |                                        |                                                                   |                                                                            |         |
+| 3   |            |       |                                        |                                                                   |                                                                            |         |
 
 ---
 

@@ -23,6 +23,7 @@
     "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots",
     "test:packages": "vitest run",
     "typecheck:packages": "tsc -p tsconfig.packages.json",
+    "verify": "pnpm install --frozen-lockfile && pnpm lint && pnpm format:check && pnpm --filter @juntada/frontend typecheck && pnpm --filter @juntada/backend typecheck && pnpm build:frontend && pnpm --filter @juntada/backend test && pnpm --filter @juntada/frontend test && pnpm typecheck:packages && pnpm test:packages",
     "prepare": "husky"
   },
   "license": "UNLICENSED",
