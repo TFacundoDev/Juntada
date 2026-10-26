@@ -117,6 +117,6 @@ archivo que testea, con imports relativos hacia afuera de la carpeta
 - `ConfigPanel.test.tsx`, `ChatFeed.test.tsx` — componentes puntuales; `chatFeed`,
   `typing` y `useChatFeedback` cubren las reglas del chat de respuestas.
 
-Antes de dar un cambio por terminado: `pnpm --filter @juntada/frontend
-typecheck`, `pnpm --filter @juntada/backend typecheck`, y los tests de
+Antes de dar un cambio por terminado: `pnpm --filter @juntada/web
+typecheck`, `pnpm --filter @juntada/server typecheck`, y los tests de
 arriba en verde (ver CLAUDE.md para el checklist completo del repo).

@@ -9,11 +9,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "dev:backend": "pnpm --filter @juntada/backend dev",
-    "dev:frontend": "pnpm --filter @juntada/frontend dev",
+    "dev:backend": "pnpm --filter @juntada/server dev",
+    "dev:frontend": "pnpm --filter @juntada/web dev",
     "dev": "pnpm --parallel -r --if-present run dev",
-    "build:frontend": "pnpm --filter @juntada/frontend build",
-    "start": "pnpm --filter @juntada/backend start",
+    "build:frontend": "pnpm --filter @juntada/web build",
+    "start": "pnpm --filter @juntada/server start",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
@@ -23,7 +23,7 @@
     "test:visual:update": "playwright test -c playwright.visual.config.ts --update-snapshots",
     "test:packages": "vitest run",
     "typecheck:packages": "tsc -p tsconfig.packages.json",
-    "verify": "pnpm install --frozen-lockfile && pnpm lint && pnpm format:check && pnpm --filter @juntada/frontend typecheck && pnpm --filter @juntada/backend typecheck && pnpm build:frontend && pnpm --filter @juntada/backend test && pnpm --filter @juntada/frontend test && pnpm typecheck:packages && pnpm test:packages",
+    "verify": "pnpm install --frozen-lockfile && pnpm lint && pnpm format:check && pnpm --filter @juntada/web typecheck && pnpm --filter @juntada/server typecheck && pnpm build:frontend && pnpm --filter @juntada/server test && pnpm --filter @juntada/web test && pnpm typecheck:packages && pnpm test:packages",
     "prepare": "husky"
   },
   "license": "UNLICENSED",

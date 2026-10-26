@@ -164,7 +164,7 @@ Ya existe el catálogo: `ENGINE_ERRORS` (`games/engineTypes.ts`) para los engine
 
 - **2.2 Tests faltantes**: `ws/messaging.ts`, `ws/rateLimiter.ts`, `rooms/rosterUtils.ts`,
   `state/persistence.ts` y los handlers de `ws/groupHandlers.ts` tienen tests.
-  `pnpm --filter @juntada/backend test:coverage` exige un mínimo de cobertura: si un cambio lo
+  `pnpm --filter @juntada/server test:coverage` exige un mínimo de cobertura: si un cambio lo
   baja, falta un test.
 - **2.3 Fases de sala**: `ROOM_PHASE` (`shared-types`: `LOBBY`, `ROUND`, `RESULT`) para las
   genéricas y un `PHASE` local en cada engine para las propias. Código nuevo: nunca comparar

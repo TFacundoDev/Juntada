@@ -1,5 +1,5 @@
 {
-  "name": "@juntada/backend",
+  "name": "@juntada/server",
   "version": "1.0.0",
   "description": "Servidor de Juntada (Express + WebSocket)",
   "main": "server.ts",
