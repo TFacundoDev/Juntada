@@ -1,4 +1,4 @@
-import type { GroupPublicState } from "@juntada/shared-types";
+import type { GroupPublicState } from "@juntada/protocol";
 import { getGame } from "../../../games/registry";
 import { usePendingActionRetry } from "./usePendingActionRetry";
 

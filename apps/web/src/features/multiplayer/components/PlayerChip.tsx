@@ -4,7 +4,7 @@ import { DEFAULT_COLORS } from "../../../theme/styles/colors";
 import { Avatar } from "../../../components/ui/Avatar";
 import { MemberActionsDialog } from "./MemberActionsDialog";
 import { buildMemberMenuActions } from "../hooks/memberMenuActions";
-import type { PublicPlayer } from "@juntada/shared-types";
+import type { PublicPlayer } from "@juntada/protocol";
 
 /**
  * Una celda de la grilla de jugadores de la sala (LobbyScreen). Extraído de

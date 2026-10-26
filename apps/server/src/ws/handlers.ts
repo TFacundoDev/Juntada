@@ -7,7 +7,7 @@
 // shared.ts. No game rules live in any of these — those go through the
 // engine registered for the room's gameType.
 
-import { ROOM_PHASE, type Room, type Group, type ClientMessage, type ClientMessageType } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room, type Group, type ClientMessage, type ClientMessageType } from "@juntada/protocol";
 import type { ClientInfo } from "../state/roomStore";
 import { logger } from "../logger";
 
@@ -114,7 +114,7 @@ type Handler = (ws: WS, msg: ClientMessage, info: ClientInfo) => void | Promise<
 
 // Message type -> handler(ws, msg, info). Keyed by ClientMessageType (the
 // same SCHEMAS-derived union validateMessage checks every incoming message
-// against, see @juntada/shared-types) instead of a bare string, so a typo'd
+// against, see @juntada/protocol) instead of a bare string, so a typo'd
 // key or a message type missing its handler is a build error here instead
 // of a silent no-op the first time a real client sends it.
 const HANDLERS: Record<ClientMessageType, Handler> = {

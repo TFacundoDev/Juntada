@@ -3,7 +3,7 @@
 // (an instance opened under a group is still just a Room underneath). Kept
 // separate so neither handler module has to import from the other.
 
-import { ROOM_PHASE, type Room, type Group } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room, type Group } from "@juntada/protocol";
 import type { ClientInfo } from "../state/roomStore";
 import type { GameEngine } from "../games/engineTypes";
 

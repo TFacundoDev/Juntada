@@ -13,7 +13,7 @@ import { cardKey, getDescription } from "./deck";
 import { RevealCountdown, useRevealCountdown } from "../../components/game-kit/RevealCountdown";
 import { PhaseTransition } from "../../components/game-kit/PhaseTransition";
 import type { RoundViewProps } from "../gameTypes";
-import type { PublicPlayer } from "@juntada/shared-types";
+import type { PublicPlayer } from "@juntada/protocol";
 import type { Card } from "@juntada/limon-limon-deck";
 
 // Mirrors apps/server/src/games/limon-limon/engine.ts's getPublicRoundView.

@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { LobbySeatGrid } from "../LobbySeatGrid";
 import { useLobbySeats, type Seat } from "../../../hooks/useLobbySeats";
 import { renderHook } from "@testing-library/react";
-import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, PublicPlayer } from "@juntada/protocol";
 
 function makePlayer(id: string, overrides: Partial<PublicPlayer> = {}): PublicPlayer {
   return { id, name: id, ready: false, online: true, hasVoted: false, ...overrides } as PublicPlayer;

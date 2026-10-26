@@ -1,7 +1,7 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { GroupMembersGrid } from "../GroupMembersGrid";
-import type { GroupPublicState } from "@juntada/shared-types";
+import type { GroupPublicState } from "@juntada/protocol";
 
 type Member = GroupPublicState["members"][number];
 

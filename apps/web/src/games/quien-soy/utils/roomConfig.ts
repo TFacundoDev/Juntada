@@ -1,4 +1,4 @@
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 
 export interface QuienSoyConfig {
   wordSource?: "categories" | "suggested";

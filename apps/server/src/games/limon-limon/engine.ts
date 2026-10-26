@@ -9,7 +9,7 @@
 // entran al final del orden de turno. Termina cuando se acaba el mazo; gana
 // quien tiene menos cartas en su pila, pierde quien tiene más.
 
-import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/protocol";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import type { Card } from "@juntada/limon-limon-deck";
 

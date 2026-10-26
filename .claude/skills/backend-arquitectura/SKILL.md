@@ -82,7 +82,7 @@ aparecer en tres formas puntuales — evitalas desde el código nuevo:
   que puedan desincronizarse en silencio.
 - **Magic strings de fase de sala** (`"lobby"`, `"round"`, `"result"`, etc.): si agregás una
   comparación nueva contra una fase, evaluá si conviene una constante compartida en vez de un
-  literal más — hoy `phase` es `string` suelto en `shared-types`, así que un typo en un
+  literal más — hoy `phase` es `string` suelto en `protocol`, así que un typo en un
   literal no falla en compilación.
 
 ### 1.4 Seguridad — lo que ya está bien resuelto (seguir el mismo patrón, no reinventar)
@@ -96,7 +96,7 @@ estos mismos patrones en vez de inventar uno propio:
   HTTP o mensaje WS nuevo que sea sensible (crea recursos, cuesta CPU, es un vector de abuso)
   necesita su propio límite explícito, no solo apoyarse en el piso general.
 - **Validación de input con zod en el borde**: los mensajes WS se validan contra schemas de
-  `shared-types` en `ws/validation.ts` antes de llegar a cualquier handler — los handlers
+  `protocol` en `ws/validation.ts` antes de llegar a cualquier handler — los handlers
   reciben `msg` ya validado, nunca confían en el tipo de TypeScript a secas en runtime. Un
   mensaje WS nuevo sigue este mismo patrón. Los endpoints HTTP de `auth/` validan el body de
   forma equivalente — seguí ese ejemplo para un endpoint HTTP nuevo.
@@ -166,7 +166,7 @@ Ya existe el catálogo: `ENGINE_ERRORS` (`games/engineTypes.ts`) para los engine
   `state/persistence.ts` y los handlers de `ws/groupHandlers.ts` tienen tests.
   `pnpm --filter @juntada/server test:coverage` exige un mínimo de cobertura: si un cambio lo
   baja, falta un test.
-- **2.3 Fases de sala**: `ROOM_PHASE` (`shared-types`: `LOBBY`, `ROUND`, `RESULT`) para las
+- **2.3 Fases de sala**: `ROOM_PHASE` (`protocol`: `LOBBY`, `ROUND`, `RESULT`) para las
   genéricas y un `PHASE` local en cada engine para las propias. Código nuevo: nunca comparar
   `phase` contra un texto suelto.
 - **2.4 Auto-kick duplicado room/group**: `scheduleOfflineKick` (`ws/shared.ts`) tiene las

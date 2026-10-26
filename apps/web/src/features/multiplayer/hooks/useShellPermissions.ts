@@ -1,6 +1,6 @@
 import type { GameDef } from "../../../games/gameTypes";
 import { getGame } from "../../../games/registry";
-import type { RoomPublicState, GroupPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, GroupPublicState, PublicPlayer } from "@juntada/protocol";
 import type { RoomSession, GroupSession } from "../services/multiplayerSession";
 
 interface UseShellPermissionsArgs {

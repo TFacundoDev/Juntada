@@ -1,4 +1,4 @@
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 import type { Entry } from "../types/roomConfig";
 
 export interface RuletaConfig {

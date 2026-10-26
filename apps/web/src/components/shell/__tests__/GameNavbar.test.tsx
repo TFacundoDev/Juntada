@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { GameNavbar } from "../GameNavbar";
 import type { GameDef } from "../../../games/gameTypes";
 import type { RoomRoster } from "../../../pages/context/GameSessionContext";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 
 const baseProps = {
   mode: null as "local" | "multi" | null,

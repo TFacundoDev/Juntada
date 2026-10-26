@@ -1,4 +1,4 @@
-import type { GroupPublicState, RoomPublicState } from "@juntada/shared-types";
+import type { GroupPublicState, RoomPublicState } from "@juntada/protocol";
 import type { ChatChannel } from "../components/FloatingChat";
 
 // Shared by the group/lobby/round FloatingChat subtitles below — kept as one

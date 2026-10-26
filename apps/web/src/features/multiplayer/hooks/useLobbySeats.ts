@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, PublicPlayer } from "@juntada/protocol";
 
 /**
  * La grilla muestra un "lugar" por cada cupo de la sala, no solo por

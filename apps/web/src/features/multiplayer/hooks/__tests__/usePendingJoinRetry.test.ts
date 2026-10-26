@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook } from "@testing-library/react";
-import type { GroupPublicState } from "@juntada/shared-types";
+import type { GroupPublicState } from "@juntada/protocol";
 import { usePendingJoinRetry } from "../usePendingJoinRetry";
 
 function makeGroup(overrides: Partial<GroupPublicState> = {}): GroupPublicState {

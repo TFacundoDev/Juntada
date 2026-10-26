@@ -13,7 +13,7 @@ import { LobbySeatGrid } from "../components/lobby/LobbySeatGrid";
 import { useLobbyColumnMaxHeight } from "../hooks/useLobbyColumnMaxHeight";
 import { useLobbySeats } from "../hooks/useLobbySeats";
 import type { GameDef } from "../../../games/gameTypes";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 
 // Breakpoint de dos columnas — tiene que coincidir con DESKTOP_BREAKPOINT_PX
 // en useLobbyColumnMaxHeight.ts (no hay forma de leer una constante JS desde

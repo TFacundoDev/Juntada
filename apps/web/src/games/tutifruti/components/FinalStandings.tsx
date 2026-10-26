@@ -9,7 +9,7 @@ import { PodiumBoard, rankEntries, type ScoreboardEntry } from "../../../compone
 import type { TutifrutiRoundState } from "../types/roundView";
 import { tiebreakWinnerId } from "../utils/tiebreak";
 import type { RoundViewProps } from "../../gameTypes";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 
 /**
  * Tabla final de la partida: podio con los primeros 3 puestos (top 3)

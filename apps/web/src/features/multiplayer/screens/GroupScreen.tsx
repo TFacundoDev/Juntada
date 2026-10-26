@@ -14,7 +14,7 @@ import { buildMemberMenuActions } from "../hooks/memberMenuActions";
 import { GroupOpenInstances } from "../components/group/GroupOpenInstances";
 import { GroupMembersGrid } from "../components/group/GroupMembersGrid";
 import type { GameDef } from "../../../games/gameTypes";
-import type { GroupPublicState } from "@juntada/shared-types";
+import type { GroupPublicState } from "@juntada/protocol";
 import { buildGroupJoinUrl } from "../utils/joinLink";
 import "./GroupScreen.css";
 

@@ -113,7 +113,7 @@ test("create_group returns a group code with no custom code accepted", async () 
   const { ws } = await openAuthenticatedSocket("Ana");
   // Sending a `code` field (as an old client might) must be ignored, not
   // honored — the wire schema no longer has that field (see
-  // packages/shared-types/index.ts).
+  // packages/protocol/index.ts).
   const reply = await send(ws, { type: "create_group", groupName: "Los pibes", code: "AAAAA" });
 
   assert.equal(reply.type, "group_joined");

@@ -4,7 +4,7 @@
 // touches raw Maps directly.
 
 import type { WebSocket } from "ws";
-import type { Room, Group } from "@juntada/shared-types";
+import type { Room, Group } from "@juntada/protocol";
 
 export interface ClientInfo {
   // A client is either in a group (groupCode set, roomCode is whichever

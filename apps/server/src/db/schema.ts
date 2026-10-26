@@ -27,7 +27,7 @@ const users = pgTable("users", {
   username: citext("username").notNull().unique(),
   email: citext("email").notNull().unique(),
   // PRIVATE, administrative-only — must never be serialized into a
-  // room/game-facing payload (see packages/shared-types PublicUser/SelfUser
+  // room/game-facing payload (see packages/protocol PublicUser/SelfUser
   // split, added in a later PR).
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),

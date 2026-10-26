@@ -138,7 +138,7 @@ juntada/
 ├── docs/                       documentación (WebSocket, mejoras pendientes, planes de juegos)
 │
 └── packages/
-    ├── shared-types/            @juntada/shared-types — contrato de mensajes WS
+    ├── protocol/                @juntada/protocol — contrato de mensajes WS
     │                              (ClientMessage/ServerMessage) y de Room/Group/Player,
     │                              compartido entre backend y frontend
     └── <nombre>/                @juntada/<nombre> — datos y reglas puras de cada juego
@@ -591,7 +591,7 @@ explicarlo desde cero más adelante.
   curso — solo una expulsión real (a mano o por vencimiento de la ventana de
   gracia) lo hace.
 - **Validación:** los mensajes WS entrantes se validan con `zod`
-  (`packages/shared-types/index.ts`, consumido por
+  (`packages/protocol/index.ts`, consumido por
   `apps/server/src/ws/validation.ts`) y hay rate limiting básico por IP en
   `create_room`/`join_room` (`apps/server/src/ws/rateLimiter.ts`) — el servidor
   es público, no confía ciegamente en el cliente. `update_config`, al ser

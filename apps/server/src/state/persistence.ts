@@ -15,7 +15,7 @@
 // Same "off by default" shape as sentry.ts: every export here is a safe
 // no-op unless REDIS_URL is set (see env.ts).
 
-import type { Room, Group } from "@juntada/shared-types";
+import type { Room, Group } from "@juntada/protocol";
 import type { Redis as RedisClient } from "ioredis";
 import { env } from "../env";
 import { logger } from "../logger";

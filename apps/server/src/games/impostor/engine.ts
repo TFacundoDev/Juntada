@@ -19,11 +19,11 @@
 // round of clue-giving among whoever's still alive, keeping the same
 // impostors and eliminated list.
 
-import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/protocol";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 
 // Fases propias de este juego (las genéricas — lobby, round, result — vienen de
-// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// ROOM_PHASE): `phase` es `string` suelto en protocol, así que un typo en
 // un literal no fallaría al compilar.
 const PHASE = {
   DISCUSSION: "discussion",

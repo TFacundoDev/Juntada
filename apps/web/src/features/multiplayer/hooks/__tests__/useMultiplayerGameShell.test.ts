@@ -1,6 +1,6 @@
 import { describe, test, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, PublicPlayer } from "@juntada/protocol";
 import type { RoomSession, GroupSession } from "../../services/multiplayerSession";
 import type { MultiplayerGameProps } from "../../MultiplayerGame";
 import { getGame } from "../../../../games/registry";

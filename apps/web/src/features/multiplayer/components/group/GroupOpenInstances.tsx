@@ -1,5 +1,5 @@
 import { getGame } from "../../../../games/registry";
-import type { GroupPublicState } from "@juntada/shared-types";
+import type { GroupPublicState } from "@juntada/protocol";
 
 // "Partidas abiertas" section: joinable/full/in-progress branching per
 // instance, plus the pending-join label and the empty state. Extracted

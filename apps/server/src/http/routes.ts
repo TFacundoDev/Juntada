@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import type { Room, Group } from "@juntada/shared-types";
+import type { Room, Group } from "@juntada/protocol";
 import { escapeHtml } from "@juntada/core-utils";
 
 const fs = require("fs");

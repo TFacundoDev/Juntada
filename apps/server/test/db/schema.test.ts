@@ -21,7 +21,7 @@ test("users table has the expected public + private columns", () => {
   assert.equal(columns.email.isUnique, true);
   // Private fields exist on the row but must never be embedded in any
   // room/game-facing DTO — that boundary is enforced in a later PR by the
-  // shared-types PublicUser/SelfUser split, not by this table shape.
+  // protocol PublicUser/SelfUser split, not by this table shape.
   assert.equal(columns.firstName.notNull, true);
   assert.equal(columns.lastName.notNull, true);
 });

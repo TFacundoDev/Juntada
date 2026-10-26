@@ -4,7 +4,7 @@ import { usePrefersReducedMotion } from "../../../../components/game-kit/hooks/u
 import { useTutifrutiSfxContext } from "../../hooks/tutifrutiSfxContext";
 import { letterVerdict, type LetterVerdict } from "../../utils/writing";
 import type { TutifrutiCategory } from "../../types/roundView";
-import { TUTIFRUTI_MAX_ANSWER_LENGTH } from "@juntada/shared-types";
+import { TUTIFRUTI_MAX_ANSWER_LENGTH } from "@juntada/protocol";
 
 // El chequeo de letra espera a que se deje de tipear (checkInput de la referencia).
 const CHECK_DELAY_MS = 450;

@@ -5,7 +5,7 @@ import { Btn } from "../../../components/ui/Btn";
 
 const MAX_WORD_LENGTH = 30;
 // Coincide con el tope `.max(50)` que ya aplica `configValue` en
-// @juntada/shared-types (SCHEMAS.update_config) — evita mandar un patch que
+// @juntada/protocol (SCHEMAS.update_config) — evita mandar un patch que
 // el servidor va a rechazar igual, mostrando el límite antes en vez de
 // después.
 const MAX_WORDS = 50;

@@ -1,6 +1,6 @@
 import { describe, test, expect } from "vitest";
 import { renderHook } from "@testing-library/react";
-import type { RoomPublicState, GroupPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, GroupPublicState, PublicPlayer } from "@juntada/protocol";
 import type { RoomSession, GroupSession } from "../../services/multiplayerSession";
 import { useShellPermissions } from "../useShellPermissions";
 

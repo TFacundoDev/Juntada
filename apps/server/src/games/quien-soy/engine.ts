@@ -36,7 +36,7 @@
 // persists across matches until "new_game" resets it, same as Ta-Te-Ti's
 // local scoreboard brought online.
 
-import { ROOM_PHASE, type Room } from "@juntada/shared-types";
+import { ROOM_PHASE, type Room } from "@juntada/protocol";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import {
   CATEGORIES,
@@ -53,7 +53,7 @@ import {
 } from "@juntada/quien-soy-data";
 
 // Fases propias de este juego (las genéricas — lobby, round, result — vienen de
-// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// ROOM_PHASE): `phase` es `string` suelto en protocol, así que un typo en
 // un literal no fallaría al compilar.
 const PHASE = {
   ASSIGN: "assign",
@@ -574,7 +574,7 @@ function handleAction(
     // Reuses the wire-level "guess" action (shared with rayado-libre's
     // {text} guesses) instead of "submit_guess", whose payload shape is
     // already pinned to Sintonía/Color Correcto's numeric-or-hex value —
-    // see shared-types's SCHEMAS.
+    // see protocol's SCHEMAS.
     case "guess":
       return submitGuess(room, playerId, payload);
     case "concede":

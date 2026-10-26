@@ -153,4 +153,4 @@ mismo cambio.
   estado, subilo a un hook local en el contenedor de orquestación en vez de pasarlo prop por
   prop.
 - Tipar todo con TypeScript. Tipos específicos del juego van en `types/` local; si un tipo
-  necesita compartirse entre frontend y backend o entre juegos, va en `packages/shared-types`.
+  necesita compartirse entre frontend y backend o entre juegos, va en `packages/protocol`.

@@ -14,12 +14,12 @@
 // doesn't touch the running score or roundHistory, it only decides who ranks
 // first, and repeats among whoever ties again until there's a single winner.
 
-import { ROOM_PHASE, TUTIFRUTI_MAX_ANSWER_LENGTH, type Room } from "@juntada/shared-types";
+import { ROOM_PHASE, TUTIFRUTI_MAX_ANSWER_LENGTH, type Room } from "@juntada/protocol";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 import type { AnswerBreakdown } from "@juntada/tutifruti-scoring";
 
 // Fases propias de este juego (las genéricas — lobby, round, result — vienen de
-// ROOM_PHASE): `phase` es `string` suelto en shared-types, así que un typo en
+// ROOM_PHASE): `phase` es `string` suelto en protocol, así que un typo en
 // un literal no fallaría al compilar.
 const PHASE = {
   REVIEW: "review",

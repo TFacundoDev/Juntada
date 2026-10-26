@@ -1,6 +1,6 @@
 import { describe, test, expect, vi } from "vitest";
 import { renderHook } from "@testing-library/react";
-import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, PublicPlayer } from "@juntada/protocol";
 import { useRoomEventToasts } from "../useRoomEventToasts";
 
 function makePlayer(overrides: Partial<PublicPlayer>): PublicPlayer {

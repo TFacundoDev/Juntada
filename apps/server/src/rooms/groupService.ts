@@ -6,7 +6,7 @@
 // an instance under a group, or a member joining/leaving one, is handled by
 // combining this with roomService (see ws/handlers.ts's group_* handlers).
 
-import type { Group } from "@juntada/shared-types";
+import type { Group } from "@juntada/protocol";
 import type { WebSocket } from "ws";
 import type { ClientInfo } from "../state/roomStore";
 import { logger } from "../logger";

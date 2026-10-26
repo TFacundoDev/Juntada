@@ -9,11 +9,11 @@
 // player tapping "listo", see the "player_ready" action below) -> back to
 // choosing for the next drawer, or -> result once every turn has been played.
 
-import type { Room } from "@juntada/shared-types";
+import type { Room } from "@juntada/protocol";
 import { ENGINE_ERRORS, type GameEngine } from "../engineTypes";
 
 // Fases de sala de este juego, en un solo lugar: `phase` es `string` suelto
-// en shared-types, así que un typo en un literal no fallaría al compilar.
+// en protocol, así que un typo en un literal no fallaría al compilar.
 const PHASE = {
   LOBBY: "lobby",
   CHOOSING: "choosing",

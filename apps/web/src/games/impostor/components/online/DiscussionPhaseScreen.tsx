@@ -10,7 +10,7 @@ import { CluesReview } from "../shared/CluesReview";
 import { staggerPopStyle } from "../shared/staggerPopStyle";
 import { actionBtnStyle } from "../shared/actionBtnStyle";
 import type { RoundViewProps } from "../../../gameTypes";
-import type { PublicPlayer } from "@juntada/shared-types";
+import type { PublicPlayer } from "@juntada/protocol";
 import type { ImpostorRoundState, ImpostorConfigState } from "../../types/roundView";
 
 function PlayerReadyPills({ players }: { players: PublicPlayer[] }) {

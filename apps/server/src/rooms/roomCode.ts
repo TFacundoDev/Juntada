@@ -1,4 +1,4 @@
-import type { Room, Group } from "@juntada/shared-types";
+import type { Room, Group } from "@juntada/protocol";
 
 const { rooms, groups } = require("../state/roomStore") as {
   rooms: Map<string, Room>;

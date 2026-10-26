@@ -1,7 +1,7 @@
 import { describe, test, expect } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { useLobbySeats } from "../useLobbySeats";
-import type { RoomPublicState, PublicPlayer } from "@juntada/shared-types";
+import type { RoomPublicState, PublicPlayer } from "@juntada/protocol";
 
 function makePlayer(id: string, overrides: Partial<PublicPlayer> = {}): PublicPlayer {
   return { id, name: id, ready: false, online: true, hasVoted: false, ...overrides } as PublicPlayer;

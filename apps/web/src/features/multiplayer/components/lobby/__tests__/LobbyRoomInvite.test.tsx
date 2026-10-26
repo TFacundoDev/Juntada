@@ -1,7 +1,7 @@
 import { describe, test, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import { LobbyRoomInvite } from "../LobbyRoomInvite";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 
 function makeRoom(overrides: Partial<RoomPublicState> = {}): RoomPublicState {
   return {

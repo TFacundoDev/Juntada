@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { RoomPublicState } from "@juntada/shared-types";
+import type { RoomPublicState } from "@juntada/protocol";
 import { usePrevious } from "../../../hooks/ui/usePrevious";
 
 interface UsePlayerPresenceToastsArgs {
