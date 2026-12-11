@@ -1,18 +1,32 @@
-## Descripción
+## Historia y tarea
 
-<!-- ¿Qué cambia y por qué? -->
+<!-- Ej.: HU-01 · T2 — link a la tarjeta de Trello -->
 
-## Tipo de cambio
+## Qué cambia y por qué
 
-- [ ] Fix
-- [ ] Feature
-- [ ] Refactor
-- [ ] Docs
-- [ ] Otro
+## Criterios de aceptación que cubre
 
-## Checklist
+- [ ] …
 
-- [ ] Probé el cambio localmente
-- [ ] `pnpm lint` y `pnpm typecheck` pasan sin errores
-- [ ] Agregué/actualicé tests si aplica
-- [ ] Actualicé documentación si aplica
+## Decisiones tomadas
+
+<!-- Opciones elegidas sin Facu presente y por qué. ADR nuevo si corresponde. -->
+
+## Dependencias nuevas
+
+<!-- Ninguna, o cuál y por qué (con su ADR). -->
+
+## Cómo probarlo
+
+## Guía de estudio
+
+<!-- Link a docs/aprendizaje/… y al artifact, si existe. -->
+
+## Checklist (solo lo que realmente se verificó)
+
+- [ ] `pnpm turbo run lint typecheck test --affected` en verde (salida en el PR o en el CI)
+- [ ] Tests nuevos para el comportamiento nuevo (ADR 0022)
+- [ ] Respeta los límites de `docs/arquitectura/estructura.md`
+- [ ] Revisado por el subagente `revisor`
+- [ ] Docs y ADRs actualizados si aplica
+- [ ] No toca `main` ni secretos

@@ -16,7 +16,7 @@ marca "Bloqueada" y se espera su indicación.
 ## Procedimiento de cada corrida
 
 0. **Fecha:** si hoy es anterior al 2026-12-20, terminar sin hacer nada.
-1. **Revisar el PR anterior:**
+1. **Revisar el PR anterior** (si no hay ninguno, como en la primera corrida, pasar al paso 2):
    - **Mergeado:** tildar su tarea en el checklist. Si era la última de la
      historia, mover la historia a "Hecho" y marcarla completa.
    - **Abierto con comentarios o cambios pedidos sin resolver:** resolverlos en
