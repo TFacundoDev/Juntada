@@ -2,6 +2,31 @@
 
 Tablero: [Juntada V2](https://trello.com/b/8BW2zliO/juntada-v2). Sprints de 2 semanas. Una tarea cada 3 días (`docs/trabajo-programado.md`). Prioridades: `docs/migracion.md`.
 
+## Jerarquía
+
+| Nivel | Qué es | Dónde está |
+| --- | --- | --- |
+| **Épica** (E1…E10) | Objetivo grande que agrupa historias | Lista "Épicas" |
+| **Historia** (HU-xx) | Algo con valor para un usuario, entregable en uno o dos sprints | Backlog → Sprint actual → … |
+| **Tarea técnica** (T1, T2…) | Un paso técnico de la historia; termina en **un PR** | Checklist de la historia |
+
+- Cada historia lleva su épica en el nombre: `HU-09 · E3 · Migrar Recámara`.
+- **El número HU-xx es un identificador, no el orden.** El orden de trabajo es la posición en "Backlog", de arriba hacia abajo.
+- Planificar un sprint = pasar las primeras historias del Backlog a "Sprint actual".
+
+| Épica | Contenido |
+| --- | --- |
+| E1 · Base de la V2 | HU-01, HU-02 |
+| E2 · Paridad de plataforma | HU-04, HU-06, HU-03, HU-08 |
+| E3 · Migración de juegos en producción | HU-09 a HU-13 |
+| E4 · Salida a producción | HU-14 |
+| E5 · Juegos en mantenimiento | Se planifica juego por juego |
+| E6 · Funcionalidades nuevas | HU-15, HU-05, HU-07 |
+| E7 · Juegos "próximamente" | Se planifica juego por juego |
+| E8 · Sistema de diseño y game-kit | Se parte en historias al planificar |
+| E9 · Decisiones pendientes (ADRs) | Observabilidad, assets, motores gráficos |
+| E10 · Juego de carreras | Requiere ADRs previos |
+
 ## Historia de usuario
 
 Cada tarjeta es **una historia**. Plantilla:
@@ -34,6 +59,7 @@ T1 · 🎓 <nombre> — <área>
 
 | Etiqueta | Uso |
 | --- | --- |
+| Épica | Tarjetas de la lista Épicas |
 | Frontend · Backend (api) · Realtime · Motor/Protocol · Infra | Áreas que toca la historia |
 | Para aprender | Tiene tareas 🎓 |
 | Necesita a Facu | Requiere cuentas, secretos o una decisión; Claude no la toma |
