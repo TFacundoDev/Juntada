@@ -1,6 +1,6 @@
 # Cómo trabajamos con Scrum
 
-Tablero: [Juntada V2](https://trello.com/b/8BW2zliO/juntada-v2). Sprints de 2 semanas. Una tarea cada 3 días (`docs/trabajo-programado.md`). Prioridades: `docs/migracion.md`.
+Tablero: [Juntada V2](https://trello.com/b/8BW2zliO/juntada-v2). Sprints de 4 semanas (unas 9 tareas a una cada 3 días, `docs/trabajo-programado.md`). Sprint 1: 20/12/2026 – 17/01/2027. Prioridades: `docs/migracion.md`.
 
 ## Jerarquía
 
@@ -12,7 +12,12 @@ Tablero: [Juntada V2](https://trello.com/b/8BW2zliO/juntada-v2). Sprints de 2 se
 
 - Cada historia lleva su épica en el nombre: `HU-09 · E3 · Migrar Recámara`.
 - **El número HU-xx es un identificador, no el orden.** El orden de trabajo es la posición en "Backlog", de arriba hacia abajo.
-- Planificar un sprint = pasar las primeras historias del Backlog a "Sprint actual".
+- Planificar un sprint = pasar las primeras historias del Backlog a "Sprint actual" (la lista no se renombra: la tarea programada la busca por ese nombre). Las fechas del sprint van en la descripción del tablero.
+- Capacidad: ~9 tareas técnicas por sprint. Si las revisiones se atrasan, lo que no entró vuelve al tope del Backlog en la revisión del sprint.
+
+| Sprint | Fechas | Historias |
+| --- | --- | --- |
+| 1 | 20/12/2026 – 17/01/2027 | HU-01, HU-02 (E1) |
 
 | Épica | Contenido |
 | --- | --- |

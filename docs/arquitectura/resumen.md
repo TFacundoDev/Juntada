@@ -79,7 +79,7 @@ Todo sale de la misma base de código.
 ## Forma de trabajo
 
 - **ADR** por cada decisión (0001), en `docs/adr/`.
-- **Scrum** con historias de usuario y tareas técnicas (`docs/scrum.md`), sprints de 2 semanas en Trello.
+- **Scrum** con historias de usuario y tareas técnicas (`docs/scrum.md`), sprints de 4 semanas en Trello (Sprint 1: 20/12 – 17/01).
 - **Agentes:** `CLAUDE.md` decide flujo y skills; Superpowers como flujo base (0011); límites en `docs/agentes.md`.
 - **Trabajo programado** cada 3 días desde el 20/12/2026: una tarea técnica → un PR con guía de estudio. Sin merge de Facu no se avanza (`docs/trabajo-programado.md`).
 - **Migración primero** (`docs/migracion.md`): paridad con lo que funciona hoy, cada juego con rediseño visual a partir de mockups de Facu; las funcionalidades nuevas van después.
