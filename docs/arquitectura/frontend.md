@@ -1,7 +1,7 @@
 # Arquitectura del frontend
 
 Resumen de cómo está pensado `apps/web` y los packages de UI. Decisiones en
-ADR 0008 (Next), 0017 (estilos), 0018 (sesión), 0019 (salas) y 0020 (app instalable).
+ADR 0008 (Next), 0017 (estilos), 0018 (sesión), 0019 (salas), 0020 (app instalable) y 0021 (features y estado).
 
 ## Capas
 
@@ -12,6 +12,8 @@ apps/web (Next.js App Router)
 │   ├── jugar/            elegir juego y modo (privada, pública, local)
 │   ├── salas/            buscador de salas públicas
 │   └── sala/[codigo]/    sala y partida
+├── src/features/<feature>/  componentes, hooks y api.ts de cada feature; se importa solo su index.ts
+├── src/lib/              cliente http tipado, config
 └── src/realtime/         adaptador online de GameSession (cliente de Colyseus)
 
 packages/
@@ -44,6 +46,13 @@ interface GameModule {
 ```
 
 Agregar un juego es crear su package y registrarlo; el resto de la app no cambia.
+
+## Estado
+
+- Datos de la api: TanStack Query.
+- Partida: GameSession.
+- URL: parámetros de ruta.
+- UI: useState / Context. Sin librería de estado global salvo ADR.
 
 ## Reglas
 

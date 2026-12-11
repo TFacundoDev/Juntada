@@ -5,6 +5,14 @@ description: Estrategia de tests de Juntada — qué se testea en cada capa, Vit
 
 # Testing
 
+## Tipos (ADR 0022)
+
+- **Unitario:** una pieza sola, sin red ni base. La mayoría.
+- **Integración:** piezas reales juntas (Postgres, Supertest, `@colyseus/testing`).
+- **E2E:** la app entera con Playwright. Pocos; uno por juego como mínimo.
+
+Cobertura mínima: engines 90 %, protocol y application 80 %, UI sin mínimo.
+
 ## Qué va en cada capa
 
 | Capa | Herramienta | Qué se prueba |

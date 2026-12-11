@@ -39,6 +39,9 @@ de un año, o un agente) entienda _por qué_ el código es como es.
 | 0018 | [Sesión de juego: misma UI para online y local](0018-sesion-de-juego-online-y-local.md) | Aceptado |
 | 0019 | [Modos de sala: privada, pública y local](0019-modos-de-sala.md) | Aceptado |
 | 0020 | [App instalable: PWA primero, escritorio después](0020-app-instalable.md) | Aceptado |
+| 0021 | [Frontend organizado por features y manejo de estado](0021-frontend-por-features-y-estado.md) | Aceptado |
+| 0022 | [Estrategia de tests](0022-estrategia-de-tests.md) | Aceptado |
+| 0023 | [CI/CD con GitHub Actions, Turborepo, Vercel y Fly.io](0023-ci-cd.md) | Aceptado |
 
 ## Decisiones pendientes (necesitan su ADR antes de implementarse)
 
