@@ -44,7 +44,7 @@ Límites y cuándo parar: `docs/agentes.md`.
 | Una pieza repetida (caso de uso, endpoint, evento, sala, pantalla, migración) | `recetas-implementacion` + la skill de su parte |
 | Tests en general o cierre de tarea | `testing` |
 | Abrir o actualizar un PR, o explicar un cambio a Facu | `guia-de-estudio` |
-| Infra: Docker, CI (`.github/`), entornos, deploy | leer ADR 0023, 0026 y 0027 + `testing`; `nestjs-production` si toca la api |
+| Infra: Docker, CI (`.github/`), entornos, deploy | leer ADR 0023, 0026, 0027 y 0028 + `testing`; `nestjs-production` si toca la api |
 | Una decisión, dependencia o servicio externo | `escribir-adr` |
 
 Cualquier librería externa: consultar su documentación de la versión instalada
