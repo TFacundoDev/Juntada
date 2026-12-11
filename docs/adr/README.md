@@ -24,7 +24,7 @@ de un año, o un agente) entienda _por qué_ el código es como es.
 | 0003 | [TypeScript de punta a punta](0003-typescript-de-punta-a-punta.md) | Aceptado |
 | 0004 | [Monorepo con pnpm y Turborepo](0004-monorepo-pnpm-turborepo.md) | Aceptado |
 | 0005 | [Separar api y realtime (patrón Lichess)](0005-separar-api-y-realtime.md) | Aceptado |
-| 0006 | [NestJS para la api](0006-nestjs-para-la-api.md)       | Aceptado |
+| 0006 | [NestJS para la api](0006-nestjs-para-la-api.md)       | Reemplazado por 0015 |
 | 0007 | [Colyseus para el servidor de juego](0007-colyseus-para-realtime.md) | Aceptado |
 | 0008 | [Una sola app Next.js para landing y juegos](0008-nextjs-app-web-unica.md) | Aceptado |
 | 0009 | [Postgres + Drizzle y Redis](0009-datos-postgres-drizzle-redis.md) | Aceptado |
@@ -33,11 +33,13 @@ de un año, o un agente) entienda _por qué_ el código es como es.
 | 0012 | [Arquitectura hexagonal en api y realtime](0012-arquitectura-hexagonal.md) | Reemplazado por 0013 |
 | 0013 | [Clean Architecture en la api](0013-clean-architecture-en-la-api.md) | Aceptado |
 | 0014 | [Monolito modular con contextos y eventos](0014-monolito-modular-con-eventos.md) | Aceptado |
+| 0015 | [NestJS con NodeAdapter](0015-nestjs-con-node-adapter.md) | Aceptado |
+| 0016 | [Autenticación con los paquetes oficiales de Nest](0016-autenticacion-con-paquetes-oficiales-de-nest.md) | Propuesto |
 
 ## Decisiones pendientes (necesitan su ADR antes de implementarse)
 
-- Autenticación (propia vs Better Auth vs proveedor externo).
+- Autenticación: propuesta en ADR 0016, falta aprobarla.
 - Estilos y sistema de diseño (Tailwind + shadcn/ui, tokens compartidos).
 - Motores gráficos por tipo de juego (react-three-fiber, PixiJS) y física.
-- Observabilidad (Pino, OpenTelemetry, Sentry).
+- Observabilidad (Pino, OpenTelemetry, Sentry, o NestJS Observe para la api).
 - Almacenamiento de assets pesados (Cloudflare R2 vs Supabase Storage).

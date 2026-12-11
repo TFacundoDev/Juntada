@@ -1,6 +1,6 @@
 # 0006 — NestJS para la api
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado por 0015
 - **Fecha:** 2026-12-11
 
 ## Contexto

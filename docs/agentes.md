@@ -29,7 +29,8 @@ El objetivo es entender y poder defender el código. Por defecto:
 
 ### Nunca, sin permiso explícito en el chat
 
-- `git push`, abrir o mergear PRs, commitear.
+- `git push`, abrir o mergear PRs.
+- Commitear (salvo los commits de un plan ya aprobado, ver `CLAUDE.md` §7).
 - Agregar, quitar o actualizar dependencias.
 - Crear o cambiar decisiones de arquitectura sin un ADR aprobado.
 - Tocar `main`, variables de entorno reales, secretos o configuración de deploy.

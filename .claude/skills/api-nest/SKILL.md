@@ -1,9 +1,14 @@
 ---
 name: api-nest
-description: Cómo construir apps/api con NestJS sobre Fastify — Clean Architecture por módulo (domain, application, adapters, infrastructure), DTOs de protocol validados con Zod, Drizzle, guards, errores y config. Usar SIEMPRE que se toque apps/api, una ruta HTTP o la base de datos.
+description: Cómo construir apps/api con NestJS 12 y NodeAdapter — Clean Architecture por módulo (domain, application, adapters, infrastructure), DTOs de protocol validados con Zod, Drizzle, guards, errores y config. Usar SIEMPRE que se toque apps/api, una ruta HTTP o la base de datos.
 ---
 
 # Api con NestJS
+
+Esta skill define **la arquitectura** (manda sobre las skills `nestjs-*`).
+Para la API concreta de Nest (decoradores, módulos oficiales, trampas
+conocidas) cargar también `nestjs` y la `nestjs-*` del tema. Si chocan, ver
+`.claude/skills/EXTERNAS.md`.
 
 ## Módulo por dominio, Clean Architecture (ADR 0013)
 
@@ -77,7 +82,7 @@ La api es un monolito modular: `modules/` contiene **contextos** (`cuentas`,
 ## Validación y contratos
 
 - DTOs y esquemas Zod se definen en `@juntada/protocol`, no en la api.
-- Un pipe de Zod valida body, params y query de cada ruta.
+- Validación con Zod nativa de Nest (`@Body({ schema })`, ver `nestjs-feature`) en el controller.
 - Nunca devolver entidades de la base directamente (pueden filtrar campos como hashes).
 
 ## Errores
@@ -97,6 +102,9 @@ La api es un monolito modular: `modules/` contiene **contextos** (`cuentas`,
 
 ## Base de datos
 
+- Integración con `@nestjs/drizzle`; el cliente solo se inyecta en `adapters/gateways/`.
+- Reglas de `nestjs-data`: owner en el `where` de updates y deletes, unique violation → 409, paginación por cursor, `timestamptz`, transacciones cortas (nunca un `await` de red adentro).
+
 - Cambios de schema solo con migración generada y revisada (`drizzle-kit`).
 - Transacciones cuando una operación toca más de una tabla.
 - Nunca construir SQL concatenando strings.
@@ -106,4 +114,4 @@ La api es un monolito modular: `modules/` contiene **contextos** (`cuentas`,
 - Entidades y casos de uso con gateways falsos en memoria (sin Nest ni base).
 - Gateways de Drizzle contra Postgres real en Docker (testcontainers o compose).
 - Presenters con unit tests de mapeo.
-- Algunas rutas end-to-end con `app.inject()` de Fastify.
+- Algunas rutas end-to-end creando la app con el mismo `NodeAdapter` (ver `nestjs-testing`).
