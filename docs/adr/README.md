@@ -41,11 +41,12 @@ de un año, o un agente) entienda _por qué_ el código es como es.
 | 0020 | [App instalable: PWA primero, escritorio después](0020-app-instalable.md) | Aceptado |
 | 0021 | [Frontend organizado por features y manejo de estado](0021-frontend-por-features-y-estado.md) | Aceptado |
 | 0022 | [Estrategia de tests](0022-estrategia-de-tests.md) | Aceptado |
-| 0023 | [CI/CD con GitHub Actions, Turborepo, Vercel y Fly.io](0023-ci-cd.md) | Aceptado |
+| 0023 | [CI/CD con GitHub Actions, Turborepo, Vercel y Fly.io](0023-ci-cd.md) | Aceptado (CD: ver 0028) |
 | 0024 | [Arquitectura de un juego en el frontend](0024-arquitectura-de-un-juego-en-el-frontend.md) | Aceptado |
 | 0025 | [Cuándo usar CSS además de Tailwind](0025-css-ademas-de-tailwind.md) | Aceptado |
 | 0026 | [Docker en desarrollo y despliegue](0026-docker-en-desarrollo-y-despliegue.md) | Aceptado |
-| 0027 | [Entornos, ramas y configuración](0027-entornos-ramas-y-configuracion.md) | Aceptado |
+| 0027 | [Entornos, ramas y configuración](0027-entornos-ramas-y-configuracion.md) | Aceptado (ramas: ver 0028) |
+| 0028 | [`main` no se toca: la V2 llega como mucho a `staging`](0028-main-no-se-toca.md) | Aceptado |
 
 ## Decisiones pendientes (necesitan su ADR antes de implementarse)
 

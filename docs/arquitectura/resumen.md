@@ -67,13 +67,13 @@ Todo sale de la misma base de código.
 ## Calidad (0022, 0023)
 
 - Tests unitarios (mayoría), de integración y pocos E2E; cobertura mínima 90 % en motores, 80 % en protocol y application.
-- CI en GitHub Actions con Turborepo `--affected`; ramas protegidas; previews en Vercel y deploy a Fly al mergear a `main` (desde HU-14).
+- CI en GitHub Actions con Turborepo `--affected`; ramas protegidas; previews en Vercel y deploy de la V2 solo a `staging` (desde HU-14).
 
 ## Docker y entornos (0026, 0027)
 
 - Desarrollo: Docker Compose con Postgres, Redis y Mailpit; las apps corren con `pnpm dev`.
 - Despliegue: Dockerfile multi-stage por app de servidor (api, realtime) para Fly; la web va a Vercel.
-- Entornos local, preview, staging y producción; ramas `tarea/*` → `staging` → `main` tras la salida.
+- Entornos local, preview y staging; ramas `tarea/*` → `refactor/base-v2` → `staging`. **`main` no se toca** (0028).
 - `.env.example` por app, validado con Zod al arrancar; versiones de Node y pnpm fijadas.
 
 ## Forma de trabajo

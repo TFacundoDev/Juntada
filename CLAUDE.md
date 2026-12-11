@@ -71,6 +71,7 @@ Redis · Vitest · Playwright · Docker · GitHub Actions. Resumen: `docs/arquit
 
 ## 6. Reglas que no se negocian
 
+- **`main` no se toca nunca** (ni push, ni PR, ni merge, ni deploy). La V2 llega como mucho a `staging` (ADR 0028).
 - Nunca push, PR, merge ni dependencias nuevas sin permiso explícito, salvo lo
   que permite `docs/trabajo-programado.md` a la tarea programada (rama + PR, nunca merge).
 - Las reglas de juego van en `packages/engines/<juego>`, puras y testeadas.

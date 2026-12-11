@@ -49,7 +49,7 @@ marca "Bloqueada" y se espera su indicación.
    probarlo y el link a la guía de estudio (y al artifact, si existe).
 10. Comentar en la historia el link del PR (y de la guía) y moverla a "En revisión (PR abierto)".
 
-**Nunca** mergear, pushear a `refactor/base-v2` ni a `main`, ni hacer más de una tarea por corrida.
+**Nunca** mergear, pushear a `refactor/base-v2`, `staging` ni `main` (ADR 0028), ni hacer más de una tarea por corrida.
 
 ## Decisiones sin Facu presente
 

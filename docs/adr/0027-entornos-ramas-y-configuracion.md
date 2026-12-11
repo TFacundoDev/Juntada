@@ -1,6 +1,6 @@
 # 0027 — Entornos, ramas y configuración
 
-- **Estado:** Aceptado
+- **Estado:** Aceptado · ramas modificadas por 0028
 - **Fecha:** 2026-12-11
 
 ## Contexto
