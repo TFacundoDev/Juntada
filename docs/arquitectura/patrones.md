@@ -38,6 +38,9 @@ Cada patrón dice **qué es**, **dónde se usa** y **por qué**.
 
 | Patrón | Qué es | Por qué |
 | --- | --- | --- |
+| **Monolito modular** (ADR 0014) | Un solo proceso dividido en contextos (`cuentas`, `estadisticas`, `social`), cada uno dueño de sus tablas. | Orden de microservicios sin su costo. |
+| **Evento de dominio** | Un hecho en pasado (`PartidaTerminada`) que publica un contexto y escuchan otros. | Agregar estadísticas o logros no toca los juegos ni otros contextos. |
+| **Listener idempotente** | Procesar el mismo evento dos veces da el mismo resultado. | Reintentos seguros. |
 | **Módulo por dominio** | `users/`, `auth/`, `stats/`, cada uno con `domain/`, `application/`, `adapters/` e `infrastructure/`. | Responsabilidades separadas. |
 | **Caso de uso con puertos** | Una clase por acción (`RegisterUser`) con su input y su output. | Cada operación es explícita y se testea sola. |
 | **Gateway** | Interface en `application/ports/`, implementación Drizzle en `adapters/gateways/`. | Los casos de uso no conocen SQL; se testean con un gateway en memoria. |

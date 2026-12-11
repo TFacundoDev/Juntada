@@ -3,10 +3,10 @@
 ```
 apps/
 ├── web/          Next.js — landing (SEO) + app de juegos
-├── api/          NestJS — HTTP, auth, Postgres
+├── api/          NestJS — monolito modular por contextos (cuentas, estadisticas, social)
 └── realtime/     Colyseus — salas y partidas en vivo
 packages/
-├── protocol/     Contrato entre apps: tipos y esquemas Zod de mensajes y DTOs
+├── protocol/     Contrato entre apps: esquemas Zod de mensajes, DTOs y eventos de dominio
 ├── engines/
 │   └── <juego>/  Reglas puras de cada juego (sin React, sin red, sin timers)
 ├── games/

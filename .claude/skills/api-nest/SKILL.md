@@ -54,6 +54,26 @@ apps/api/src/
 - Un módulo no importa nada interno de otro: usa los casos de uso que ese
   módulo exporta por su `index.ts`.
 
+## Contextos y eventos (ADR 0014)
+
+La api es un monolito modular: `modules/` contiene **contextos** (`cuentas`,
+`estadisticas`, `social`), cada uno con la estructura de arriba.
+
+- Cada contexto es dueño de sus tablas (prefijo o schema propio en Drizzle).
+  Prohibido hacer queries o joins sobre tablas de otro contexto.
+- Pedir algo a otro contexto: importar solo un caso de uso exportado por su `index.ts`.
+- Reaccionar a algo que pasó: escuchar un evento de dominio.
+  - Los eventos se definen en `@juntada/protocol` (`eventos/`), en pasado
+    (`PartidaTerminada`), con los datos necesarios y versión (`v: 1`).
+  - Se publican desde el caso de uso a través de un puerto `EventPublisher`
+    (así `application/` no depende de Nest); el adaptador usa `@nestjs/event-emitter`.
+  - Los listeners viven en `adapters/events/` del contexto que escucha y
+    llaman a un caso de uso propio.
+  - Un listener debe ser **idempotente**: procesar dos veces el mismo evento
+    no duplica datos (usar el id del evento).
+- Realtime entra por `POST /internal/partidas`, protegido con un token
+  interno, nunca expuesto al navegador.
+
 ## Validación y contratos
 
 - DTOs y esquemas Zod se definen en `@juntada/protocol`, no en la api.

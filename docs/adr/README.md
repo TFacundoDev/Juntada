@@ -32,6 +32,7 @@ de un año, o un agente) entienda _por qué_ el código es como es.
 | 0011 | [Flujo de agentes con Superpowers](0011-flujo-de-agentes-superpowers.md) | Aceptado |
 | 0012 | [Arquitectura hexagonal en api y realtime](0012-arquitectura-hexagonal.md) | Reemplazado por 0013 |
 | 0013 | [Clean Architecture en la api](0013-clean-architecture-en-la-api.md) | Aceptado |
+| 0014 | [Monolito modular con contextos y eventos](0014-monolito-modular-con-eventos.md) | Aceptado |
 
 ## Decisiones pendientes (necesitan su ADR antes de implementarse)
 

@@ -23,6 +23,7 @@ export const TatetiMensaje = z.discriminatedUnion("type", [
   Un mensaje sin límites es una puerta para abusos.
 - Códigos de error en un catálogo (`errores.ts`), compartidos por api, realtime y la UI
   (que los traduce a texto). Nunca textos de error libres viajando por red.
+- Eventos de dominio en `eventos/`: nombre en pasado, campos `id`, `v` (versión) y `ocurrioEn`, más los datos del hecho.
 - Nada de lógica: solo esquemas, tipos y constantes.
 
 ## Cambios
