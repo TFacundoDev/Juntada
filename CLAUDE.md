@@ -44,6 +44,7 @@ Límites y cuándo parar: `docs/agentes.md`.
 | Una pieza repetida (caso de uso, endpoint, evento, sala, pantalla, migración) | `recetas-implementacion` + la skill de su parte |
 | Tests en general o cierre de tarea | `testing` |
 | Abrir o actualizar un PR, o explicar un cambio a Facu | `guia-de-estudio` |
+| Infra: Docker, CI (`.github/`), entornos, deploy | leer ADR 0023, 0026 y 0027 + `testing`; `nestjs-production` si toca la api |
 | Una decisión, dependencia o servicio externo | `escribir-adr` |
 
 Cualquier librería externa: consultar su documentación de la versión instalada
@@ -63,9 +64,10 @@ y dependencias), `frontend.md`, `patrones.md`, `buenas-practicas.md`, `resumen.m
 
 ## 5. Stack (no cambiar sin ADR)
 
-TypeScript estricto · pnpm + Turborepo · Next.js (web) · NestJS 12 con
-NodeAdapter, Clean Architecture y monolito modular (api) · Colyseus (realtime) ·
-Zod (protocol) · Postgres + Drizzle · Redis · Vitest · Playwright.
+TypeScript estricto · pnpm + Turborepo · Next.js con Tailwind, shadcn/ui y
+TanStack Query (web) · NestJS 12 con NodeAdapter, Clean Architecture y monolito
+modular (api) · Colyseus (realtime) · Zod (protocol) · Postgres + Drizzle ·
+Redis · Vitest · Playwright · Docker · GitHub Actions. Resumen: `docs/arquitectura/resumen.md`.
 
 ## 6. Reglas que no se negocian
 

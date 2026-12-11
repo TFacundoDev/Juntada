@@ -4,7 +4,7 @@
 
 **No abras un issue público.** Usá el reporte privado de GitHub (si el enlace no funciona todavía, contactá por
 privado al responsable del repositorio):
-[Security → Report a vulnerability](https://github.com/TFacund0/Juntada/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/TFacundoDev/juntada/security/advisories/new).
 
 Incluí, si podés:
 

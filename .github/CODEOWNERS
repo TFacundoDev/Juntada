@@ -1,6 +1,7 @@
 # Quién revisa cada parte. Con la protección de rama "Require review from Code
 # Owners" activa, un cambio en estas rutas no se mergea sin su aprobación.
-*                       @TFacund0
-/apps/server/src/auth/  @TFacund0
-/apps/server/src/ws/    @TFacund0
-/.github/               @TFacund0
+*                       @TFacundoDev
+/.github/               @TFacundoDev
+/docs/adr/              @TFacundoDev
+/packages/protocol/     @TFacundoDev
+/apps/api/src/cuentas/  @TFacundoDev

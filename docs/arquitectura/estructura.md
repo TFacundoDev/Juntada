@@ -15,10 +15,21 @@ packages/
 ├── ui/           Sistema de diseño: tokens y componentes base
 └── config/       tsconfig, eslint, vitest compartidos
 docs/
-├── scrum.md      Historias, etiquetas, definición de listo y de hecho
-├── adr/          Decisiones de arquitectura
-└── arquitectura/ Estructura y patrones
+├── adr/          Decisiones de arquitectura (índice en README.md)
+├── arquitectura/ Estructura, frontend, patrones, buenas prácticas, resumen
+├── disenos/      Mockups de Facu por juego
+├── aprendizaje/  Guías de estudio de cada PR
+├── referencias/  Referencias visuales de juegos del proyecto viejo
+└── *.md          agentes, scrum, migracion, trabajo-programado
+legacy/           Código viejo, solo referencia (se borra al terminar la migración)
+.claude/          Skills, subagentes y plugins del proyecto
+.github/          CI, template de PR, CODEOWNERS
+docker-compose.yml  Postgres, Redis y Mailpit para desarrollo (ADR 0026)
+CLAUDE.md         Orquestador de agentes
 ```
+
+Dentro de `apps/web/src`: `app/` (rutas), `features/<feature>/`, `lib/`,
+`realtime/` (ADR 0021). Dentro de cada juego: ADR 0024.
 
 ## Reglas de dependencia
 

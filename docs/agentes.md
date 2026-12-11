@@ -70,7 +70,7 @@ revisión independiente). Para tareas chicas, el agente principal trabaja solo.
 
 ## Trabajo programado
 
-Cada 2 días una tarea programada avanza una tarjeta de Trello y abre un PR.
+Cada 3 días, desde el 20/12/2026, una tarea programada avanza una tarea técnica de Trello y abre un PR. No avanza hasta que Facu mergea el anterior.
 Procedimiento y límites: `docs/trabajo-programado.md`.
 
 ## Ahorro de tokens
