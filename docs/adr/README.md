@@ -42,6 +42,8 @@ de un año, o un agente) entienda _por qué_ el código es como es.
 | 0021 | [Frontend organizado por features y manejo de estado](0021-frontend-por-features-y-estado.md) | Aceptado |
 | 0022 | [Estrategia de tests](0022-estrategia-de-tests.md) | Aceptado |
 | 0023 | [CI/CD con GitHub Actions, Turborepo, Vercel y Fly.io](0023-ci-cd.md) | Aceptado |
+| 0024 | [Arquitectura de un juego en el frontend](0024-arquitectura-de-un-juego-en-el-frontend.md) | Aceptado |
+| 0025 | [Cuándo usar CSS además de Tailwind](0025-css-ademas-de-tailwind.md) | Aceptado |
 
 ## Decisiones pendientes (necesitan su ADR antes de implementarse)
 

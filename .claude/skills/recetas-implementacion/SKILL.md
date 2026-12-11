@@ -51,10 +51,13 @@ con test primero. Cargar también la skill de la parte (`api-nest`,
 
 ## Nueva pantalla de juego
 
-1. Componentes de presentación con estado falso (Storybook si existe).
-2. `index.tsx` que exporta el `GameModule`.
-3. Registro en web con `next/dynamic`.
-4. E2E de una partida.
+1. `hooks/useAcciones.ts`: una función tipada por mensaje del protocolo.
+2. `componentes/`: presentacionales con props, test con Testing Library (sin sesión).
+3. `fases/<Fase>.tsx` por cada fase del motor: lee `useVista`, compone componentes.
+4. `Juego.tsx`: `switch (vista.fase)` → fase. Test con una sesión falsa.
+5. `index.ts`: `GameModule` (con `motor` si hay modo local, `Config` si tiene opciones).
+6. Registro en web con `next/dynamic`.
+7. E2E de una partida (y una en modo local si aplica).
 
 ## Nueva migración
 

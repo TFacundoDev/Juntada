@@ -56,7 +56,7 @@ Cada patrón dice **qué es**, **dónde se usa** y **por qué**.
 | --- | --- | --- |
 | **Contenedor / presentación** | Un componente conecta con la sala; los demás solo reciben props. | La UI se prueba y se itera (Storybook) sin servidor. |
 | **Carga diferida por juego** | `next/dynamic` por juego. | No se descarga lo que no se juega. |
-| **Contrato de juego** (`GameModule`) | Cada juego exporta lo mismo: metadatos, componente, tema. | Agregar un juego no toca el resto de la app. |
+| **Contrato de juego** (`GameModule`, ADR 0024) | Cada juego exporta lo mismo: metadatos, componente, motor, config, tema. | Agregar un juego no toca el resto de la app. |
 | **Tokens de diseño** | Colores, tipografía, espaciado y animaciones como variables. | Coherencia visual entre 30 juegos distintos. |
 | **Game loop fuera de React** | En 2D/3D, la simulación corre en el loop del motor gráfico; React solo monta la escena. | Evita re-renders por frame. |
 

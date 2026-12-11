@@ -22,26 +22,35 @@ apps/web/app/
 
 ## Juegos
 
-Cada juego en `packages/games/<juego>` exporta un `GameModule`:
+Cada juego sigue el ADR 0024 (detalle en `docs/arquitectura/frontend.md`):
 
 ```ts
-export interface GameModule {
+export interface GameModule<Vista, Accion, Config = void> {
   id: string;
   meta: { nombre: string; jugadores: [min: number, max: number]; tipo: "simple" | "2d" | "3d" };
-  Juego: React.ComponentType<{ sesion: GameSession }>;
-  crearSesionLocal?: () => GameSession;     // si soporta modo local
+  Juego: React.ComponentType<{ sesion: GameSession<Vista, Accion> }>;
+  motor?: Motor;                                      // si está, hay modo local
+  Config?: React.ComponentType<ConfigProps<Config>>;  // opciones en el lobby
   tema?: TemaJuego;
+  assets?: string[];
 }
+```
+
+```
+packages/games/<juego>/src/
+├── index.ts  Juego.tsx  fases/  componentes/  hooks/  escena/ (2D/3D)  tema.ts
 ```
 
 - El registro de juegos en web usa `next/dynamic(() => import("@juntada/game-x"), { ssr: false })`.
   Nunca importar un juego de forma estática.
-- El componente del juego recibe una `GameSession` (ADR 0018) con `vista` y `enviar(accion)`;
-  nunca sabe si la partida es online o local, y no abre conexiones propias.
-  El adaptador online (Colyseus) vive en `apps/web`; la sesión local, en `game-kit`.
-- Si el juego soporta modo local, su `GameModule` exporta `crearSesionLocal()`.
-- Detalle completo: `docs/arquitectura/frontend.md`.
-- Estado de UI local (hover, animaciones) en el componente; estado de partida solo desde el servidor.
+- El juego solo dibuja la partida. Lobby, reconexión, "pasá el celular" y
+  revancha son de la plataforma (`features/salas` + `game-kit`).
+- `Juego.tsx` elige la pantalla según `vista.fase`. Solo `Juego.tsx` y `fases/`
+  leen la sesión, con `useVista(sesion)` de `game-kit`; `componentes/` reciben props.
+- Las acciones se envían con `useAcciones()` tipado desde `protocol`, nunca con objetos a mano.
+- El juego nunca sabe si la partida es online o local ni abre conexiones propias.
+  Modo local: la web llama `crearSesionLocal(modulo.motor)`.
+- Estado de UI local (hover, animaciones) en el componente; estado de partida solo desde la sesión.
 
 ## 2D / 3D
 
@@ -54,6 +63,10 @@ export interface GameModule {
 ## Diseño (ADR 0017)
 
 - Estilos con Tailwind; componentes base de shadcn/ui copiados en `packages/ui` y adaptados a los tokens.
+- Salidas fuera de Tailwind, solo las del ADR 0025: tokens en `@theme`; variantes
+  con `cva` + `cn()`; valores dinámicos con variables CSS (`style={{ "--x": v }}`);
+  keyframes, selectores complejos o estilos de terceros en un CSS Module junto al
+  componente. Sin `@apply` estilo BEM, sin `bg-[#...]`, sin CSS global fuera de `packages/ui`.
 
 - Colores, tipografía, espaciado, radios y duraciones de animación salen de
   los tokens de `packages/ui`. Nada de colores sueltos en un juego.

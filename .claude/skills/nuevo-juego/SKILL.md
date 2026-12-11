@@ -16,7 +16,7 @@ tests en verde antes de seguir. Cada paso carga su skill.
 4. **Sala** (`realtime-colyseus`): `apps/realtime/src/rooms/<juego>` con test de integración.
 5. **🎨 Mockups de Facu:** las pantallas no se diseñan por cuenta propia. Se
    implementan solo con los mockups de `docs/disenos/<juego>/` y su tarea 🎨 tildada.
-6. **UI** (`web-next`): `packages/games/<juego>` con `GameModule`, según los mockups, registrado en web con carga diferida.
+6. **UI** (`web-next`): `packages/games/<juego>` con la estructura del ADR 0024 (`Juego.tsx` por fases, `componentes/` presentacionales, `useAcciones`), según los mockups, registrado en web con carga diferida. Si tiene `motor`, se prueba también en modo local.
 7. **E2E**: una partida completa con Playwright.
 8. **Revisión**: subagente `revisor`.
 
@@ -28,5 +28,6 @@ En una migración, paridad funcional con el juego viejo: mismas reglas y modos (
 - [ ] La sala no contiene reglas.
 - [ ] La UI no abre conexiones propias ni decide información secreta.
 - [ ] El juego no importa de otro juego.
-- [ ] Colores y tipografía vienen de los tokens.
+- [ ] Colores y tipografía vienen de los tokens; CSS solo en los casos del ADR 0025.
+- [ ] El juego no tiene lobby ni revancha propios (son de la plataforma).
 - [ ] Tests de motor, sala y E2E en verde.
