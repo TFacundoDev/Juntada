@@ -8,7 +8,9 @@ Plataforma web de juegos multijugador. Rama de trabajo: `refactor/base-v2`
 1. Leer `docs/adr/README.md` (decisiones vigentes) y, si la tarea toca
    estructura, `docs/arquitectura/estructura.md`.
 2. Seguir el flujo y los límites de `docs/agentes.md`.
-3. Cargar la skill de la parte que se toca (`.claude/skills/`).
+3. Cargar la skill de la parte que se toca (`.claude/skills/`), `recetas-implementacion`
+   para tareas repetidas y `modo-mentor` cuando se implementa algo por primera vez.
+4. Patrones y buenas prácticas: `docs/arquitectura/patrones.md` y `docs/arquitectura/buenas-practicas.md`.
 
 Estas instrucciones tienen prioridad sobre las skills de plugins (Superpowers).
 

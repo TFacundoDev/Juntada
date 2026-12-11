@@ -59,3 +59,32 @@ Cada patrón dice **qué es**, **dónde se usa** y **por qué**.
 | **Contrato de juego** (`GameModule`) | Cada juego exporta lo mismo: metadatos, componente, tema. | Agregar un juego no toca el resto de la app. |
 | **Tokens de diseño** | Colores, tipografía, espaciado y animaciones como variables. | Coherencia visual entre 30 juegos distintos. |
 | **Game loop fuera de React** | En 2D/3D, la simulación corre en el loop del motor gráfico; React solo monta la escena. | Evita re-renders por frame. |
+
+## Patrones clásicos (GoF) y dónde aparecen
+
+Los patrones del libro _Design Patterns_ (Gang of Four) que usamos, con su
+lugar concreto en el proyecto. Se aplican cuando resuelven un problema real,
+no para "tener patrones".
+
+| Patrón | Tipo | Qué resuelve | Dónde en Juntada |
+| --- | --- | --- | --- |
+| **Adapter** | Estructural | Hace que una pieza externa encaje en una interface propia. | Gateways de Drizzle (implementan puertos), presenters, la sala de Colyseus (traduce mensajes a acciones del motor), el cliente HTTP de realtime hacia la api. |
+| **Facade** | Estructural | Una entrada simple a un subsistema complejo. | El `index.ts` de cada contexto: lo único que otros contextos pueden importar. |
+| **Decorator** | Estructural | Agrega comportamiento sin cambiar el original. | Guards, interceptors y pipes de Nest (auth, logs, validación); un gateway con caché que envuelve al gateway real. |
+| **Strategy** | Comportamiento | Varias formas intercambiables de hacer lo mismo. | Reglas de puntaje por modo de juego, algoritmos de matchmaking, distintos proveedores de login. |
+| **State** | Comportamiento | El comportamiento cambia según la fase. | Fases de cada motor (`esperando`, `jugando`, `terminado`), con las acciones válidas por fase. |
+| **Command** | Comportamiento | Una acción como objeto. | Las acciones del motor (`{ type: "colocar", celda }`). |
+| **Observer** | Comportamiento | Avisar a muchos interesados sin conocerlos. | Eventos de dominio y sus listeners; el state de Colyseus notificando cambios al cliente. |
+| **Factory** | Creacional | Centraliza cómo se crea algo. | `useFactory` de Nest para casos de uso; estado inicial de cada motor; creación de salas. |
+| **Registry** | (no GoF) | Un catálogo central consultable por clave. | Registro de juegos en web (`id` → `GameModule` diferido) y de salas en realtime. |
+| **Builder** | Creacional | Construir objetos complejos de a pasos. | Solo en tests: _test data builders_ (`unaPartida().conJugadores(4).enFase("jugando")`). |
+
+### Patrones de la industria (no GoF)
+
+| Patrón | Qué resuelve | Dónde |
+| --- | --- | --- |
+| **Unit of Work / transacción** | Que varias escrituras se confirmen o fallen juntas. | Casos de uso que tocan más de una tabla. |
+| **Outbox** (futuro, ADR 0014) | No perder eventos si el proceso se cae. | Publicación de eventos de dominio. |
+| **Circuit breaker / timeout** | Que una dependencia caída no tumbe todo. | Llamadas de realtime a la api. |
+| **Retry con backoff** | Reintentar sin saturar. | Reconexión del cliente, llamadas internas. |
+| **Feature flag** | Activar algo sin desplegar de nuevo. | Juegos nuevos visibles solo en staging. |
