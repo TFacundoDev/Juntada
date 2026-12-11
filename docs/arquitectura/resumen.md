@@ -23,7 +23,8 @@ instalar como app. Se reescribe desde cero en la rama `refactor/base-v2` (0002).
 | Datos | Postgres + Drizzle (permanente), Redis (efímero) | 0009 |
 | Auth | Paquetes oficiales de Nest | 0016 |
 | Deploy | Vercel (web) + Fly.io (api y realtime) | 0010 |
-| Tests | Vitest, fast-check, Playwright | — |
+| Tests | Vitest, fast-check, Playwright | 0022 |
+| CI/CD y contenedores | GitHub Actions + Docker | 0023, 0026 |
 
 ## Arquitectura general
 
