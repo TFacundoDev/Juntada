@@ -14,9 +14,13 @@ tests en verde antes de seguir. Cada paso carga su skill.
 2. **Protocolo** (`protocolo`): mensajes y errores en `packages/protocol`.
 3. **Motor** (`motor-de-juego`): `packages/engines/<juego>` con tests y propiedades.
 4. **Sala** (`realtime-colyseus`): `apps/realtime/src/rooms/<juego>` con test de integración.
-5. **UI** (`web-next`): `packages/games/<juego>` con `GameModule`, registrado en web con carga diferida.
-6. **E2E**: una partida completa con Playwright.
-7. **Revisión**: subagente `revisor`.
+5. **🎨 Mockups de Facu:** las pantallas no se diseñan por cuenta propia. Se
+   implementan solo con los mockups de `docs/disenos/<juego>/` y su tarea 🎨 tildada.
+6. **UI** (`web-next`): `packages/games/<juego>` con `GameModule`, según los mockups, registrado en web con carga diferida.
+7. **E2E**: una partida completa con Playwright.
+8. **Revisión**: subagente `revisor`.
+
+En una migración, paridad funcional con el juego viejo: mismas reglas y modos (`docs/migracion.md`).
 
 ## Checklist final
 

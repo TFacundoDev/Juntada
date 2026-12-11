@@ -43,6 +43,7 @@ Límites y cuándo parar: `docs/agentes.md`.
 | Un juego completo, nuevo o migrado | `nuevo-juego` (orquesta las anteriores) |
 | Una pieza repetida (caso de uso, endpoint, evento, sala, pantalla, migración) | `recetas-implementacion` + la skill de su parte |
 | Tests en general o cierre de tarea | `testing` |
+| Abrir o actualizar un PR, o explicar un cambio a Facu | `guia-de-estudio` |
 | Una decisión, dependencia o servicio externo | `escribir-adr` |
 
 Cualquier librería externa: consultar su documentación de la versión instalada
@@ -93,3 +94,4 @@ Zod (protocol) · Postgres + Drizzle · Redis · Vitest · Playwright.
 
 Si esta sesión la inició la tarea programada (avanzar una tarjeta de Trello),
 seguir `docs/trabajo-programado.md` además de este archivo. Formato de historias: `docs/scrum.md`.
+Prioridades y reglas de migración (paridad primero, mockups de Facu antes de cada pantalla): `docs/migracion.md`.

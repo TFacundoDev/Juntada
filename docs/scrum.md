@@ -1,6 +1,6 @@
 # Cómo trabajamos con Scrum
 
-Tablero: [Juntada V2](https://trello.com/b/8BW2zliO/juntada-v2). Sprints de 2 semanas.
+Tablero: [Juntada V2](https://trello.com/b/8BW2zliO/juntada-v2). Sprints de 2 semanas. Una tarea cada 3 días (`docs/trabajo-programado.md`). Prioridades: `docs/migracion.md`.
 
 ## Historia de usuario
 
@@ -26,6 +26,8 @@ T1 · 🎓 <nombre> — <área>
 
 - **Checklist "Tareas técnicas"**: un ítem por tarea; cada tarea termina en **un PR**.
 - 🎓 marca las tareas que Facu debería estudiar a fondo.
+- 🎨 marca las tareas de diseño que hace Facu (mockups); Claude no las toma.
+- Cada PR trae una guía de estudio (skill `guia-de-estudio`).
 - **Historias técnicas** (sin valor visible para el jugador, como la base del monorepo) se permiten cuando habilitan a las demás, y se aclaran como tales.
 
 ## Etiquetas
