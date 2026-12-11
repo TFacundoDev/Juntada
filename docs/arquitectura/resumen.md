@@ -68,6 +68,13 @@ Todo sale de la misma base de código.
 - Tests unitarios (mayoría), de integración y pocos E2E; cobertura mínima 90 % en motores, 80 % en protocol y application.
 - CI en GitHub Actions con Turborepo `--affected`; ramas protegidas; previews en Vercel y deploy a Fly al mergear a `main` (desde HU-14).
 
+## Docker y entornos (0026, 0027)
+
+- Desarrollo: Docker Compose con Postgres, Redis y Mailpit; las apps corren con `pnpm dev`.
+- Despliegue: Dockerfile multi-stage por app de servidor (api, realtime) para Fly; la web va a Vercel.
+- Entornos local, preview, staging y producción; ramas `tarea/*` → `staging` → `main` tras la salida.
+- `.env.example` por app, validado con Zod al arrancar; versiones de Node y pnpm fijadas.
+
 ## Forma de trabajo
 
 - **ADR** por cada decisión (0001), en `docs/adr/`.
