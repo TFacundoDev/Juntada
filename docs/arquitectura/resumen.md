@@ -1,0 +1,73 @@
+# Resumen de decisiones de Juntada V2
+
+Una página para entender todo el proyecto. El detalle y los motivos de cada
+punto están en su ADR (`docs/adr/`).
+
+## Qué estamos construyendo
+
+Una plataforma de juegos multijugador (simples, 2D y 3D) que se juega online
+en salas privadas o públicas, en un solo celular sin internet, y que se puede
+instalar como app. Se reescribe desde cero en la rama `refactor/base-v2` (0002).
+
+## Stack
+
+| Parte | Tecnología | ADR |
+| --- | --- | --- |
+| Lenguaje | TypeScript en todo | 0003 |
+| Monorepo | pnpm + Turborepo | 0004 |
+| Web (landing + juegos) | Next.js, una sola app con route groups | 0008 |
+| Estilos | Tailwind CSS + shadcn/ui + tokens | 0017 |
+| Api (cuentas, estadísticas) | NestJS 12 con NodeAdapter | 0015 |
+| Servidor de juego | Colyseus | 0007 |
+| Contrato entre apps | Zod en `packages/protocol` | — |
+| Datos | Postgres + Drizzle (permanente), Redis (efímero) | 0009 |
+| Auth | Paquetes oficiales de Nest | 0016 |
+| Deploy | Vercel (web) + Fly.io (api y realtime) | 0010 |
+| Tests | Vitest, fast-check, Playwright | — |
+
+## Arquitectura general
+
+- **Patrón Lichess** (0005): dos servidores separados. `api` para HTTP y datos; `realtime` para las partidas en vivo.
+- **Api: Clean Architecture** (0013) en cada módulo: domain → application → adapters → infrastructure.
+- **Api: monolito modular** (0014): contextos (`cuentas`, `estadisticas`, `social`) dueños de sus tablas, que se comunican por **eventos de dominio** (`PartidaTerminada`). Sin microservicios.
+- **Motores de juego puros** en `packages/engines`: las reglas son funciones sin red ni React, que corren igual en el servidor y en el navegador.
+- **Salas delgadas** en Colyseus: validan, llaman al motor y sincronizan el estado. La información secreta se filtra por jugador.
+
+## Arquitectura del frontend
+
+Ver `docs/arquitectura/frontend.md`. En corto:
+
+- Next.js con `(landing)` (servidor, SEO) y `(juego)` (cliente).
+- Cada juego es un package con un `GameModule` y se carga solo cuando se juega.
+- La UI de un juego habla con una **`GameSession`** (0018) y no sabe si la partida es online o local.
+- `game-kit` tiene las piezas comunes (lobby, scoreboard, timer); `ui`, el sistema de diseño.
+- 2D/3D con su motor gráfico (react-three-fiber, PixiJS) fuera del ciclo de React.
+
+## Modos de juego (0018, 0019)
+
+| Necesidad | Cómo se resuelve |
+| --- | --- |
+| Salas privadas | Sala de Colyseus oculta, se entra con código corto o link; el creador es anfitrión |
+| Buscar salas públicas | Matchmaker + `LobbyRoom` de Colyseus listan salas en vivo; "jugar rápido" |
+| Jugar en un solo celular | Sesión local: el motor corre en el navegador, sin servidor; pantalla "pasá el celular" para info oculta |
+| Cuentas e invitados | Login con cuenta o entrada como invitado con nombre |
+
+## App instalable (0020, propuesto)
+
+1. **PWA** primero: se instala desde el navegador en celular y PC, y el modo local funciona sin internet.
+2. **Escritorio:** envolver la misma web con **Tauri** (preferido, más liviano) o Electron.
+3. **Tiendas móviles:** envolver la web con Capacitor.
+
+Todo sale de la misma base de código.
+
+## Forma de trabajo
+
+- **ADR** por cada decisión (0001), en `docs/adr/`.
+- **Scrum** con historias de usuario y tareas técnicas (`docs/scrum.md`), sprints de 2 semanas en Trello.
+- **Agentes:** `CLAUDE.md` decide flujo y skills; Superpowers como flujo base (0011); límites en `docs/agentes.md`.
+- **Trabajo programado** cada 2 días: una tarea técnica → un PR. Sin merge de Facu no se avanza (`docs/trabajo-programado.md`).
+
+## Pendiente de decidir
+
+- 0020 (app instalable): confirmar PWA + Tauri en vez de Electron.
+- Observabilidad, almacenamiento de assets y motores gráficos (cada uno con su ADR).

@@ -36,6 +36,9 @@ de un año, o un agente) entienda _por qué_ el código es como es.
 | 0015 | [NestJS con NodeAdapter](0015-nestjs-con-node-adapter.md) | Aceptado |
 | 0016 | [Autenticación con los paquetes oficiales de Nest](0016-autenticacion-con-paquetes-oficiales-de-nest.md) | Aceptado |
 | 0017 | [Estilos con Tailwind CSS y shadcn/ui](0017-estilos-tailwind-y-shadcn.md) | Aceptado |
+| 0018 | [Sesión de juego: misma UI para online y local](0018-sesion-de-juego-online-y-local.md) | Aceptado |
+| 0019 | [Modos de sala: privada, pública y local](0019-modos-de-sala.md) | Aceptado |
+| 0020 | [App instalable: PWA primero, escritorio después](0020-app-instalable.md) | Propuesto |
 
 ## Decisiones pendientes (necesitan su ADR antes de implementarse)
 

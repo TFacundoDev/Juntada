@@ -28,15 +28,19 @@ Cada juego en `packages/games/<juego>` exporta un `GameModule`:
 export interface GameModule {
   id: string;
   meta: { nombre: string; jugadores: [min: number, max: number]; tipo: "simple" | "2d" | "3d" };
-  Juego: React.ComponentType<JuegoProps>;   // recibe estado y enviar()
+  Juego: React.ComponentType<{ sesion: GameSession }>;
+  crearSesionLocal?: () => GameSession;     // si soporta modo local
   tema?: TemaJuego;
 }
 ```
 
 - El registro de juegos en web usa `next/dynamic(() => import("@juntada/game-x"), { ssr: false })`.
   Nunca importar un juego de forma estática.
-- El componente del juego recibe el estado y una función `enviar(accion)`;
-  no abre conexiones propias. La conexión a Colyseus vive en un solo hook/provider de `(juego)`.
+- El componente del juego recibe una `GameSession` (ADR 0018) con `vista` y `enviar(accion)`;
+  nunca sabe si la partida es online o local, y no abre conexiones propias.
+  El adaptador online (Colyseus) vive en `apps/web`; la sesión local, en `game-kit`.
+- Si el juego soporta modo local, su `GameModule` exporta `crearSesionLocal()`.
+- Detalle completo: `docs/arquitectura/frontend.md`.
 - Estado de UI local (hover, animaciones) en el componente; estado de partida solo desde el servidor.
 
 ## 2D / 3D

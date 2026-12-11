@@ -49,7 +49,7 @@ Cualquier librería externa: consultar su documentación de la versión instalad
 con **Context7** antes de escribir código contra su API. No escribir APIs de memoria.
 
 Referencia, solo cuando haga falta: `docs/arquitectura/estructura.md` (carpetas
-y dependencias), `patrones.md`, `buenas-practicas.md`.
+y dependencias), `frontend.md`, `patrones.md`, `buenas-practicas.md`, `resumen.md`.
 
 ## 4. Precedencia cuando algo choca
 
@@ -92,4 +92,4 @@ Zod (protocol) · Postgres + Drizzle · Redis · Vitest · Playwright.
 ## 8. Trabajo programado
 
 Si esta sesión la inició la tarea programada (avanzar una tarjeta de Trello),
-seguir `docs/trabajo-programado.md` además de este archivo.
+seguir `docs/trabajo-programado.md` además de este archivo. Formato de historias: `docs/scrum.md`.

@@ -6,15 +6,16 @@ apps/
 ├── api/          NestJS — monolito modular por contextos (cuentas, estadisticas, social)
 └── realtime/     Colyseus — salas y partidas en vivo
 packages/
-├── protocol/     Contrato entre apps: esquemas Zod de mensajes, DTOs y eventos de dominio
+├── protocol/     Contrato entre apps: esquemas Zod de mensajes, DTOs, eventos y la interfaz Motor
 ├── engines/
 │   └── <juego>/  Reglas puras de cada juego (sin React, sin red, sin timers)
 ├── games/
 │   └── <juego>/  UI de cada juego (React), cargada de forma diferida por web
-├── game-kit/     Piezas de UI comunes a todos los juegos (lobby, scoreboard, timer)
+├── game-kit/     Piezas comunes de juego (lobby, scoreboard, timer), GameSession y sesión local (ADR 0018)
 ├── ui/           Sistema de diseño: tokens y componentes base
 └── config/       tsconfig, eslint, vitest compartidos
 docs/
+├── scrum.md      Historias, etiquetas, definición de listo y de hecho
 ├── adr/          Decisiones de arquitectura
 └── arquitectura/ Estructura y patrones
 ```
@@ -58,3 +59,5 @@ apps/realtime/src/rooms/tateti/
 ├── TatetiRoom.ts     ciclo de vida de la sala, delega en el motor
 └── TatetiState.ts    schema de Colyseus (proyección del estado del motor)
 ```
+
+Arquitectura del frontend en detalle: `docs/arquitectura/frontend.md`.
