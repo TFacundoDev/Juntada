@@ -1,6 +1,6 @@
 # 0020 — App instalable: PWA primero, escritorio después
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado (PWA). Escritorio y tiendas: a decidir más adelante
 - **Fecha:** 2026-12-11
 
 ## Contexto
@@ -31,4 +31,5 @@ computadora. La idea inicial era Electron para escritorio.
 
 - Positivas: una sola base de código para web, celular y escritorio; instalable desde el primer momento.
 - Negativas: en iOS las PWA tienen limitaciones (notificaciones y almacenamiento más restringidos).
-- Pendiente de aprobación de Facu (la idea original era Electron).
+- La versión vieja ya es PWA (`vite-plugin-pwa`): se reutilizan manifest e íconos, pero la implementación se rehace para Next.js.
+- Tauri vs Electron se decide en un ADR nuevo cuando se encare la app de escritorio.

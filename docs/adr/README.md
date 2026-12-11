@@ -38,9 +38,11 @@ de un año, o un agente) entienda _por qué_ el código es como es.
 | 0017 | [Estilos con Tailwind CSS y shadcn/ui](0017-estilos-tailwind-y-shadcn.md) | Aceptado |
 | 0018 | [Sesión de juego: misma UI para online y local](0018-sesion-de-juego-online-y-local.md) | Aceptado |
 | 0019 | [Modos de sala: privada, pública y local](0019-modos-de-sala.md) | Aceptado |
-| 0020 | [App instalable: PWA primero, escritorio después](0020-app-instalable.md) | Propuesto |
+| 0020 | [App instalable: PWA primero, escritorio después](0020-app-instalable.md) | Aceptado |
 
 ## Decisiones pendientes (necesitan su ADR antes de implementarse)
+
+- App de escritorio: Tauri vs Electron.
 
 - Motores gráficos por tipo de juego (react-three-fiber, PixiJS) y física.
 - Observabilidad (Pino, OpenTelemetry, Sentry, o NestJS Observe para la api).

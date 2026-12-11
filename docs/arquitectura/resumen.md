@@ -52,7 +52,7 @@ Ver `docs/arquitectura/frontend.md`. En corto:
 | Jugar en un solo celular | Sesión local: el motor corre en el navegador, sin servidor; pantalla "pasá el celular" para info oculta |
 | Cuentas e invitados | Login con cuenta o entrada como invitado con nombre |
 
-## App instalable (0020, propuesto)
+## App instalable (0020)
 
 1. **PWA** primero: se instala desde el navegador en celular y PC, y el modo local funciona sin internet.
 2. **Escritorio:** envolver la misma web con **Tauri** (preferido, más liviano) o Electron.
@@ -69,5 +69,5 @@ Todo sale de la misma base de código.
 
 ## Pendiente de decidir
 
-- 0020 (app instalable): confirmar PWA + Tauri en vez de Electron.
+- App de escritorio: Tauri vs Electron (más adelante).
 - Observabilidad, almacenamiento de assets y motores gráficos (cada uno con su ADR).
