@@ -34,12 +34,11 @@ de un año, o un agente) entienda _por qué_ el código es como es.
 | 0013 | [Clean Architecture en la api](0013-clean-architecture-en-la-api.md) | Aceptado |
 | 0014 | [Monolito modular con contextos y eventos](0014-monolito-modular-con-eventos.md) | Aceptado |
 | 0015 | [NestJS con NodeAdapter](0015-nestjs-con-node-adapter.md) | Aceptado |
-| 0016 | [Autenticación con los paquetes oficiales de Nest](0016-autenticacion-con-paquetes-oficiales-de-nest.md) | Propuesto |
+| 0016 | [Autenticación con los paquetes oficiales de Nest](0016-autenticacion-con-paquetes-oficiales-de-nest.md) | Aceptado |
+| 0017 | [Estilos con Tailwind CSS y shadcn/ui](0017-estilos-tailwind-y-shadcn.md) | Aceptado |
 
 ## Decisiones pendientes (necesitan su ADR antes de implementarse)
 
-- Autenticación: propuesta en ADR 0016, falta aprobarla.
-- Estilos y sistema de diseño (Tailwind + shadcn/ui, tokens compartidos).
 - Motores gráficos por tipo de juego (react-three-fiber, PixiJS) y física.
 - Observabilidad (Pino, OpenTelemetry, Sentry, o NestJS Observe para la api).
 - Almacenamiento de assets pesados (Cloudflare R2 vs Supabase Storage).

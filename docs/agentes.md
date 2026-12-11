@@ -68,6 +68,11 @@ El objetivo es entender y poder defender el código. Por defecto:
 Los subagentes se usan solo cuando ahorran contexto (búsquedas amplias,
 revisión independiente). Para tareas chicas, el agente principal trabaja solo.
 
+## Trabajo programado
+
+Cada 2 días una tarea programada avanza una tarjeta de Trello y abre un PR.
+Procedimiento y límites: `docs/trabajo-programado.md`.
+
 ## Ahorro de tokens
 
 - No releer archivos ya leídos en la sesión.

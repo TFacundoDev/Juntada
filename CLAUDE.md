@@ -68,7 +68,8 @@ Zod (protocol) · Postgres + Drizzle · Redis · Vitest · Playwright.
 
 ## 6. Reglas que no se negocian
 
-- Nunca push, PR, merge ni dependencias nuevas sin permiso explícito.
+- Nunca push, PR, merge ni dependencias nuevas sin permiso explícito, salvo lo
+  que permite `docs/trabajo-programado.md` a la tarea programada (rama + PR, nunca merge).
 - Las reglas de juego van en `packages/engines/<juego>`, puras y testeadas.
 - Todo dato que entra por red se valida con Zod en el borde.
 - Un juego nunca importa de otro; las apps no se importan entre sí; un contexto no lee tablas de otro.
@@ -87,3 +88,8 @@ Zod (protocol) · Postgres + Drizzle · Redis · Vitest · Playwright.
 - PRs con el template de `.github/pull_request_template.md`, en español, con
   el checklist reflejando lo que realmente se verificó.
 - Specs y planes de Superpowers se guardan donde indica el plugin (`docs/superpowers/`).
+
+## 8. Trabajo programado
+
+Si esta sesión la inició la tarea programada (avanzar una tarjeta de Trello),
+seguir `docs/trabajo-programado.md` además de este archivo.

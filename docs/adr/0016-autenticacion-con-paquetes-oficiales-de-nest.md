@@ -1,6 +1,6 @@
 # 0016 — Autenticación con los paquetes oficiales de Nest
 
-- **Estado:** Propuesto
+- **Estado:** Aceptado
 - **Fecha:** 2026-12-11
 
 ## Contexto
@@ -31,4 +31,3 @@ Usar `@nestjs/authentication` y `@nestjs/authorization` en el contexto `cuentas`
 - Positivas: auth integrada con el framework, con las trampas comunes resueltas (enumeración de emails, rotación de tokens).
 - Negativas: paquetes jóvenes (versión 0.x); su API puede cambiar.
 - Abierto: login social (Google) y magic links, que los paquetes soportan, se deciden después.
-- Pendiente de aprobación de Facu.

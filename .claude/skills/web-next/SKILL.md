@@ -47,7 +47,9 @@ export interface GameModule {
 - Assets pesados desde el CDN de assets, cargados al entrar al juego, con pantalla de carga.
 - Liberar recursos (geometrías, texturas) al desmontar.
 
-## Diseño
+## Diseño (ADR 0017)
+
+- Estilos con Tailwind; componentes base de shadcn/ui copiados en `packages/ui` y adaptados a los tokens.
 
 - Colores, tipografía, espaciado, radios y duraciones de animación salen de
   los tokens de `packages/ui`. Nada de colores sueltos en un juego.
