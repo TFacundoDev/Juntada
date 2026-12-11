@@ -1,6 +1,6 @@
 # 0012 — Arquitectura hexagonal en api y realtime
 
-- **Estado:** Aceptado
+- **Estado:** Reemplazado por 0013
 - **Fecha:** 2026-12-11
 
 ## Contexto

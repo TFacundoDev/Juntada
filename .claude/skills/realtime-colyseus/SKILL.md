@@ -18,7 +18,7 @@ El `Room` solo hace cuatro cosas:
 3. Si `ok`, **proyectar** el estado del motor al schema de Colyseus; si no, responder el error solo a ese cliente.
 4. **Emitir** los `eventos` del motor como mensajes (sonidos, animaciones).
 
-En términos hexagonales (ADR 0012) el `Room` es un adaptador de entrada y el
+Con la misma regla de dependencias de la api (ADR 0013) el `Room` es un adaptador de entrada y el
 motor es el dominio. Lo que la sala necesite de afuera (validar token, guardar
 resultados en la api) se usa a través de un puerto (`ResultadosPort`) con su
 adaptador HTTP en `infrastructure/`, nunca con `fetch` directo en la sala.

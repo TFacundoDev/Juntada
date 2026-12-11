@@ -6,7 +6,8 @@ Cada patrón dice **qué es**, **dónde se usa** y **por qué**.
 
 | Patrón | Qué es | Dónde | Por qué |
 | --- | --- | --- | --- |
-| **Arquitectura hexagonal** (puertos y adaptadores, ADR 0012) | Capas `domain` → `application` → `infrastructure`; el dominio define interfaces (puertos) y la infraestructura las implementa (adaptadores). Las dependencias apuntan hacia el dominio. | api, realtime | Las reglas no dependen de Postgres, Redis ni HTTP: se testean sin ellos y se reemplazan sin tocarlas. |
+| **Clean Architecture** (ADR 0013) | Cuatro capas: entities → use cases → interface adapters → frameworks & drivers. Las dependencias solo apuntan hacia adentro. | api | Negocio y casos de uso independientes de Nest, Drizzle y HTTP: se testean sin ellos y se reemplazan sin tocarlos. |
+| **Núcleo puro + adaptadores** | El motor de juego es el dominio; la sala de Colyseus es un adaptador de entrada. | realtime, engines | La misma regla de dependencias, sin la ceremonia de la api. |
 | **Monolito modular** | Un solo despliegue dividido en módulos con límites claros. | api | Orden de microservicios sin su costo operativo. |
 | **Contrato primero** | Los mensajes y DTOs se definen en `protocol` antes de implementar. | protocol | Cliente y servidor no pueden desincronizarse. |
 | **Validar en el borde** | Todo dato externo se valida con Zod al entrar; adentro se confía en los tipos. | api, realtime | Un solo lugar de validación, sin `if` defensivos por todos lados. |
@@ -37,9 +38,11 @@ Cada patrón dice **qué es**, **dónde se usa** y **por qué**.
 
 | Patrón | Qué es | Por qué |
 | --- | --- | --- |
-| **Módulo por dominio** | `users/`, `auth/`, `stats/`, cada uno con `domain/`, `application/` e `infrastructure/`. | Responsabilidades separadas. |
-| **Caso de uso** | Una clase por acción del negocio (`RegisterUser`). | Cada operación es explícita y se testea sola. |
-| **Repository como puerto** | Interface en `domain/`, implementación Drizzle en `infrastructure/`. | Los casos de uso no conocen SQL; se testean con un repositorio en memoria. |
+| **Módulo por dominio** | `users/`, `auth/`, `stats/`, cada uno con `domain/`, `application/`, `adapters/` e `infrastructure/`. | Responsabilidades separadas. |
+| **Caso de uso con puertos** | Una clase por acción (`RegisterUser`) con su input y su output. | Cada operación es explícita y se testea sola. |
+| **Gateway** | Interface en `application/ports/`, implementación Drizzle en `adapters/gateways/`. | Los casos de uso no conocen SQL; se testean con un gateway en memoria. |
+| **Presenter** | Convierte el resultado del caso de uso al formato del canal (DTO HTTP). | El caso de uso no sabe quién lo llama ni cómo se muestra. |
+| **Value object** | Valor con validación propia (`Email`, `Puntaje`). | Un dato inválido no puede existir dentro del dominio. |
 | **Inyección de dependencias** | Nest crea y entrega las dependencias. | Reemplazar implementaciones en tests sin cambiar código. |
 | **DTO** | Objetos de entrada/salida definidos en `protocol`. | No se exponen las entidades de la base de datos. |
 | **Guards** | Autorización declarativa por ruta. | La seguridad no se olvida en un `if`. |

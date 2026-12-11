@@ -1,38 +1,58 @@
 ---
 name: api-nest
-description: Cómo construir apps/api con NestJS sobre Fastify — arquitectura hexagonal por módulo (domain, application, infrastructure), DTOs de protocol validados con Zod, Drizzle, guards, errores y config. Usar SIEMPRE que se toque apps/api, una ruta HTTP o la base de datos.
+description: Cómo construir apps/api con NestJS sobre Fastify — Clean Architecture por módulo (domain, application, adapters, infrastructure), DTOs de protocol validados con Zod, Drizzle, guards, errores y config. Usar SIEMPRE que se toque apps/api, una ruta HTTP o la base de datos.
 ---
 
 # Api con NestJS
 
-## Módulo por dominio, hexagonal (ADR 0012)
+## Módulo por dominio, Clean Architecture (ADR 0013)
 
 ```
 apps/api/src/
 ├── modules/
 │   └── users/
-│       ├── domain/
-│       │   ├── user.ts                  entidad + reglas propias
-│       │   ├── user.errors.ts           errores tipados del dominio
-│       │   └── user.repository.port.ts  interface UserRepository
-│       ├── application/
-│       │   └── register-user.use-case.ts  depende solo del puerto
-│       ├── infrastructure/
-│       │   └── drizzle-user.repository.ts implementa el puerto
-│       ├── users.controller.ts          entrada HTTP
-│       ├── users.module.ts              une puerto ↔ adaptador
+│       ├── domain/                          1. Entities
+│       │   ├── user.entity.ts               entidad + reglas propias
+│       │   ├── email.value-object.ts        valores con validación propia
+│       │   └── user.errors.ts               errores tipados
+│       ├── application/                     2. Use cases
+│       │   ├── register-user/
+│       │   │   ├── register-user.use-case.ts
+│       │   │   ├── register-user.input.ts   puerto de entrada: interface + request model
+│       │   │   └── register-user.output.ts  puerto de salida: response model + interface del presenter
+│       │   └── ports/
+│       │       └── user.gateway.ts          interface de lo que necesita de afuera
+│       ├── adapters/                        3. Interface adapters
+│       │   ├── http/users.controller.ts     DTO HTTP → request model → caso de uso
+│       │   ├── presenters/user.presenter.ts response model → DTO HTTP
+│       │   └── gateways/drizzle-user.gateway.ts  implementa user.gateway con Drizzle
+│       ├── infrastructure/                  4. Frameworks & drivers
+│       │   └── users.module.ts              armado con Nest (providers por factory)
 │       └── __tests__/
-├── db/            schema de Drizzle + migraciones
+├── db/            cliente y schema de Drizzle + migraciones
 ├── config/        variables de entorno validadas con Zod al arrancar
 └── common/        filtros de error, guards, pipes compartidos
 ```
 
-- **domain**: no importa nada de Nest, Drizzle ni otros módulos. TypeScript puro.
-- **application**: un caso de uso por acción del negocio. Recibe puertos por constructor.
-- **infrastructure**: único lugar con SQL o clientes externos. Devuelve entidades del dominio, no filas crudas.
-- **controller**: sin lógica. Valida la entrada, llama al caso de uso, devuelve un DTO.
-- **module**: enlaza el puerto con su adaptador (`{ provide: USER_REPOSITORY, useClass: DrizzleUserRepository }`).
-- Un módulo no importa el dominio ni la infraestructura de otro: usa los casos de uso que ese módulo exporta.
+### Regla de dependencias
+
+| Capa | Puede importar de |
+| --- | --- |
+| `domain` | nada (ni Nest, ni Drizzle, ni otros módulos) |
+| `application` | `domain` del mismo módulo |
+| `adapters` | `application`, `domain`, `@juntada/protocol`, Nest (solo decoradores HTTP), Drizzle |
+| `infrastructure` | todo lo del módulo |
+
+- Los casos de uso **no** llevan `@Injectable()`: son clases puras. Se
+  registran en `users.module.ts` con `useFactory`, que es donde Nest les
+  inyecta los gateways concretos. Así `application/` no depende de Nest.
+- Cada capa tiene sus propios modelos: DTO HTTP (protocol) → request model →
+  entidad → response model → DTO de respuesta. Los mapeos viven en el
+  controller y en el presenter, no en el caso de uso.
+- El caso de uso devuelve su response model; el presenter lo convierte a lo
+  que el canal necesita (HTTP hoy, otro mañana).
+- Un módulo no importa nada interno de otro: usa los casos de uso que ese
+  módulo exporta por su `index.ts`.
 
 ## Validación y contratos
 
@@ -63,6 +83,7 @@ apps/api/src/
 
 ## Tests
 
-- Dominio y casos de uso con adaptadores falsos en memoria (sin Nest ni base).
-- Adaptadores de infraestructura contra Postgres real en Docker (testcontainers o compose).
+- Entidades y casos de uso con gateways falsos en memoria (sin Nest ni base).
+- Gateways de Drizzle contra Postgres real en Docker (testcontainers o compose).
+- Presenters con unit tests de mapeo.
 - Algunas rutas end-to-end con `app.inject()` de Fastify.

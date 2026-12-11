@@ -30,7 +30,8 @@ de un año, o un agente) entienda _por qué_ el código es como es.
 | 0009 | [Postgres + Drizzle y Redis](0009-datos-postgres-drizzle-redis.md) | Aceptado |
 | 0010 | [Despliegue en Vercel y Fly.io](0010-despliegue-vercel-fly.md) | Aceptado |
 | 0011 | [Flujo de agentes con Superpowers](0011-flujo-de-agentes-superpowers.md) | Aceptado |
-| 0012 | [Arquitectura hexagonal en api y realtime](0012-arquitectura-hexagonal.md) | Aceptado |
+| 0012 | [Arquitectura hexagonal en api y realtime](0012-arquitectura-hexagonal.md) | Reemplazado por 0013 |
+| 0013 | [Clean Architecture en la api](0013-clean-architecture-en-la-api.md) | Aceptado |
 
 ## Decisiones pendientes (necesitan su ADR antes de implementarse)
 
