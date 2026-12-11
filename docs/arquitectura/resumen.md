@@ -39,6 +39,9 @@ Ver `docs/arquitectura/frontend.md`. En corto:
 
 - Next.js con `(landing)` (servidor, SEO) y `(juego)` (cliente).
 - Cada juego es un package con un `GameModule` y se carga solo cuando se juega.
+- `apps/web` organizado por features; estado: TanStack Query (api), GameSession (partida), URL, React (UI). Sin Zustand por ahora (0021).
+- Cada juego: `Juego.tsx` elige pantalla por fase, componentes presentacionales, `useAcciones` tipado; lobby y revancha son de la plataforma (0024).
+- Tailwind por defecto; CSS Modules solo para keyframes, selectores complejos o terceros; nunca valores sueltos (0025).
 - La UI de un juego habla con una **`GameSession`** (0018) y no sabe si la partida es online o local.
 - `game-kit` tiene las piezas comunes (lobby, scoreboard, timer); `ui`, el sistema de diseño.
 - 2D/3D con su motor gráfico (react-three-fiber, PixiJS) fuera del ciclo de React.
@@ -59,6 +62,11 @@ Ver `docs/arquitectura/frontend.md`. En corto:
 3. **Tiendas móviles:** envolver la web con Capacitor.
 
 Todo sale de la misma base de código.
+
+## Calidad (0022, 0023)
+
+- Tests unitarios (mayoría), de integración y pocos E2E; cobertura mínima 90 % en motores, 80 % en protocol y application.
+- CI en GitHub Actions con Turborepo `--affected`; ramas protegidas; previews en Vercel y deploy a Fly al mergear a `main` (desde HU-14).
 
 ## Forma de trabajo
 
