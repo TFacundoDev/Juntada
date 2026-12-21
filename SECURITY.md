@@ -16,8 +16,8 @@ Respondemos en unos pocos días y te avisamos cuando esté corregido.
 
 ## Alcance
 
-Entra en alcance el backend (`apps/server/`: autenticación, WebSocket, API), el
-frontend (`apps/web/`) y la configuración de despliegue (`render.yaml`, CI).
+Entra en alcance el backend (`legacy/apps/server/` en la V1, `apps/api` y `apps/realtime` en la V2: autenticación, WebSocket, API), el
+frontend (`apps/web/`) y la configuración de despliegue (`.github/`, Docker y CI).
 
 Quedan fuera los ataques de denegación de servicio por volumen, la ingeniería
 social y los problemas de dependencias de terceros ya reportados a su autor.
@@ -43,4 +43,4 @@ Solo la última versión desplegada desde `main`.
   con un dominio propio para los mails).
 
 El detalle y el orden en que se van a encarar están en
-[`docs/MEJORAS_PENDIENTES.md`](docs/MEJORAS_PENDIENTES.md).
+[`legacy/docs/MEJORAS_PENDIENTES.md`](legacy/docs/MEJORAS_PENDIENTES.md).
