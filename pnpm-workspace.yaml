@@ -1,0 +1,7 @@
+# Paquetes del monorepo (ADR 0004, docs/arquitectura/estructura.md).
+# legacy/ queda afuera a propósito: es solo referencia.
+packages:
+  - "apps/*"
+  - "packages/*"
+  - "packages/engines/*"
+  - "packages/games/*"
