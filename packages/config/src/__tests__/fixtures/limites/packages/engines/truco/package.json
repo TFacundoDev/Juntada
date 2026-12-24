@@ -1,0 +1,6 @@
+{
+  "name": "@juntada/engine-truco",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts"
+}

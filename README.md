@@ -8,8 +8,23 @@ solo como referencia.
 
 ## Estado
 
-En construcción. El monorepo (pnpm + Turborepo), el CI y el entorno de
-desarrollo con Docker llegan en las próximas tareas de la HU-01.
+En construcción. Ya está la base del monorepo (pnpm + Turborepo y
+`packages/config`); el CI y el entorno de desarrollo con Docker llegan en las
+próximas tareas de la HU-01.
+
+## Comandos
+
+```bash
+pnpm install                              # dependencias de todo el monorepo
+pnpm turbo run lint typecheck test        # lo mismo que corre el CI
+pnpm test:coverage                        # tests con cobertura (mínimos del ADR 0022)
+pnpm format                               # Prettier
+```
+
+Al hacer commit, Husky corre lint-staged (ESLint + Prettier sobre lo que
+cambió). Los límites entre packages (`docs/arquitectura/estructura.md`) los
+controla ESLint con `eslint-plugin-boundaries`, configurado en
+`packages/config/eslint/limites.js`.
 
 ## Dónde leer
 
