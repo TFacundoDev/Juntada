@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig/base.json",
+  "compilerOptions": { "allowJs": true, "checkJs": false, "noEmit": true, "types": ["node"] },
+  "include": ["eslint", "prettier", "vitest", "src"],
+  "exclude": ["src/__tests__/fixtures"]
+}

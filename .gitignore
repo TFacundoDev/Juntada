@@ -21,3 +21,7 @@ legacy/apps/web/*.timestamp-*.mjs
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Turborepo y builds de la V2
+.turbo/
+dist/

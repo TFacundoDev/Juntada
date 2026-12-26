@@ -1,0 +1,10 @@
+legacy/
+pnpm-lock.yaml
+coverage/
+dist/
+.turbo/
+.next/
+# Docs y skills: se formatean a mano (no reformatear todo el historial en este PR).
+docs/
+.claude/
+*.md
