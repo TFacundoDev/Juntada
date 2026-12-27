@@ -24,7 +24,8 @@
 
 ## Checklist (solo lo que realmente se verificó)
 
-- [ ] `pnpm turbo run lint typecheck test --affected` en verde (salida en el PR o en el CI)
+- [ ] `pnpm turbo run lint typecheck test build --affected` en verde (salida en el PR)
+- [ ] CI en verde: checks `calidad` y `cobertura`
 - [ ] Tests nuevos para el comportamiento nuevo (ADR 0022)
 - [ ] Respeta los límites de `docs/arquitectura/estructura.md`
 - [ ] Revisado por el subagente `revisor`
