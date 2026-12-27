@@ -8,18 +8,21 @@ solo como referencia.
 
 ## Estado
 
-En construcción. Ya está la base del monorepo (pnpm + Turborepo y
-`packages/config`); el CI y el entorno de desarrollo con Docker llegan en las
-próximas tareas de la HU-01.
+En construcción. Ya están la base del monorepo (pnpm + Turborepo y
+`packages/config`) y el CI; el entorno de desarrollo con Docker llega en la
+próxima tarea de la HU-01.
 
 ## Comandos
 
 ```bash
 pnpm install                              # dependencias de todo el monorepo
-pnpm turbo run lint typecheck test        # lo mismo que corre el CI
+pnpm turbo run lint typecheck test build  # todos los controles, en todos los paquetes
 pnpm test:coverage                        # tests con cobertura (mínimos del ADR 0022)
 pnpm format                               # Prettier
 ```
+
+El CI (`.github/workflows/ci.yml`, ADR 0023) corre en cada PR esos mismos
+controles más formato y cobertura, solo sobre lo que cambió (`--affected`).
 
 Al hacer commit, Husky corre lint-staged (ESLint + Prettier sobre lo que
 cambió). Los límites entre packages (`docs/arquitectura/estructura.md`) los

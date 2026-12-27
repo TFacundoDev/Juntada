@@ -1,5 +1,5 @@
-# Quién revisa cada parte. Con la protección de rama "Require review from Code
-# Owners" activa, un cambio en estas rutas no se mergea sin su aprobación.
+# Quién revisa cada parte. "Require review from Code Owners" no se activa: los PR
+# salen con el usuario de Facu y GitHub no deja aprobar un PR propio.
 *                       @TFacundoDev
 /.github/               @TFacundoDev
 /docs/adr/              @TFacundoDev
